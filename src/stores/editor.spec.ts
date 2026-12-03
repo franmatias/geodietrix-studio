@@ -46,6 +46,31 @@ describe('editor store', () => {
     expect(editor.segments).toHaveLength(1)
   })
 
+  it('records lines and rays as different dependent operations', () => {
+    const editor = useEditorStore()
+    const start = editor.addPoint([-20, 0])
+    const through = editor.addPoint([20, 0])
+
+    editor.addLine(start, through)
+    editor.addRay(start, through)
+
+    expect(editor.lines[0]?.[1]).toMatchObject({ type: 'line', from: start, to: through })
+    expect(editor.rays[0]?.[1]).toMatchObject({ type: 'ray', from: start, to: through })
+    expect(editor.project.operations.slice(-2).map((operation) => operation.type)).toEqual([
+      'line',
+      'ray',
+    ])
+
+    editor.movePoint(through, [0, 30])
+    expect(editor.project.scene.entities[through]).toMatchObject({ at: [0, 30] })
+    expect(editor.lines).toHaveLength(1)
+    expect(editor.rays).toHaveLength(1)
+
+    editor.deleteEntity(editor.lines[0]![0])
+    expect(editor.lines).toHaveLength(0)
+    expect(editor.rays).toHaveLength(1)
+  })
+
   it('starts each exercise with its data and keeps the learner project separate from solutions', () => {
     const editor = useEditorStore()
     const exercise = ExerciseSchema.parse(triangleExercise)

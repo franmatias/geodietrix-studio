@@ -2,9 +2,18 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor'
+import { clipStraightEntity } from '../domain/geometry'
 import { getExerciseSolutionState, getExerciseStepOutputIds } from '../domain/exercise'
 import { usePlayerStore } from '../stores/player'
-import { getCircleRadius, type CircleEntity, type Coordinates, type PointEntity } from '../domain/project'
+import {
+  getCircleRadius,
+  type CircleEntity,
+  type Coordinates,
+  type LineEntity,
+  type PointEntity,
+  type RayEntity,
+  type SegmentEntity,
+} from '../domain/project'
 import SolutionCanvas from '../components/SolutionCanvas.vue'
 
 const GRID_STEP = 10
@@ -27,14 +36,29 @@ const isPlaying = ref(false)
 const unitPerPixel = computed(() => 250 / (canvasSize.value.width * zoom.value / 2))
 const viewWidth = computed(() => canvasSize.value.width * unitPerPixel.value)
 const viewHeight = computed(() => canvasSize.value.height * unitPerPixel.value)
+const visibleBounds = computed(() => ({
+  minX: center.value[0] - viewWidth.value / 2,
+  maxX: center.value[0] + viewWidth.value / 2,
+  minY: center.value[1] - viewHeight.value / 2,
+  maxY: center.value[1] + viewHeight.value / 2,
+}))
 const viewBox = computed(
   () =>
     `${center.value[0] - viewWidth.value / 2} ${-center.value[1] - viewHeight.value / 2} ${viewWidth.value} ${viewHeight.value}`,
 )
 const pointCount = computed(() => editor.points.length)
 const segmentCount = computed(() => editor.segments.length)
+const lineCount = computed(() => editor.lines.length)
+const rayCount = computed(() => editor.rays.length)
 const circleCount = computed(() => editor.circles.length)
-const elementCount = computed(() => pointCount.value + segmentCount.value + circleCount.value)
+const elementCount = computed(
+  () =>
+    pointCount.value +
+    segmentCount.value +
+    lineCount.value +
+    rayCount.value +
+    circleCount.value,
+)
 const selectedPoint = computed(() => {
   const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
   return entity?.type === 'point' ? entity : null
@@ -43,6 +67,12 @@ const selectedCircle = computed(() => {
   const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
   return entity?.type === 'circle' ? entity : null
 })
+const selectedLinear = computed(() => {
+  const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
+  return entity?.type === 'segment' || entity?.type === 'line' || entity?.type === 'ray'
+    ? entity
+    : null
+})
 const pointCountLabel = computed(() =>
   pointCount.value === 1 ? t('app.onePoint') : t('app.points', { count: pointCount.value }),
 )
@@ -50,6 +80,12 @@ const segmentCountLabel = computed(() =>
   segmentCount.value === 1
     ? t('app.oneSegment')
     : t('app.segments', { count: segmentCount.value }),
+)
+const lineCountLabel = computed(() =>
+  lineCount.value === 1 ? t('app.oneLine') : t('app.lines', { count: lineCount.value }),
+)
+const rayCountLabel = computed(() =>
+  rayCount.value === 1 ? t('app.oneRay') : t('app.rays', { count: rayCount.value }),
 )
 const circleCountLabel = computed(() =>
   circleCount.value === 1
@@ -162,6 +198,54 @@ function nearestCircle(point: Coordinates): [string, CircleEntity] | null {
   return nearest
 }
 
+type LinearEntity = SegmentEntity | LineEntity | RayEntity
+
+function linearEndpoints(entity: LinearEntity): [Coordinates, Coordinates] | null {
+  const start = pointPosition(entity.from)
+  const through = pointPosition(entity.to)
+  if (!start || !through) return null
+  if (entity.type === 'segment') return [start, through]
+  return clipStraightEntity(start, through, visibleBounds.value, entity.type)
+}
+
+function distanceToSegment(point: Coordinates, start: Coordinates, end: Coordinates): number {
+  const dx = end[0] - start[0]
+  const dy = end[1] - start[1]
+  const lengthSquared = dx * dx + dy * dy
+  const projection = lengthSquared === 0
+    ? 0
+    : Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / lengthSquared))
+  return Math.hypot(point[0] - start[0] - projection * dx, point[1] - start[1] - projection * dy)
+}
+
+function nearestLinear(point: Coordinates): [string, LinearEntity] | null {
+  const tolerance = 9 * unitPerPixel.value
+  let nearest: [string, LinearEntity] | null = null
+  let nearestDistance = tolerance
+  const candidates: [string, LinearEntity][] = [
+    ...editor.segments,
+    ...editor.lines,
+    ...editor.rays,
+  ]
+  for (const candidate of candidates) {
+    const endpoints = linearEndpoints(candidate[1])
+    if (!endpoints) continue
+    const distance = distanceToSegment(point, endpoints[0], endpoints[1])
+    if (distance < nearestDistance) {
+      nearest = candidate
+      nearestDistance = distance
+    }
+  }
+  return nearest
+}
+
+const linearPreview = computed(() => {
+  const type = editor.tool
+  const start = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  if ((type !== 'line' && type !== 'ray') || !start) return null
+  return clipStraightEntity(start, pointer.value, visibleBounds.value, type)
+})
+
 function onPointerDown(event: PointerEvent) {
   if (editor.tool === 'pan' || event.button === 1) {
     panStart.value = {
@@ -175,7 +259,8 @@ function onPointerDown(event: PointerEvent) {
   if (editor.tool === 'select') {
     if (event.button !== 0) return
     const pointCandidate = nearestPoint(screenToWorld(event))
-    const candidate = pointCandidate ?? nearestCircle(screenToWorld(event))
+    const world = screenToWorld(event)
+    const candidate = pointCandidate ?? nearestLinear(world) ?? nearestCircle(world)
     editor.setSelection(candidate?.[0] ?? null)
     if (pointCandidate && editor.canMoveFreePoint(pointCandidate[0])) {
       draggingPoint.value = pointCandidate[0]
@@ -193,7 +278,12 @@ function onPointerDown(event: PointerEvent) {
     return
   }
 
-  if (editor.tool !== 'segment' && editor.tool !== 'circle') return
+  if (
+    editor.tool !== 'segment' &&
+    editor.tool !== 'line' &&
+    editor.tool !== 'ray' &&
+    editor.tool !== 'circle'
+  ) return
 
   const existing = nearestPoint(world)
   const pointId = existing?.[0] ?? editor.addPoint(world)
@@ -202,6 +292,8 @@ function onPointerDown(event: PointerEvent) {
     editor.setSelection(pointId)
   } else if (editor.segmentStartId !== pointId) {
     if (editor.tool === 'circle') editor.addCircle(editor.segmentStartId, pointId)
+    else if (editor.tool === 'line') editor.addLine(editor.segmentStartId, pointId)
+    else if (editor.tool === 'ray') editor.addRay(editor.segmentStartId, pointId)
     else editor.addSegment(editor.segmentStartId, pointId)
     editor.setSelection(null)
     editor.segmentStartId = null
@@ -512,6 +604,8 @@ onUnmounted(() => {
           <div class="drawing-stats">
             <span><i class="stat-dot point-dot"></i>{{ pointCountLabel }}</span>
             <span><i class="stat-dot segment-dot"></i>{{ segmentCountLabel }}</span>
+            <span><i class="stat-dot line-dot"></i>{{ lineCountLabel }}</span>
+            <span><i class="stat-dot ray-dot"></i>{{ rayCountLabel }}</span>
             <span><i class="stat-dot circle-dot"></i>{{ circleCountLabel }}</span>
           </div>
         </div>
@@ -575,6 +669,33 @@ onUnmounted(() => {
               </button>
               <button
                 class="tool-button"
+                :class="{ active: editor.tool === 'line' }"
+                :aria-label="t('app.line')"
+                :aria-pressed="editor.tool === 'line'"
+                :title="t('app.line')"
+                @click="editor.setTool('line')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="5" cy="18" r="1.5" />
+                  <circle cx="19" cy="6" r="1.5" />
+                  <path d="M3 20 21 4" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'ray' }"
+                :aria-label="t('app.ray')"
+                :aria-pressed="editor.tool === 'ray'"
+                :title="t('app.ray')"
+                @click="editor.setTool('ray')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="5" cy="18" r="1.8" />
+                  <path d="M6.5 16.5 20 3m-6 0h6v6" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
                 :class="{ active: editor.tool === 'pan' }"
                 :aria-label="t('app.pan')"
                 :aria-pressed="editor.tool === 'pan'"
@@ -628,7 +749,7 @@ onUnmounted(() => {
                 :viewBox="viewBox"
                 role="application"
                 tabindex="0"
-                :aria-label="`${pointCountLabel}, ${segmentCountLabel}, ${circleCountLabel}`"
+                :aria-label="`${pointCountLabel}, ${segmentCountLabel}, ${lineCountLabel}, ${rayCountLabel}, ${circleCountLabel}`"
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
@@ -696,7 +817,25 @@ onUnmounted(() => {
                       :y1="pointPosition(segment.from)?.[1]"
                       :x2="pointPosition(segment.to)?.[0]"
                       :y2="pointPosition(segment.to)?.[1]"
-                      class="entity-segment"
+                      :class="{ 'entity-segment': true, selected: editor.selectedId === id }"
+                    />
+                    <line
+                      v-for="[id, line] in editor.lines"
+                      :key="id"
+                      :x1="linearEndpoints(line)?.[0][0]"
+                      :y1="linearEndpoints(line)?.[0][1]"
+                      :x2="linearEndpoints(line)?.[1][0]"
+                      :y2="linearEndpoints(line)?.[1][1]"
+                      :class="{ 'entity-line': true, selected: editor.selectedId === id }"
+                    />
+                    <line
+                      v-for="[id, ray] in editor.rays"
+                      :key="id"
+                      :x1="linearEndpoints(ray)?.[0][0]"
+                      :y1="linearEndpoints(ray)?.[0][1]"
+                      :x2="linearEndpoints(ray)?.[1][0]"
+                      :y2="linearEndpoints(ray)?.[1][1]"
+                      :class="{ 'entity-ray': true, selected: editor.selectedId === id }"
                     />
                     <g
                       v-for="[id, point], index in editor.points"
@@ -724,6 +863,14 @@ onUnmounted(() => {
                       :x2="pointer[0]"
                       :y2="pointer[1]"
                       class="segment-preview"
+                    />
+                    <line
+                      v-if="linearPreview"
+                      :x1="linearPreview[0][0]"
+                      :y1="linearPreview[0][1]"
+                      :x2="linearPreview[1][0]"
+                      :y2="linearPreview[1][1]"
+                      :class="editor.tool === 'line' ? 'line-preview' : 'ray-preview'"
                     />
                     <circle
                       v-if="editor.tool === 'circle' && editor.segmentStartId && pointer"
@@ -782,6 +929,12 @@ onUnmounted(() => {
                 <span v-if="editor.tool === 'segment'">
                   {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
+                <span v-else-if="editor.tool === 'line'">
+                  {{ editor.segmentStartId ? t('app.lineEnd') : t('app.lineStart') }}
+                </span>
+                <span v-else-if="editor.tool === 'ray'">
+                  {{ editor.segmentStartId ? t('app.rayEnd') : t('app.rayStart') }}
+                </span>
                 <span v-else-if="editor.tool === 'circle'">
                   {{ editor.segmentStartId ? t('app.circleEnd') : t('app.circleStart') }}
                 </span>
@@ -791,6 +944,9 @@ onUnmounted(() => {
                 <span v-else-if="editor.tool === 'select' && selectedPoint">{{ t('app.dragPoint') }}</span>
                 <span v-else-if="editor.tool === 'select' && selectedCircle">
                   {{ t('app.selectedCircle') }}
+                </span>
+                <span v-else-if="editor.tool === 'select' && selectedLinear">
+                  {{ t('app.selectedLinear') }}
                 </span>
                 <span v-else-if="editor.tool === 'select'">{{ t('app.selectHint') }}</span>
                 <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>

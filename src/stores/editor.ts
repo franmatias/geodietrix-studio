@@ -1,11 +1,15 @@
 import { defineStore } from 'pinia'
 import {
   createCircleEntity,
+  createLineEntity,
   createPointEntity,
+  createRayEntity,
   createSegmentEntity,
   EntitySchema,
   getCircleEntities,
+  getLineEntities,
   getPointEntities,
+  getRayEntities,
   getSegmentEntities,
   ProjectSchema,
   canDeleteEntity,
@@ -42,7 +46,7 @@ function createOperation(
   type: Operation['type'],
   inputs: string[],
   outputId: string,
-  outputType: 'point' | 'segment' | 'circle',
+  outputType: 'point' | 'segment' | 'line' | 'ray' | 'circle',
   label?: string,
   coordinates?: Coordinates,
 ): Operation {
@@ -88,7 +92,7 @@ export const useEditorStore = defineStore('editor', {
     return {
       project: saved.project,
       baseEntities: {} as Record<string, Entity>,
-      tool: 'select' as 'select' | 'point' | 'segment' | 'circle' | 'pan',
+      tool: 'select' as 'select' | 'point' | 'segment' | 'line' | 'ray' | 'circle' | 'pan',
       selectedId: null as string | null,
       segmentStartId: null as string | null,
       undoStack: [] as Project[],
@@ -101,6 +105,8 @@ export const useEditorStore = defineStore('editor', {
   getters: {
     points: (state) => getPointEntities(state.project),
     segments: (state) => getSegmentEntities(state.project),
+    lines: (state) => getLineEntities(state.project),
+    rays: (state) => getRayEntities(state.project),
     circles: (state) => getCircleEntities(state.project),
     canUndo: (state) => state.undoStack.length > 0,
     canRedo: (state) => state.redoStack.length > 0,
@@ -108,7 +114,7 @@ export const useEditorStore = defineStore('editor', {
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
-    setTool(tool: 'select' | 'point' | 'segment' | 'circle' | 'pan') {
+    setTool(tool: 'select' | 'point' | 'segment' | 'line' | 'ray' | 'circle' | 'pan') {
       this.tool = tool
       this.segmentStartId = null
     },
@@ -152,6 +158,33 @@ export const useEditorStore = defineStore('editor', {
       this.commit({
         ...this.project,
         scene: { entities },
+        operations: [...this.project.operations, operation],
+      })
+    },
+    addLine(from: string, to: string) {
+      this.addLinearEntity('line', from, to)
+    },
+    addRay(from: string, to: string) {
+      this.addLinearEntity('ray', from, to)
+    },
+    addLinearEntity(type: 'line' | 'ray', from: string, to: string) {
+      const start = this.project.scene.entities[from]
+      const through = this.project.scene.entities[to]
+      if (start?.type !== 'point' || through?.type !== 'point') {
+        throw new Error(`A ${type} requires two point entities`)
+      }
+      if (start.at[0] === through.at[0] && start.at[1] === through.at[1]) {
+        throw new Error(`A ${type} requires two distinct points`)
+      }
+
+      const id = `${type}-${crypto.randomUUID()}`
+      const entity = type === 'line'
+        ? createLineEntity(from, to, 'result')
+        : createRayEntity(from, to, 'result')
+      const operation = createOperation(type, [from, to], id, type)
+      this.commit({
+        ...this.project,
+        scene: { entities: { ...this.project.scene.entities, [id]: entity } },
         operations: [...this.project.operations, operation],
       })
     },

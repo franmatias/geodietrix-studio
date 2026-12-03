@@ -16,6 +16,20 @@ const SegmentSchema = z.object({
   to: z.string(),
 }).passthrough()
 
+const LineSchema = z.object({
+  type: z.literal('line'),
+  role: RoleSchema,
+  from: z.string(),
+  to: z.string(),
+}).passthrough()
+
+const RaySchema = z.object({
+  type: z.literal('ray'),
+  role: RoleSchema,
+  from: z.string(),
+  to: z.string(),
+}).passthrough()
+
 const CircleSchema = z.object({
   type: z.literal('circle'),
   role: RoleSchema,
@@ -26,17 +40,23 @@ const CircleSchema = z.object({
   ]),
 }).passthrough()
 
-export const EntitySchema = z.discriminatedUnion('type', [PointSchema, SegmentSchema, CircleSchema])
+export const EntitySchema = z.discriminatedUnion('type', [
+  PointSchema,
+  SegmentSchema,
+  LineSchema,
+  RaySchema,
+  CircleSchema,
+])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'segment', 'circle']),
+  type: z.enum(['create-point', 'segment', 'line', 'ray', 'circle']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   outputs: z.array(
     z.object({
       id: z.string(),
-      type: z.enum(['point', 'segment', 'circle']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
@@ -57,6 +77,8 @@ export const ProjectSchema = z.object({
 export type Entity = z.infer<typeof EntitySchema>
 export type PointEntity = z.infer<typeof PointSchema>
 export type SegmentEntity = z.infer<typeof SegmentSchema>
+export type LineEntity = z.infer<typeof LineSchema>
+export type RayEntity = z.infer<typeof RaySchema>
 export type CircleEntity = z.infer<typeof CircleSchema>
 export type Operation = z.infer<typeof OperationSchema>
 export type Project = z.infer<typeof ProjectSchema>
@@ -76,6 +98,14 @@ export function createSegmentEntity(from: string, to: string, role: Role = 'data
   return { type: 'segment', role, from, to }
 }
 
+export function createLineEntity(from: string, to: string, role: Role = 'data'): LineEntity {
+  return { type: 'line', role, from, to }
+}
+
+export function createRayEntity(from: string, to: string, role: Role = 'data'): RayEntity {
+  return { type: 'ray', role, from, to }
+}
+
 export function createCircleEntity(
   center: string,
   through: string,
@@ -93,6 +123,18 @@ export function getPointEntities(project: Project): [string, PointEntity][] {
 export function getSegmentEntities(project: Project): [string, SegmentEntity][] {
   return Object.entries(project.scene.entities).filter(
     (entry): entry is [string, SegmentEntity] => entry[1].type === 'segment',
+  )
+}
+
+export function getLineEntities(project: Project): [string, LineEntity][] {
+  return Object.entries(project.scene.entities).filter(
+    (entry): entry is [string, LineEntity] => entry[1].type === 'line',
+  )
+}
+
+export function getRayEntities(project: Project): [string, RayEntity][] {
+  return Object.entries(project.scene.entities).filter(
+    (entry): entry is [string, RayEntity] => entry[1].type === 'ray',
   )
 }
 
