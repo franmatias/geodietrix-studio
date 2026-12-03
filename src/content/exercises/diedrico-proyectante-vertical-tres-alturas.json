@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-proyectante-vertical-tres-alturas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Localizar tres puntos en una misma proyectante vertical"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "planta coincidente",
+      "proyectante vertical",
+      "plano horizontal",
+      "cotas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "A, B y C comparten abscisa 13 mm y alejamiento −25 mm. Sus cotas son +38, 0 y −22 mm. Determina qué punto toca el plano horizontal y en qué vistas se distinguen los tres."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar el pie sobre el plano horizontal"
+          },
+          "instruction": {
+            "es": "Representa B(13, −25, 0). Activa Planos y Proyectantes en la vista isométrica y selecciona B."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  13,
+                  -25,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Una cota cero sitúa al propio punto en PH."
+            }
+          ],
+          "explanation": {
+            "es": "B es la proyección horizontal de todos los puntos de la proyectante vertical buscada."
+          },
+          "highlight": [
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar una altura positiva y otra negativa"
+          },
+          "instruction": {
+            "es": "Añade A y C. Selecciónalos por turnos en Isométrica y comprueba adónde llegan las proyectantes dirigidas al plano horizontal."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  13,
+                  -25,
+                  38
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  13,
+                  -25,
+                  -22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "En Planta los tres se superponen. Prueba también Alzado y Perfil."
+            }
+          ],
+          "explanation": {
+            "es": "A y C quedan a lados opuestos de PH sobre una misma vertical. En Alzado y Perfil se distinguen sus cotas."
+          },
+          "highlight": [
+            "a",
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}

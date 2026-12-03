@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "simetria-axial-compas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reflejar un punto respecto de un eje"
+    },
+    "category": "transformaciones",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "simetría axial",
+      "reflexión",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye el simétrico P′ del punto P respecto de la recta que pasa por A y B. Resuélvelo con dos circunferencias."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          0,
+          -25
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          0,
+          30
+        ]
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "label": "P",
+        "at": [
+          -30,
+          8
+        ]
+      },
+      "axis": {
+        "type": "line",
+        "role": "data",
+        "from": "a",
+        "to": "b",
+        "style": {
+          "tone": "aux",
+          "weight": "thin",
+          "dash": "dash-dot"
+        }
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Tomar distancias a dos puntos del eje"
+          },
+          "instruction": {
+            "es": "Con centro en A traza una circunferencia por P. Repite con centro en B."
+          },
+          "operations": [
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Las aberturas AP y BP pueden ser distintas."
+            }
+          ],
+          "highlight": [
+            "ca",
+            "cb"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener el simétrico"
+          },
+          "instruction": {
+            "es": "Marca P′ en el cruce al otro lado del eje. Une P y P′ con una línea auxiliar."
+          },
+          "operations": [
+            {
+              "id": "op-sim",
+              "type": "intersect",
+              "inputs": [
+                "ca",
+                "cb"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "sim",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P′"
+                }
+              ]
+            },
+            {
+              "id": "op-pp",
+              "type": "segment",
+              "inputs": [
+                "p",
+                "sim"
+              ],
+              "outputs": [
+                {
+                  "id": "pp",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "A y B equidistan de P y P′. La recta AB es, por tanto, la mediatriz de PP′."
+          },
+          "highlight": [
+            "sim",
+            "pp"
+          ]
+        }
+      ]
+    }
+  ]
+}

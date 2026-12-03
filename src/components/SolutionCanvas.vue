@@ -1,108 +1,91 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { clipStraightEntity } from '../domain/geometry'
-import {
-  getCircleEntities,
-  getCircleRadius,
-  getLineEntities,
-  getPointEntities,
-  getRayEntities,
-  getSegmentEntities,
-  type LineEntity,
-  type Project,
-  type RayEntity,
-} from '../domain/project'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import type { Project } from '../domain/project'
+import { viewport, zoomCamera, type AxesMode, type Camera } from '../domain/viewport'
+import type { Instrument } from '../domain/timeline'
+import DrawingPaper from './DrawingPaper.vue'
+import SolutionGeometry from './SolutionGeometry.vue'
+import DihedralGeometry from './DihedralGeometry.vue'
 
-const solutionBounds = { minX: -70, maxX: 70, minY: -60, maxY: 60 }
+const props = withDefaults(defineProps<{
+  project: Project; animatedIds: string[]; progress: number; label: string
+  instruments: boolean; highlighted: string[]; display: 'all' | 'result' | 'focus'; grid: boolean; profile: boolean
+  axes?: AxesMode; instrument?: Instrument; interactive?: boolean
+  selected?: string | null
+}>(), { interactive: true })
+const emit = defineEmits<{ select: [id: string] }>()
+const camera = defineModel<Camera>({ required: true })
+const svg = ref<SVGSVGElement | null>(null)
+const size = ref({ width: 400, height: 320 })
+const frame = computed(() => viewport(camera.value, size.value))
+let observer: ResizeObserver
+let drag: { id: number; x: number; y: number; camera: Camera } | null = null
 
-const props = defineProps<{
-  project: Project
-  animatedIds: string[]
-  stepKey: number
-  label: string
-}>()
+onMounted(() => {
+  observer = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width && entry.contentRect.height) {
+      size.value = { width: entry.contentRect.width, height: entry.contentRect.height }
+    }
+  })
+  if (svg.value) observer.observe(svg.value)
+})
+onUnmounted(() => observer?.disconnect())
 
-const points = computed(() => getPointEntities(props.project))
-const segments = computed(() => getSegmentEntities(props.project))
-const lines = computed(() => getLineEntities(props.project))
-const rays = computed(() => getRayEntities(props.project))
-const circles = computed(() => getCircleEntities(props.project))
-
-function pointPosition(id: string) {
-  const point = props.project.scene.entities[id]
-  return point?.type === 'point' ? point.at : null
+function start(event: PointerEvent) {
+  if (!props.interactive || event.button !== 0 || drag) return
+  const marker = (event.target as Element).closest?.('[data-projection-id]')?.getAttribute('data-projection-id')
+  if (marker) {
+    emit('select', marker)
+    return
+  }
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, camera: camera.value }
+  svg.value?.setPointerCapture(event.pointerId)
 }
 
-function lineEndpoints(entity: LineEntity | RayEntity) {
-  const start = pointPosition(entity.from)
-  const through = pointPosition(entity.to)
-  if (!start || !through) return null
-  return clipStraightEntity(start, through, solutionBounds, entity.type)
+function move(event: PointerEvent) {
+  if (drag?.id !== event.pointerId) return
+  camera.value = {
+    ...drag.camera,
+    center: [
+      drag.camera.center[0] - (event.clientX - drag.x) * frame.value.scale,
+      drag.camera.center[1] + (event.clientY - drag.y) * frame.value.scale,
+    ],
+  }
+}
+
+function end(event: PointerEvent) {
+  if (drag?.id === event.pointerId) drag = null
+}
+
+function wheel(event: WheelEvent) {
+  if (!props.interactive) return
+  event.preventDefault()
+  const rect = svg.value?.getBoundingClientRect()
+  if (!rect) return
+  const { bounds, scale } = frame.value
+  camera.value = zoomCamera(camera.value, event.deltaY < 0 ? 1.12 : 1 / 1.12, [
+    bounds.minX + (event.clientX - rect.left) * scale,
+    bounds.maxY - (event.clientY - rect.top) * scale,
+  ])
 }
 </script>
 
 <template>
   <svg
-    :key="stepKey"
-    class="solution-canvas"
-    viewBox="-70 -60 140 120"
-    role="img"
-    :aria-label="label"
+    ref="svg" class="solution-canvas" :viewBox="frame.viewBox" role="img" :aria-label="label"
+    @pointerdown="start" @pointermove="move" @pointerup="end" @pointercancel="end" @lostpointercapture="end"
+    @wheel="wheel"
   >
-    <rect x="-70" y="-60" width="140" height="120" class="solution-paper" />
-    <g class="solution-grid" transform="scale(1 -1)">
-      <path d="M-70 -60H70M-70 -40H70M-70 -20H70M-70 0H70M-70 20H70M-70 40H70M-70 60H70" />
-      <path d="M-60 -60V60M-40 -60V60M-20 -60V60M0 -60V60M20 -60V60M40 -60V60M60 -60V60" />
-      <path class="solution-axis" d="M-70 0H70M0 -60V60" />
-    </g>
-    <g class="solution-entities" transform="scale(1 -1)">
-      <circle
-        v-for="[id, circle] in circles"
-        :key="id"
-        :cx="pointPosition(circle.center)?.[0]"
-        :cy="pointPosition(circle.center)?.[1]"
-        :r="getCircleRadius(project, circle) ?? 0"
-        :class="['solution-circle', { 'draw-in': animatedIds.includes(id) }]"
-        pathLength="100"
+    <g transform="scale(1 -1)">
+      <DrawingPaper :setup="project.canvas" :bounds="frame.bounds" :scale="frame.scale" :grid="grid" :axes="axes" />
+      <DihedralGeometry v-if="project.canvas.base === 'ground-line'" :entities="project.scene.entities"
+        :scale="frame.scale" :profile="profile" :highlighted="highlighted" :display="display"
+        :selected="selected" :pickable="interactive"
+        :excluded="progress <= 0 ? animatedIds : []" />
+      <SolutionGeometry v-else
+        :project="project" :animated-ids="animatedIds" :progress="progress" :instruments="instruments"
+        :highlighted="highlighted" :display="display" :bounds="frame.bounds" :scale="frame.scale" :instrument="instrument"
       />
-      <line
-        v-for="[id, line] in lines"
-        :key="id"
-        :x1="lineEndpoints(line)?.[0][0]"
-        :y1="lineEndpoints(line)?.[0][1]"
-        :x2="lineEndpoints(line)?.[1][0]"
-        :y2="lineEndpoints(line)?.[1][1]"
-        :class="['solution-line', { 'draw-in': animatedIds.includes(id) }]"
-        pathLength="100"
-      />
-      <line
-        v-for="[id, ray] in rays"
-        :key="id"
-        :x1="lineEndpoints(ray)?.[0][0]"
-        :y1="lineEndpoints(ray)?.[0][1]"
-        :x2="lineEndpoints(ray)?.[1][0]"
-        :y2="lineEndpoints(ray)?.[1][1]"
-        :class="['solution-ray', { 'draw-in': animatedIds.includes(id) }]"
-        pathLength="100"
-      />
-      <line
-        v-for="[id, segment] in segments"
-        :key="id"
-        :x1="pointPosition(segment.from)?.[0]"
-        :y1="pointPosition(segment.from)?.[1]"
-        :x2="pointPosition(segment.to)?.[0]"
-        :y2="pointPosition(segment.to)?.[1]"
-        :class="['solution-segment', { 'draw-in': animatedIds.includes(id) }]"
-        pathLength="100"
-      />
-      <g v-for="[id, point], index in points" :key="id" class="solution-point">
-        <circle :cx="point.at[0]" :cy="point.at[1]" r="1.5" />
-        <text
-          :x="point.at[0] + 3"
-          :y="point.at[1] + (index % 2 === 0 ? -4 : 7)"
-          :transform="`translate(${point.at[0] + 3} ${point.at[1] + (index % 2 === 0 ? -4 : 7)}) scale(1 -1) translate(${-point.at[0] - 3} ${-point.at[1] - (index % 2 === 0 ? -4 : 7)})`"
-        >{{ point.label }}</text>
-      </g>
     </g>
   </svg>
 </template>

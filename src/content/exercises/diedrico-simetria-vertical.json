@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-simetria-vertical",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reflejar un punto en el plano vertical"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "simetría espacial",
+      "plano vertical",
+      "reflexión",
+      "alzado coincidente"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye el reflejo Pᵥ de P(19, 26, −34) respecto del plano vertical. Averigua qué proyección permanece fija y relaciona la reflexión con los cuadrantes."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar P"
+          },
+          "instruction": {
+            "es": "Proyecta P y selecciónalo en la vista isométrica con Planos y Proyectantes activados. Observa cuál de las coordenadas mide su separación del plano vertical."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  19,
+                  26,
+                  -34
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "P está delante del plano vertical y debajo del horizonte."
+            }
+          ],
+          "explanation": {
+            "es": "P está en el cuarto cuadrante y a 26 mm del plano vertical."
+          },
+          "highlight": [
+            "p"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Reflejar el alejamiento"
+          },
+          "instruction": {
+            "es": "Representa Pᵥ con la misma abscisa y cota y alejamiento −26 mm. Compara los dos puntos en Alzado y después en Perfil."
+          },
+          "operations": [
+            {
+              "id": "op-pv",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  19,
+                  -26,
+                  -34
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "pv",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "Pᵥ"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Al reflejar solo se invierte la coordenada perpendicular al plano vertical."
+            }
+          ],
+          "explanation": {
+            "es": "Los alzados coinciden. En la vista de perfil se ven a la misma cota, uno a cada lado del plano vertical. Pᵥ pertenece al tercer cuadrante."
+          },
+          "highlight": [
+            "pv"
+          ]
+        }
+      ]
+    }
+  ]
+}

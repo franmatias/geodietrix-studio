@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-paso-plano-vertical",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Cruzar el plano vertical sin cambiar de cota"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "plano vertical",
+      "trayectoria",
+      "cuadrantes",
+      "alejamiento"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa tres posiciones sucesivas de un punto que conserva abscisa −12 mm y cota 24 mm mientras pasa de un alejamiento de +32 mm a otro de −32 mm. Localiza el instante en que cruza el plano vertical."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar el punto antes del cruce"
+          },
+          "instruction": {
+            "es": "Representa A con alejamiento +32 mm. En Isométrica, enciende Planos y selecciona A. Comprueba que su proyección sobre el plano vertical está detrás de A, a la misma altura."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -12,
+                  32,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "A pertenece al primer cuadrante."
+            }
+          ],
+          "explanation": {
+            "es": "En el lienzo diédrico, la planta de A queda por debajo de LT."
+          },
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar el cruce"
+          },
+          "instruction": {
+            "es": "Representa T con alejamiento cero. Selecciónalo y fíjate en el extremo de la proyectante al plano vertical."
+          },
+          "operations": [
+            {
+              "id": "op-t",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -12,
+                  0,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "T"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La planta de T cae sobre la línea de tierra."
+            }
+          ],
+          "explanation": {
+            "es": "El propio punto T coincide con su proyección vertical porque está en ese plano."
+          },
+          "highlight": [
+            "t"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Situar el punto después del cruce"
+          },
+          "instruction": {
+            "es": "Representa B con alejamiento −32 mm. Cambia a Planta para ver las tres posiciones en orden y a Alzado para comprobar cuáles se superponen."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -12,
+                  -32,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Si los puntos coinciden en la cámara, selecciónalos desde la lista bajo el visor."
+            }
+          ],
+          "explanation": {
+            "es": "La trayectoria pasa del primer al segundo cuadrante. En alzado, A′, T′ y B′ coinciden."
+          },
+          "highlight": [
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

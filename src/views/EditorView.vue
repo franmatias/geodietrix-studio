@@ -1,29 +1,215 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useEditorStore } from '../stores/editor'
-import { clipStraightEntity, midpoint } from '../domain/geometry'
-import { getExerciseSolutionState, getExerciseStepOutputIds } from '../domain/exercise'
+import { useRoute, useRouter } from 'vue-router'
+import { FREE_DRAFT_ID, useEditorStore } from '../stores/editor'
+import { circularArc, clipStraightEntity, midpoint } from '../domain/geometry'
+import { getExerciseSolutionState } from '../domain/exercise'
+import { circleIntersection, resolveDerivedPoints } from '../domain/construction'
+import { centerCamera, initialCamera, viewport, zoomCamera, type AxesMode, type Camera } from '../domain/viewport'
+import { locateOperation, playbackDelta, solutionTimeline } from '../domain/timeline'
+import { operationLabels as operationNames, readOperationAnimation, recordExercise, type OperationNotes } from '../domain/recording'
+import { usePreference } from '../preferences'
+import { strokePaint, type DrawingRole, type LineStyle } from '../domain/line-style'
+import { dihedralQuadrant, moveProjection, profileOrigin, projectDihedralPoint, type Projection } from '../domain/dihedral'
 import { usePlayerStore } from '../stores/player'
 import {
   getCircleRadius,
+  isStroke,
   type CircleEntity,
   type Coordinates,
   type LineEntity,
   type PointEntity,
   type RayEntity,
   type SegmentEntity,
+  type SpatialCoordinates,
 } from '../domain/project'
 import SolutionCanvas from '../components/SolutionCanvas.vue'
+import SolutionGeometry from '../components/SolutionGeometry.vue'
+import DrawingPaper from '../components/DrawingPaper.vue'
+import DihedralGeometry from '../components/DihedralGeometry.vue'
+import CanvasOptions from '../components/CanvasOptions.vue'
+import RecordExercise from '../components/RecordExercise.vue'
+import LineStyleControls from '../components/LineStyleControls.vue'
+import LayerPanel from '../components/LayerPanel.vue'
+const DihedralViewer = defineAsyncComponent(() => import('../components/DihedralViewer.vue'))
 
-const GRID_STEP = 10
 const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const editor = useEditorStore()
 const player = usePlayerStore()
+const creating = computed(() => route.name === 'editor')
+const localExercises = computed(() => player.exercises.filter(({ id }) => id.startsWith('local-')))
+const authoringExercise = computed(() => creating.value ? localExercises.value.find(({ id }) => id === route.params.id) : undefined)
 const canvas = ref<SVGSVGElement | null>(null)
 const canvasSize = ref({ width: 900, height: 620 })
 const center = ref<Coordinates>([0, 0])
 const zoom = ref(1)
+const drawingCamera = computed<Camera>({
+  get: () => ({ center: center.value, zoom: zoom.value }),
+  set: (camera) => { center.value = camera.center; zoom.value = camera.zoom },
+})
+const independentCamera = ref<Camera>({ center: [0, 0], zoom: 1 })
+const linked = ref(true)
+const solutionCamera = computed<Camera>({
+  get: () => linked.value ? drawingCamera.value : independentCamera.value,
+  set: (camera) => { if (linked.value) drawingCamera.value = camera; else independentCamera.value = camera },
+})
+function toggleLink() {
+  independentCamera.value = drawingCamera.value
+  linked.value = !linked.value
+}
+const layoutKey = 'geodietrix-studio:layout:v1'
+type Layout = 'split' | 'drawing' | 'solution' | 'swap'
+function readLayout(): { mode: Layout; split: number } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(layoutKey) ?? '{}')
+    return {
+      mode: ['split', 'drawing', 'solution', 'swap'].includes(saved.mode) ? saved.mode : 'split',
+      split: Number.isFinite(saved.split) ? Math.min(65, Math.max(35, saved.split)) : 50,
+    }
+  } catch { return { mode: 'split', split: 50 } }
+}
+const layout = ref(readLayout())
+const layoutModes = [
+  { id: 'split', label: 'Dividida', icon: 'M3 4h14v12H3Zm7 0v12' },
+  { id: 'drawing', label: 'Solo dibujo', icon: 'M3 4h14v12H3Zm4 8 5-5m-6 7 2-.5' },
+  { id: 'solution', label: 'Solo solución', icon: 'M3 4h14v12H3Zm5 3 5 3-5 3Z' },
+  { id: 'swap', label: 'Intercambiar paneles', icon: 'M4 7h12l-3-3m3 9H4l3 3' },
+] as const
+watch(layout, (value) => {
+  try { localStorage.setItem(layoutKey, JSON.stringify(value)) } catch { /* Optional preference */ }
+}, { deep: true })
+const workspace = ref<HTMLElement | null>(null)
+const message = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+const recorder = ref<InstanceType<typeof RecordExercise> | null>(null)
+const authoringFormVersion = ref(0)
+async function newExercise() {
+  try {
+    if (editor.hasFreeDraftOperations() && !window.confirm('¿Empezar un ejercicio nuevo? Puedes deshacer la limpieza del borrador mientras sigas en el editor.')) return
+    if (route.params.id) await router.push({ name: 'editor', params: { id: '' } })
+    editor.clearProject()
+    editor.setTool('select')
+    cancelIntersection()
+    firstProjection.value = null
+    authoringFormVersion.value++
+    resetView()
+    message.value = 'Borrador nuevo listo para dibujar.'
+  } catch (error) {
+    message.value = error instanceof Error ? error.message : 'No se pudo iniciar un borrador nuevo.'
+  }
+}
+async function removeExercise() {
+  const exercise = authoringExercise.value
+  if (!exercise || !window.confirm(`¿Eliminar «${localize(exercise.meta.title)}» del banco de este navegador?`)) return
+  try {
+    player.deleteLocalExercise(exercise.id)
+    await router.push({ name: 'editor', params: { id: '' } })
+    message.value = 'Ejercicio eliminado del banco local.'
+  } catch (error) {
+    message.value = error instanceof Error ? error.message : 'No se pudo eliminar el ejercicio.'
+  }
+}
+async function saveRecording(title: string, statement: string, notes: Record<string, OperationNotes>) {
+  try {
+    const camera = drawingCamera.value
+    const project = {
+      ...editor.project,
+      canvas: { ...editor.project.canvas, view: { center: [...camera.center] as [number, number], zoom: camera.zoom } },
+    }
+    const revision = authoringExercise.value
+    const exercise = recordExercise(project, editor.baseEntities, title, statement, notes, revision ?? activeExercise.value, revision)
+    player.saveLocalExercise(exercise, !!revision)
+    await router.push(`/ejercicio/${exercise.id}`)
+    message.value = 'Ejercicio guardado en este dispositivo. Ya puedes reproducir su solución.'
+  } catch (error) {
+    message.value = error instanceof Error ? error.message : 'No se pudo guardar el ejercicio.'
+  }
+}
+function exportProject() {
+  const blob = new Blob([JSON.stringify(editor.project, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${editor.project.exerciseId ?? 'dibujo'}.json`
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+async function importProject(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  input.value = ''
+  try {
+    const contents: unknown = JSON.parse(await file.text())
+    editor.importProject(contents)
+    cancelIntersection()
+    firstProjection.value = null
+    message.value = 'Proyecto importado. Puedes deshacer la importación.'
+  } catch (error) {
+    message.value = error instanceof SyntaxError ? 'El archivo no contiene JSON válido.'
+      : error instanceof Error ? error.message : 'No se pudo importar el archivo.'
+  }
+}
+async function copyExerciseLink() {
+  if (!player.exerciseId) return
+  const url = new URL(location.href)
+  url.hash = `/ejercicio/${player.exerciseId}${player.completedSteps ? `/paso/${player.completedSteps}` : ''}`
+  try {
+    await navigator.clipboard.writeText(url.href)
+    message.value = 'Enlace copiado.'
+  } catch {
+    message.value = url.href
+  }
+}
+function resizePanels(event: PointerEvent) {
+  const bounds = workspace.value?.getBoundingClientRect()
+  if (!bounds) return
+  layout.value.split = Math.min(65, Math.max(35, (event.clientX - bounds.left) / bounds.width * 100))
+}
+const narrowScreen = window.matchMedia('(max-width: 640px)')
+const mobile = ref(narrowScreen.matches)
+const onScreenChange = (event: MediaQueryListEvent) => { mobile.value = event.matches }
+const practice = ref(false)
+const overlay = ref(false)
+const opacity = ref(50)
+const instruments = ref(true)
+const display = ref<'all' | 'result' | 'focus'>('all')
+const drawingAxes = ref<AxesMode>('exercise')
+const solutionAxes = ref<AxesMode>('exercise')
+const solutionGrid = ref(false)
+const dihedral = computed(() => editor.project.canvas.base === 'ground-line')
+const showProfile = ref(false)
+const showSpatial = ref(false)
+const spatialSource = ref<'drawing' | 'solution'>('solution')
+const selectedSolutionPoint = ref<string | null>(null)
+const firstProjection = ref<Coordinates | null>(null)
+const spatialDrag = ref<{ id: string; view: Projection; coords: SpatialCoordinates } | null>(null)
+const spatialPreview = ref<SpatialCoordinates | null>(null)
+const numeric = ref<[number | string, number | string, number | string]>([0, 0, 0])
+const selectedSpatial = computed(() => {
+  const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
+  return entity?.type === 'd-point' ? entity : null
+})
+watch(selectedSpatial, (point) => { if (point) numeric.value = [...point.coords] })
+const dihedralEntities = computed(() => {
+  const drag = spatialDrag.value
+  const entities = editor.project.scene.entities
+  const point = drag ? entities[drag.id] : null
+  if (!drag || !spatialPreview.value || point?.type !== 'd-point') return entities
+  return { ...entities, [drag.id]: { ...point, coords: [...spatialPreview.value] as [number, number, number] } }
+})
+function submitCoordinates() {
+  const [x, y, z] = numeric.value
+  if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number' || ![x, y, z].every(Number.isFinite)) return
+  const id = editor.selectedId
+  if (id && selectedSpatial.value) editor.moveDihedralPoint(id, [x, y, z])
+  else editor.setSelection(editor.addDihedralPoint([x, y, z]))
+  firstProjection.value = null
+}
+watch(() => editor.tool, () => { firstProjection.value = null })
 const pointer = ref<Coordinates>([0, 0])
 const panStart = ref<{ clientX: number; clientY: number; center: Coordinates } | null>(null)
 const draggingPoint = ref<string | null>(null)
@@ -31,21 +217,13 @@ const dragPosition = ref<Coordinates | null>(null)
 const dragOrigin = ref<{ clientX: number; clientY: number } | null>(null)
 const dragMoved = ref(false)
 const hintIndex = ref(-1)
-const playbackSpeed = ref(1200)
+const playbackSpeed = usePreference('speed', 1, (value): value is number => [.5, 1, 1.5, 2].includes(Number(value)) && typeof value === 'number')
+const animationDuration = usePreference('duration', 1200, (value): value is number => typeof value === 'number' && value >= 300 && value <= 4000)
 const isPlaying = ref(false)
-const unitPerPixel = computed(() => 250 / (canvasSize.value.width * zoom.value / 2))
-const viewWidth = computed(() => canvasSize.value.width * unitPerPixel.value)
-const viewHeight = computed(() => canvasSize.value.height * unitPerPixel.value)
-const visibleBounds = computed(() => ({
-  minX: center.value[0] - viewWidth.value / 2,
-  maxX: center.value[0] + viewWidth.value / 2,
-  minY: center.value[1] - viewHeight.value / 2,
-  maxY: center.value[1] + viewHeight.value / 2,
-}))
-const viewBox = computed(
-  () =>
-    `${center.value[0] - viewWidth.value / 2} ${-center.value[1] - viewHeight.value / 2} ${viewWidth.value} ${viewHeight.value}`,
-)
+const frame = computed(() => viewport(drawingCamera.value, canvasSize.value))
+const unitPerPixel = computed(() => frame.value.scale)
+const visibleBounds = computed(() => frame.value.bounds)
+const viewBox = computed(() => frame.value.viewBox)
 const pointCount = computed(() => editor.points.length)
 const segmentCount = computed(() => editor.segments.length)
 const lineCount = computed(() => editor.lines.length)
@@ -76,6 +254,16 @@ const selectedLinear = computed(() => {
     ? entity
     : null
 })
+const styleSelection = computed(() => {
+  const id = editor.tool === 'select' ? editor.selectedId : null
+  const entity = id ? editor.project.scene.entities[id] : null
+  return id && entity && isStroke(entity) && entity.role !== 'data' && !entity.locked ? { id, entity } : null
+})
+const activeLinePaint = computed(() => styleSelection.value?.entity ?? editor.strokePaint)
+const previewPaint = computed(() => strokePaint(editor.strokePaint.style))
+function applyLinePaint(style: LineStyle | undefined, role: DrawingRole) {
+  editor.setStrokePaint(style, role, styleSelection.value?.id)
+}
 const pointCountLabel = computed(() =>
   pointCount.value === 1 ? t('app.onePoint') : t('app.points', { count: pointCount.value }),
 )
@@ -95,24 +283,62 @@ const circleCountLabel = computed(() =>
     ? t('app.oneCircle')
     : t('app.circles', { count: circleCount.value }),
 )
-const activeExercise = computed(() => player.activeExercise)
-const activeSolution = computed(() => player.activeSolution)
+const activeExercise = computed(() => creating.value ? null : player.activeExercise)
+const activeSolution = computed(() => creating.value ? null : player.activeSolution)
 const solutionSteps = computed(() => activeSolution.value?.steps ?? [])
-const currentStep = computed(() => {
-  if (solutionSteps.value.length === 0) return null
-  const index = Math.min(Math.max(player.completedSteps - 1, 0), solutionSteps.value.length - 1)
-  return solutionSteps.value[index]
-})
+const marks = computed(() => solutionTimeline(solutionSteps.value))
+const time = ref(marks.value[player.completedSteps] ?? 0)
+const position = computed(() => locateOperation(marks.value, time.value))
+const completed = computed(() => position.value.completedSteps)
+const operations = computed(() => position.value.operations)
+const stepNumber = computed(() => Math.max(1, position.value.completedSteps + (position.value.operations ? 1 : 0)))
+const currentStep = computed(() => solutionSteps.value[stepNumber.value - 1] ?? null)
 const solutionProject = computed(() =>
   activeExercise.value
-    ? getExerciseSolutionState(activeExercise.value, player.completedSteps)
+    ? getExerciseSolutionState(activeExercise.value, completed.value, activeSolution.value?.id, operations.value)
     : null,
 )
-const animatedOutputIds = computed(() => {
-  if (player.completedSteps === 0) return []
-  const lastCompletedStep = solutionSteps.value[player.completedSteps - 1]
-  return lastCompletedStep ? getExerciseStepOutputIds(lastCompletedStep) : []
+const animatedOutputIds = computed(() =>
+  solutionSteps.value[position.value.completedSteps]?.operations[position.value.operations - 1]?.outputs.map(({ id }) => id) ?? [],
+)
+const viewerSource = computed(() => creating.value || practice.value || layout.value.mode === 'drawing' ? 'drawing'
+  : layout.value.mode === 'solution' ? 'solution' : spatialSource.value)
+const viewerEntities = computed(() => {
+  if (viewerSource.value === 'drawing') return dihedralEntities.value
+  return Object.fromEntries(Object.entries(solutionProject.value?.scene.entities ?? {}).filter(([id, entity]) =>
+    (display.value !== 'result' || entity.role !== 'aux') &&
+    (position.value.progress > 0 || !animatedOutputIds.value.includes(id)),
+  ))
 })
+const viewerSelection = computed(() => viewerSource.value === 'drawing' ? editor.selectedId : selectedSolutionPoint.value)
+function selectSolutionPoint(id: string) {
+  selectedSolutionPoint.value = id
+  spatialSource.value = 'solution'
+}
+function selectViewerPoint(id: string) {
+  if (viewerSource.value === 'solution') selectSolutionPoint(id)
+  else {
+    editor.setTool('select')
+    editor.setSelection(id)
+  }
+}
+watch(() => editor.selectedId, (id) => {
+  if (dihedral.value && id && editor.project.scene.entities[id]?.type === 'd-point') spatialSource.value = 'drawing'
+})
+const animation = computed(() => readOperationAnimation(solutionSteps.value[completed.value]?.operations[operations.value - 1]?.animation))
+const durations = computed(() => solutionSteps.value.flatMap(({ operations }) =>
+  operations.map((operation) => readOperationAnimation(operation.animation).durationMs ?? animationDuration.value)))
+const exerciseQuery = ref('')
+const difficulty = ref('')
+const normalize = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+const visibleExercises = computed(() => player.exercises.filter((exercise) => {
+  const search = normalize(exerciseQuery.value.trim())
+  const content = normalize([
+    localize(exercise.meta.title), localize(exercise.statement.text), ...exercise.meta.tags,
+    ...exercise.solutions.flatMap((solution) => solution.steps.map((step) => localize(step.instruction))),
+  ].join(' '))
+  return (!difficulty.value || difficulty.value === exercise.meta.difficulty) && content.includes(search)
+}))
 const currentHint = computed(() => currentStep.value?.hints[hintIndex.value] ?? null)
 const exerciseTitle = computed(() =>
   activeExercise.value ? localize(activeExercise.value.meta.title) : '',
@@ -129,42 +355,26 @@ const stepExplanation = computed(() =>
 const stepTitle = computed(() =>
   currentStep.value?.title ? localize(currentStep.value.title) : '',
 )
-const gridLines = computed(() => {
-  if (!editor.gridVisible) return []
-  const spacing = GRID_STEP
-  const xStart = Math.floor((center.value[0] - viewWidth.value / 2) / spacing) * spacing
-  const xEnd = center.value[0] + viewWidth.value / 2
-  const yStart = Math.floor((center.value[1] - viewHeight.value / 2) / spacing) * spacing
-  const yEnd = center.value[1] + viewHeight.value / 2
-  const lines: { orientation: 'vertical' | 'horizontal'; value: number; major: boolean }[] = []
-  for (let x = xStart; x <= xEnd; x += spacing) {
-    lines.push({ orientation: 'vertical', value: x, major: x % 50 === 0 })
-  }
-  for (let y = yStart; y <= yEnd; y += spacing) {
-    lines.push({ orientation: 'horizontal', value: y, major: y % 50 === 0 })
-  }
-  return lines
-})
-
-const tickStep = computed(() => {
-  const pixelsPerUnit = 1 / unitPerPixel.value
-  const steps = [1, 2, 5, 10, 20, 50, 100, 200]
-  return steps.find((step) => step * pixelsPerUnit >= 50) ?? 200
-})
-
-function screenToWorld(event: PointerEvent): Coordinates {
+function screenToWorld(event: MouseEvent): Coordinates {
   const bounds = canvas.value?.getBoundingClientRect()
   if (!bounds) return [0, 0]
-  const x = center.value[0] + ((event.clientX - bounds.left) / bounds.width - 0.5) * viewWidth.value
-  const y = center.value[1] - ((event.clientY - bounds.top) / bounds.height - 0.5) * viewHeight.value
+  const x = visibleBounds.value.minX + (event.clientX - bounds.left) * unitPerPixel.value
+  const y = visibleBounds.value.maxY - (event.clientY - bounds.top) * unitPerPixel.value
   return [x, y]
 }
 
 function snap(point: Coordinates): Coordinates {
   if (!editor.snapToGrid) return point
+  const step = editor.project.canvas.grid?.step ?? 10
+  if (editor.project.canvas.grid?.style === 'isometric') {
+    const height = step * Math.sqrt(3) / 2
+    const row = Math.round(point[1] / height)
+    const offset = (row % 2) * step / 2
+    return [Math.round((point[0] - offset) / step) * step + offset, row * height]
+  }
   return [
-    Math.round(point[0] / GRID_STEP) * GRID_STEP,
-    Math.round(point[1] / GRID_STEP) * GRID_STEP,
+    Math.round(point[0] / step) * step,
+    Math.round(point[1] / step) * step,
   ]
 }
 
@@ -173,6 +383,7 @@ function nearestPoint(point: Coordinates): [string, PointEntity] | null {
   let nearest: [string, PointEntity] | null = null
   let distance = radius
   for (const candidate of editor.points) {
+    if (candidate[1].visible === false) continue
     const currentDistance = Math.hypot(candidate[1].at[0] - point[0], candidate[1].at[1] - point[1])
     if (currentDistance < distance) {
       nearest = candidate
@@ -187,6 +398,7 @@ function nearestCircle(point: Coordinates): [string, CircleEntity] | null {
   let nearest: [string, CircleEntity] | null = null
   let distance = radius
   for (const candidate of editor.circles) {
+    if (candidate[1].visible === false) continue
     const center = circleCenter(candidate[1])
     const circleRadius = getCircleRadius(editor.project, candidate[1])
     if (!center || circleRadius === null) continue
@@ -231,6 +443,7 @@ function nearestLinear(point: Coordinates): [string, LinearEntity] | null {
     ...editor.rays,
   ]
   for (const candidate of candidates) {
+    if (candidate[1].visible === false) continue
     const endpoints = linearEndpoints(candidate[1])
     if (!endpoints) continue
     const distance = distanceToSegment(point, endpoints[0], endpoints[1])
@@ -253,6 +466,69 @@ const midpointPreview = computed(() => {
   if (editor.tool !== 'midpoint' || !start) return null
   return midpoint(start, pointer.value)
 })
+const intersectionInput = ref<string | null>(null)
+const intersectionPair = ref<[string, string] | null>(null)
+const toolMessage = ref('')
+const arcDraft = ref<string[]>([])
+const arcCounterclockwise = ref(true)
+watch(() => editor.tool, cancelIntersection)
+function cancelIntersection() {
+  intersectionInput.value = null
+  intersectionPair.value = null
+  toolMessage.value = ''
+  arcDraft.value = []
+}
+function chooseArcPoint(world: Coordinates, existingId?: string) {
+  const [centerId, startId] = arcDraft.value
+  const center = centerId ? pointPosition(centerId) : null
+  const start = startId ? pointPosition(startId) : null
+  if (!center) {
+    arcDraft.value = [existingId ?? editor.addPoint(world)]
+    return
+  }
+  if (!start) {
+    if (Math.hypot(center[0] - world[0], center[1] - world[1]) > 1e-9) arcDraft.value = [centerId, existingId ?? editor.addPoint(world)]
+    return
+  }
+  if (!circularArc(center, start, world, arcCounterclockwise.value)) return
+  const endId = existingId ?? editor.addPoint(world)
+  editor.setSelection(editor.addArc(centerId, startId, endId, arcCounterclockwise.value))
+  arcDraft.value = []
+}
+const arcPreview = computed(() => {
+  if (editor.tool !== 'arc' || arcDraft.value.length !== 2) return null
+  const [center, start] = arcDraft.value.map(pointPosition)
+  return center && start ? circularArc(center, start, pointer.value, arcCounterclockwise.value)?.path : null
+})
+const choices = computed(() => {
+  if (!intersectionPair.value) return []
+  const [first, second] = intersectionPair.value
+  const a = circleIntersection(editor.project, first, second, 0)
+  const b = circleIntersection(editor.project, first, second, 1)
+  if (!a || !b) return []
+  return Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-8 ? [a] : [a, b]
+})
+function selectIntersection(world: Coordinates) {
+  toolMessage.value = ''
+  if (intersectionPair.value) {
+    const choice = choices.value.findIndex(([x, y]) => Math.hypot(x - world[0], y - world[1]) <= 14 * unitPerPixel.value)
+    if (choice >= 0) {
+      editor.setSelection(editor.addCircleIntersection(...intersectionPair.value, choice))
+      cancelIntersection()
+    }
+    return
+  }
+  const circle = nearestCircle(world)?.[0]
+  if (!circle || circle === intersectionInput.value) return
+  if (!intersectionInput.value) {
+    intersectionInput.value = circle
+    editor.setSelection(circle)
+  } else if (circleIntersection(editor.project, intersectionInput.value, circle, 0)) {
+    intersectionPair.value = [intersectionInput.value, circle]
+  } else {
+    toolMessage.value = 'Las circunferencias no tienen una intersección definida.'
+  }
+}
 
 function onPointerDown(event: PointerEvent) {
   if (editor.tool === 'pan' || event.button === 1) {
@@ -264,12 +540,42 @@ function onPointerDown(event: PointerEvent) {
     canvas.value?.setPointerCapture(event.pointerId)
     return
   }
+  if (dihedral.value) {
+    if (event.button !== 0) return
+    const raw = screenToWorld(event)
+    if (editor.tool === 'd-point') {
+      const world = event.altKey ? raw : snap(raw)
+      if (!firstProjection.value) firstProjection.value = world
+      else {
+        editor.setSelection(editor.addDihedralPoint([firstProjection.value[0], -world[1], firstProjection.value[1]]))
+        firstProjection.value = null
+      }
+    } else {
+      const hit = Object.entries(editor.project.scene.entities).flatMap(([id, entity]) => {
+        if (entity.type !== 'd-point' || entity.visible === false) return []
+        const { elevation, plan, profile } = projectDihedralPoint(entity.coords)
+        const distance = (at: Coordinates) => Math.hypot(at[0] - raw[0], at[1] - raw[1])
+        return [
+          { id, entity, view: 'elevation' as const, distance: distance(elevation) },
+          { id, entity, view: 'plan' as const, distance: distance(plan) },
+          ...(showProfile.value ? [{ id, entity, view: 'profile' as const, distance: distance([profileOrigin + profile[0], profile[1]]) }] : []),
+        ]
+      }).sort((a, b) => a.distance - b.distance)[0]
+      editor.setSelection(hit?.distance <= 12 * unitPerPixel.value ? hit.id : null)
+      if (hit && editor.selectedId === hit.id && hit.entity.role !== 'data' && !hit.entity.locked) {
+        spatialDrag.value = { id: hit.id, view: hit.view, coords: hit.entity.coords }
+        canvas.value?.setPointerCapture(event.pointerId)
+      }
+    }
+    return
+  }
   if (editor.tool === 'select') {
     if (event.button !== 0) return
     const pointCandidate = nearestPoint(screenToWorld(event))
     const world = screenToWorld(event)
     const candidate = pointCandidate ?? nearestLinear(world) ?? nearestCircle(world)
-    editor.setSelection(candidate?.[0] ?? null)
+    const hit = (event.target as Element).closest?.('[data-arc-id]')?.getAttribute('data-arc-id')
+    editor.setSelection(candidate?.[0] ?? hit ?? null)
     if (pointCandidate && editor.canMoveFreePoint(pointCandidate[0])) {
       draggingPoint.value = pointCandidate[0]
       dragPosition.value = pointCandidate[1].at
@@ -280,9 +586,20 @@ function onPointerDown(event: PointerEvent) {
     return
   }
 
-  const world = snap(screenToWorld(event))
+  if (event.button !== 0) return
+  const raw = screenToWorld(event)
+  if (editor.tool === 'intersect') {
+    selectIntersection(raw)
+    return
+  }
+  const existing = event.altKey ? null : nearestPoint(raw)
+  const world = existing?.[1].at ?? (event.altKey ? raw : snap(raw))
+  if (editor.tool === 'arc') {
+    chooseArcPoint(world, existing?.[0])
+    return
+  }
   if (editor.tool === 'point') {
-    editor.setSelection(editor.addPoint(world))
+    editor.setSelection(existing?.[0] ?? editor.addPoint(world))
     return
   }
 
@@ -294,8 +611,7 @@ function onPointerDown(event: PointerEvent) {
     editor.tool !== 'circle'
   ) return
 
-  const existing = nearestPoint(world)
-  const pointId = existing?.[0] ?? editor.addPoint(world)
+  const pointId = existing?.[0] ?? (!event.altKey ? nearestPoint(world)?.[0] : null) ?? editor.addPoint(world)
   if (!editor.segmentStartId) {
     editor.segmentStartId = pointId
     editor.setSelection(pointId)
@@ -311,7 +627,13 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onPointerMove(event: PointerEvent) {
-  pointer.value = screenToWorld(event)
+  const world = screenToWorld(event)
+  pointer.value = editor.tool === 'select' || editor.tool === 'pan' || editor.tool === 'intersect' || event.altKey
+    ? world : nearestPoint(world)?.[1].at ?? snap(world)
+  if (spatialDrag.value) {
+    spatialPreview.value = moveProjection(spatialDrag.value.coords, spatialDrag.value.view, event.altKey ? world : snap(world))
+    return
+  }
   if (draggingPoint.value) {
     if (!dragOrigin.value) return
     const distance = Math.hypot(
@@ -320,7 +642,7 @@ function onPointerMove(event: PointerEvent) {
     )
     if (distance < 3) return
     dragMoved.value = true
-    dragPosition.value = snap(pointer.value)
+    dragPosition.value = event.altKey ? world : snap(world)
     return
   }
   if (!panStart.value) return
@@ -333,11 +655,8 @@ function onPointerUp() {
   if (dragMoved.value && draggingPoint.value && dragPosition.value) {
     editor.movePoint(draggingPoint.value, dragPosition.value)
   }
-  draggingPoint.value = null
-  dragPosition.value = null
-  dragOrigin.value = null
-  dragMoved.value = false
-  panStart.value = null
+  if (spatialDrag.value && spatialPreview.value) editor.moveDihedralPoint(spatialDrag.value.id, spatialPreview.value)
+  onPointerCancel()
 }
 
 function onPointerCancel() {
@@ -346,16 +665,25 @@ function onPointerCancel() {
   dragOrigin.value = null
   dragMoved.value = false
   panStart.value = null
+  spatialDrag.value = null
+  spatialPreview.value = null
 }
 
 function onWheel(event: WheelEvent) {
   event.preventDefault()
-  zoom.value = Math.max(0.25, Math.min(32, zoom.value * (event.deltaY < 0 ? 1.12 : 1 / 1.12)))
+  drawingCamera.value = zoomCamera(drawingCamera.value, event.deltaY < 0 ? 1.12 : 1 / 1.12, screenToWorld(event))
 }
 
 function resetView() {
-  center.value = [0, 0]
-  zoom.value = 1
+  drawingCamera.value = initialCamera(editor.project.canvas)
+}
+function centerSolutionView() {
+  const project = solutionProject.value
+  if (!project) return
+  const entities = display.value === 'result'
+    ? Object.fromEntries(Object.entries(project.scene.entities).map(([id, entity]) => [id, entity.role === 'aux' ? { ...entity, visible: false as const } : entity]))
+    : project.scene.entities
+  solutionCamera.value = centerCamera(solutionCamera.value, { ...project, scene: { entities } }, showProfile.value)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -383,17 +711,16 @@ function onKeydown(event: KeyboardEvent) {
   ) {
     event.preventDefault()
     editor.deleteEntity(editor.selectedId)
-  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+  } else if (!isEditingText && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
     event.preventDefault()
     event.shiftKey ? editor.redo() : editor.undo()
-  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+  } else if (!isEditingText && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
     event.preventDefault()
     editor.redo()
   } else if (event.key === 'Escape') {
-    draggingPoint.value = null
-    dragPosition.value = null
-    dragOrigin.value = null
-    dragMoved.value = false
+    onPointerCancel()
+    cancelIntersection()
+    firstProjection.value = null
     editor.segmentStartId = null
     editor.setSelection(null)
     editor.setTool('select')
@@ -401,21 +728,46 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function clearCanvas() {
-  if (window.confirm(t('app.clearConfirm'))) editor.clearProject()
+  if (!window.confirm(t('app.clearConfirm'))) return
+  editor.clearProject()
+  cancelIntersection()
+  firstProjection.value = null
 }
 
 function pointLabelOffset(index: number) {
   return index % 2 === 0 ? -12 : 18
 }
 
+const previewEntities = computed(() => {
+  const id = draggingPoint.value
+  const position = dragPosition.value
+  const current = id ? editor.project.scene.entities[id] : null
+  if (!id || !position || current?.type !== 'point') return editor.project.scene.entities
+  const entities = { ...editor.project.scene.entities, [id]: { ...current, at: [...position] as [number, number] } }
+  return resolveDerivedPoints({ ...editor.project, scene: { entities } })
+})
+const renderedPoints = computed(() => Object.entries(previewEntities.value).filter(
+  (entry): entry is [string, PointEntity] => entry[1].type === 'point' && entry[1].available !== false && entry[1].visible !== false,
+))
+const visibleCircles = computed(() => editor.circles.filter(([, entity]) => entity.visible !== false))
+const visibleSegments = computed(() => editor.segments.filter(([, entity]) => entity.visible !== false))
+const visibleLines = computed(() => editor.lines.filter(([, entity]) => entity.visible !== false))
+const visibleRays = computed(() => editor.rays.filter(([, entity]) => entity.visible !== false))
+const arcPaths = computed(() => Object.entries(previewEntities.value).flatMap(([id, entity]) => {
+  if (entity.type !== 'arc' || entity.visible === false) return []
+  const center = pointPosition(entity.center)
+  const start = pointPosition(entity.from)
+  const end = pointPosition(entity.to)
+  if (!center || !start || !end) return []
+  const arc = circularArc(center, start, end, entity.ccw)
+  return arc ? [{ id, path: arc.path, style: entity.style }] : []
+}))
+const unavailableCount = computed(() => Object.values(previewEntities.value).filter(
+  (entity) => entity.type === 'point' && entity.available === false,
+).length)
 function pointPosition(id: string): Coordinates | null {
-  const entity = editor.project.scene.entities[id]
-  if (entity?.type !== 'point') return null
-  return draggingPoint.value === id && dragPosition.value ? dragPosition.value : entity.at
-}
-
-function renderedPointPosition(id: string, point: PointEntity): Coordinates {
-  return draggingPoint.value === id && dragPosition.value ? dragPosition.value : point.at
+  const entity = previewEntities.value[id]
+  return entity?.type === 'point' && entity.available !== false ? entity.at : null
 }
 
 function circleCenter(circle: CircleEntity): Coordinates | null {
@@ -442,71 +794,120 @@ function localize(text: Record<string, string>) {
 function onExerciseChange(event: Event) {
   const target = event.target
   if (!(target instanceof HTMLSelectElement)) return
+  void router.push(`/ejercicio/${target.value}`)
+}
+
+function openRoute() {
+  const id = route.params.id
   pausePlayback()
-  player.selectExercise(target.value)
-  const exercise = player.activeExercise
-  if (exercise) {
-    editor.loadExercise(exercise.id, localize(exercise.meta.title), exercise.scene.entities)
+  message.value = ''
+  if (creating.value) {
+    if (id && !authoringExercise.value) message.value = 'No se ha encontrado ese ejercicio local.'
+  } else if (typeof id === 'string') {
+    if (player.exercises.some((exercise) => exercise.id === id)) {
+      if (id !== player.exerciseId) player.selectExercise(id)
+    } else {
+      message.value = 'No se ha encontrado el ejercicio del enlace.'
+    }
   }
+  loadActiveExercise()
+  const step = Number(route.params.step)
+  if (id === player.exerciseId && Number.isSafeInteger(step) && step > 0) {
+    practice.value = false
+    jump(marks.value[Math.min(step, solutionSteps.value.length)] ?? 0)
+  }
+}
+
+function loadActiveExercise() {
+  const exercise = authoringExercise.value ?? activeExercise.value
+  onPointerCancel()
+  if (authoringExercise.value) {
+    const saved = authoringExercise.value
+    const steps = saved.solutions.find(({ kind }) => kind === 'correct')?.steps.length ?? 0
+    editor.loadExercise(`author-${saved.id}`, localize(saved.meta.title), saved.scene.entities, saved.canvas, getExerciseSolutionState(saved, steps))
+  } else if (creating.value) editor.loadExercise(FREE_DRAFT_ID, 'Dibujo libre', {}, { base: 'blank' })
+  else if (exercise) editor.loadExercise(exercise.id, localize(exercise.meta.title), exercise.scene.entities, exercise.canvas)
+  resetView()
+  independentCamera.value = drawingCamera.value
+  showProfile.value = exercise?.canvas.dihedral?.profile ?? false
+  showSpatial.value = exercise?.canvas.dihedral?.show3d ?? false
+  spatialSource.value = creating.value ? 'drawing' : 'solution'
+  selectedSolutionPoint.value = null
+  drawingAxes.value = 'exercise'
+  solutionAxes.value = 'exercise'
+  solutionGrid.value = !!exercise?.canvas.grid || exercise?.canvas.base === 'cartesian'
+  time.value = creating.value ? 0 : marks.value[player.completedSteps] ?? 0
+  overlay.value = false
+  cancelIntersection()
+  firstProjection.value = null
   hintIndex.value = -1
 }
 
 function pausePlayback() {
   isPlaying.value = false
-  if (playbackTimer !== null) {
-    window.clearInterval(playbackTimer)
-    playbackTimer = null
-  }
+  cancelAnimationFrame(playbackFrame)
+}
+
+function seek(next: number) {
+  time.value = Math.max(0, Math.min(next, marks.value.at(-1) ?? 0))
+  if (activeSolution.value && player.completedSteps !== completed.value) player.setCompletedSteps(completed.value)
+}
+
+function jump(next: number) {
+  pausePlayback()
+  seek(next)
+  hintIndex.value = -1
 }
 
 function advanceStep() {
-  if (player.completedSteps >= solutionSteps.value.length) {
-    pausePlayback()
-    return
-  }
-  player.setCompletedSteps(player.completedSteps + 1)
-  hintIndex.value = -1
-  if (player.completedSteps >= solutionSteps.value.length) pausePlayback()
+  if (practice.value) return
+  const next = marks.value.find((mark) => mark > time.value)
+  if (next === undefined) return
+  pausePlayback()
+  if (reducedMotion.matches) jump(next)
+  else playUntil(next)
+}
+function playStep(index: number) {
+  jump(marks.value[index])
+  if (reducedMotion.matches) jump(marks.value[index + 1])
+  else playUntil(marks.value[index + 1])
 }
 
 function previousStep() {
-  if (player.completedSteps === 0) return
-  pausePlayback()
-  player.setCompletedSteps(player.completedSteps - 1)
-  hintIndex.value = -1
+  if (practice.value) return
+  jump(marks.value.filter((mark) => mark < time.value).at(-1) ?? 0)
 }
 
-function resetPlayer() {
-  pausePlayback()
-  player.setCompletedSteps(0)
-  hintIndex.value = -1
-}
-
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 function togglePlayback() {
+  if (practice.value) return
   if (isPlaying.value) {
     pausePlayback()
     return
   }
 
-  if (player.completedSteps >= solutionSteps.value.length) {
-    player.setCompletedSteps(0)
-  }
+  const end = marks.value.at(-1) ?? 0
+  if (!end) return
+  if (time.value >= end) jump(0)
+  playUntil(end)
+}
+
+function playUntil(end: number) {
   isPlaying.value = true
-  playbackTimer = window.setInterval(() => {
-    if (player.completedSteps >= solutionSteps.value.length) {
-      pausePlayback()
-      return
-    }
-    advanceStep()
-  }, playbackSpeed.value)
+  let last = performance.now()
+  function tick(now: number) {
+    seek(playbackDelta(time.value, Math.min(now - last, 80) * playbackSpeed.value, end, durations.value))
+    last = now
+    if (time.value >= end) pausePlayback()
+    else playbackFrame = requestAnimationFrame(tick)
+  }
+  playbackFrame = requestAnimationFrame(tick)
 }
 
 function onProgressChange(event: Event) {
   const target = event.target
   if (!(target instanceof HTMLInputElement)) return
-  pausePlayback()
-  player.setCompletedSteps(Number(target.value))
-  hintIndex.value = -1
+  jump(Number(target.value))
 }
 
 function showNextHint() {
@@ -515,16 +916,28 @@ function showNextHint() {
   }
 }
 
-let playbackTimer: number | null = null
+let playbackFrame = 0
 let resizeObserver: ResizeObserver | null = null
+watch(stepNumber, () => { hintIndex.value = -1 })
+watch(() => route.fullPath, openRoute)
+watch(mobile, (value) => { if (value) practice.value = false })
+watch(practice, (hidden) => {
+  if (hidden) {
+    if (layout.value.mode === 'solution') layout.value.mode = 'split'
+    jump(0)
+    overlay.value = false
+  }
+})
+watch(overlay, (shown) => {
+  if (shown && layout.value.mode === 'solution') layout.value.mode = 'split'
+})
 
 onMounted(() => {
-  const exercise = player.activeExercise
-  if (exercise) {
-    editor.loadExercise(exercise.id, localize(exercise.meta.title), exercise.scene.entities)
-  }
+  narrowScreen.addEventListener?.('change', onScreenChange)
+  openRoute()
   if (canvas.value) {
     resizeObserver = new ResizeObserver(([entry]) => {
+      if (!entry.contentRect.width || !entry.contentRect.height) return
       canvasSize.value = {
         width: Math.max(entry.contentRect.width, 1),
         height: Math.max(entry.contentRect.height, 1),
@@ -537,6 +950,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   pausePlayback()
+  narrowScreen.removeEventListener?.('change', onScreenChange)
   resizeObserver?.disconnect()
   window.removeEventListener('keydown', onKeydown)
 })
@@ -544,31 +958,81 @@ onUnmounted(() => {
 
 <template>
   <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="GeoDietrix Studio">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <path d="M5 25 16 5l11 20H5Z" stroke="currentColor" stroke-width="1.7" />
-            <path d="M10.5 15h11M16 5v20" stroke="currentColor" stroke-width="1.2" />
-            <circle cx="16" cy="15" r="2" fill="currentColor" />
-          </svg>
-        </span>
-        <span class="brand-copy">
-          <strong>{{ t('app.name') }}</strong>
-          <small>{{ t('app.tagline') }}</small>
-        </span>
-      </a>
-      <div class="topbar-center">
-        <span class="project-dot"></span>
-        <span>{{ t('app.project') }}</span>
-        <span class="saved-status">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m3.5 8.2 2.8 2.7 6.2-6" />
-          </svg>
-          {{ t('app.saved') }}
-        </span>
+
+
+    <section class="studio-context">
+      <details class="exercise-library">
+        <summary>Banco de ejercicios</summary>
+        <label>Buscar <input v-model="exerciseQuery" type="search" placeholder="Título, tema o técnica" /></label>
+        <label>Dificultad
+          <select v-model="difficulty">
+            <option value="">Todas</option><option value="basico">Básico</option>
+            <option value="intermedio">Intermedio</option><option value="avanzado">Avanzado</option>
+          </select>
+        </label>
+        <label>Ejercicio
+          <select :value="player.exerciseId ?? ''" :disabled="!visibleExercises.length" @change="onExerciseChange">
+            <option v-if="!visibleExercises.some(({ id }) => id === player.exerciseId)" value="" disabled>Elige un resultado</option>
+            <option v-for="exercise in visibleExercises" :key="exercise.id" :value="exercise.id">{{ localize(exercise.meta.title) }}</option>
+          </select>
+        </label>
+        <p v-if="!visibleExercises.length" role="status">No hay ejercicios con esos filtros.</p>
+        <p v-if="player.bankErrors.length" role="alert">{{ player.bankErrors.join(' · ') }}</p>
+      </details>
+      <div class="workspace-actions">
+        <div v-if="!creating" class="button-segments layout-control" role="group" aria-label="Disposición de los paneles">
+          <button v-for="mode in layoutModes" :key="mode.id" type="button" :aria-pressed="layout.mode === mode.id"
+            :title="mode.label" :aria-label="mode.label" @click="layout.mode = mode.id">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path :d="mode.icon" /></svg>
+          </button>
+        </div>
+        <label v-if="!creating" class="layout-control layout-check"><input type="checkbox" :checked="linked" @change="toggleLink" /> Vista enlazada</label>
+        <label v-if="activeExercise && !mobile" class="layout-check"><input v-model="practice" type="checkbox" /> Inténtalo tú</label>
+        <label v-if="!practice && activeExercise" class="layout-control layout-check"><input v-model="overlay" type="checkbox" /> Superponer</label>
+        <label v-if="overlay && !practice" class="layout-control">Opacidad <input v-model.number="opacity" type="range" min="10" max="90" /></label>
+        <label v-if="dihedral" class="layout-check"><input v-model="showProfile" type="checkbox" /> Perfil</label>
+        <button v-if="dihedral" class="studio-button" type="button" :aria-pressed="showSpatial" aria-controls="visor-diedrico"
+          @click="showSpatial = !showSpatial">Visor 3D</button>
       </div>
-      <div class="topbar-actions">
+      <details v-if="activeExercise" class="shared-statement" open>
+        <summary>{{ exerciseTitle }}</summary>
+        <p>{{ exerciseStatement }}</p>
+      </details>
+      <div v-if="creating" class="shared-statement editor-intro">
+        <strong>{{ authoringExercise ? localize(authoringExercise.meta.title) : 'Editor de dibujo' }}</strong>
+        <p>Dibuja libremente. En «Guardar como ejercicio animado» podrás organizar las operaciones y preparar la solución.</p>
+        <div class="exercise-management" role="group" aria-label="Gestionar ejercicios">
+          <button type="button" class="studio-button" @click="newExercise()">Nuevo</button>
+          <button type="button" class="studio-button" :disabled="!editor.project.operations.length" @click="recorder?.openAndSave()">Guardar</button>
+          <button type="button" class="studio-button delete-exercise" :disabled="!authoringExercise" @click="removeExercise()">Eliminar</button>
+          <label v-if="localExercises.length">Ejercicio local
+            <select :value="authoringExercise?.id ?? ''"
+              @change="router.push({ name: 'editor', params: { id: ($event.target as HTMLSelectElement).value } })">
+              <option value="">Borrador nuevo</option>
+              <option v-for="item in localExercises" :key="item.id" :value="item.id">{{ localize(item.meta.title) }}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="project-actions">
+        <button type="button" class="project-write" @click="exportProject">Exportar dibujo JSON</button>
+        <button type="button" class="project-write" @click="fileInput?.click()">Importar dibujo JSON</button>
+        <button v-if="activeExercise" type="button" @click="copyExerciseLink">Copiar enlace al ejercicio</button>
+        <RouterLink v-if="activeExercise?.id.startsWith('local-')" :to="{ name: 'editor', params: { id: activeExercise.id } }">Editar ejercicio</RouterLink>
+        <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importProject" />
+        <span v-if="message" role="status">{{ message }}</span>
+      </div>
+    </section>
+
+    <section ref="workspace" class="workspace" :class="[`layout-${creating ? 'drawing' : layout.mode}`, { 'workspace-authoring': creating }]" :style="{ '--split': `${layout.split}%` }" aria-label="GeoDietrix Studio">
+      <section class="drawing-panel panel">
+        <div class="panel-heading">
+          <div class="panel-title-wrap">
+            <div>
+              <h1>{{ t('app.personalDrawing') }}</h1>
+            </div>
+          </div>
+          <div class="drawing-actions">
         <button
           class="icon-button"
           :disabled="!editor.canUndo"
@@ -591,35 +1055,19 @@ onUnmounted(() => {
             <path d="m12.5 5.2 3.7 3.6-3.7 3.7M15.8 8.8h-7a5 5 0 0 0-5 5" />
           </svg>
         </button>
-        <span class="topbar-divider"></span>
-        <button class="clear-button" :title="t('app.clear')" @click="clearCanvas">
+        <button class="clear-button" :title="t('app.clear')" :disabled="!editor.project.operations.length" @click="clearCanvas">
           <svg viewBox="0 0 18 18" aria-hidden="true">
             <path d="M3.5 5h11M7 5V3.5h4V5m2.5 0-.6 9h-5.8l-.6-9M7.5 7.5v4m3-4v4" />
           </svg>
           <span>{{ t('app.clear') }}</span>
         </button>
       </div>
-    </header>
-
-    <section class="workspace" aria-label="GeoDietrix Studio">
-      <section class="drawing-panel panel">
-        <div class="panel-heading">
-          <div class="panel-title-wrap">
-            <span class="panel-index">01</span>
-            <div>
-              <p class="eyebrow">{{ t('app.canvas') }}</p>
-              <h1>{{ t('app.personalDrawing') }}</h1>
-            </div>
-          </div>
-          <div class="drawing-stats">
-            <span><i class="stat-dot point-dot"></i>{{ pointCountLabel }}</span>
-            <span><i class="stat-dot segment-dot"></i>{{ segmentCountLabel }}</span>
-            <span><i class="stat-dot line-dot"></i>{{ lineCountLabel }}</span>
-            <span><i class="stat-dot ray-dot"></i>{{ rayCountLabel }}</span>
-            <span><i class="stat-dot circle-dot"></i>{{ circleCountLabel }}</span>
-          </div>
         </div>
 
+        <CanvasOptions v-model:grid="editor.gridVisible" v-model:axes="drawingAxes" label="Lienzo de tu construcción" />
+        <LineStyleControls v-if="!dihedral" :style="activeLinePaint.style" :role="activeLinePaint.role === 'data' ? 'solution' : activeLinePaint.role"
+          :target="styleSelection ? 'Trazo seleccionado' : 'Nuevos trazos'" :fillable="styleSelection ? styleSelection.entity.type === 'circle' : editor.tool === 'circle'"
+          @apply="applyLinePaint" />
         <div class="drawing-body">
           <aside class="tool-rail" :aria-label="t('app.toolGroup')">
             <div class="tool-group">
@@ -636,6 +1084,14 @@ onUnmounted(() => {
                   <path d="m6 3 12 10-6 .7-3 5.3L6 3Z" />
                 </svg>
               </button>
+              <button
+                v-if="dihedral" class="tool-button" :class="{ active: editor.tool === 'd-point' }"
+                :aria-pressed="editor.tool === 'd-point'" aria-label="Punto diédrico" title="Punto diédrico"
+                @click="editor.setTool('d-point'); editor.setSelection(null)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 6v12" /><circle cx="12" cy="5" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+              </button>
+              <template v-if="!dihedral">
               <button
                 class="tool-button"
                 :class="{ active: editor.tool === 'point' }"
@@ -693,6 +1149,25 @@ onUnmounted(() => {
                 </svg>
               </button>
               <button
+                class="tool-button" :class="{ active: editor.tool === 'arc' }" :aria-pressed="editor.tool === 'arc'"
+                aria-label="Arco de compás" title="Arco de compás" @click="editor.setTool('arc')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16-2m-8 2-6 7m6-7 6 7" /><circle cx="12" cy="12" r="1.5" /></svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'intersect' }"
+                aria-label="Intersección de circunferencias"
+                :aria-pressed="editor.tool === 'intersect'"
+                title="Intersección de circunferencias"
+                @click="editor.setTool('intersect')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="8" cy="12" r="6" /><circle cx="16" cy="12" r="6" />
+                  <circle cx="12" cy="7.5" r="1" /><circle cx="12" cy="16.5" r="1" />
+                </svg>
+              </button>
+              <button
                 class="tool-button"
                 :class="{ active: editor.tool === 'line' }"
                 :aria-label="t('app.line')"
@@ -719,6 +1194,7 @@ onUnmounted(() => {
                   <path d="M6.5 16.5 20 3m-6 0h6v6" />
                 </svg>
               </button>
+              </template>
               <button
                 class="tool-button"
                 :class="{ active: editor.tool === 'pan' }"
@@ -735,18 +1211,6 @@ onUnmounted(() => {
             <div class="rail-separator"></div>
             <div class="tool-group view-tools">
               <p>{{ t('app.viewGroup') }}</p>
-              <button
-                class="tool-button small-tool"
-                :class="{ active: editor.gridVisible }"
-                :aria-label="t('app.grid')"
-                :aria-pressed="editor.gridVisible"
-                :title="t('app.grid')"
-                @click="editor.toggleGrid"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 4h16v16H4zM4 10.7h16M4 17.3h16M10.7 4v16M17.3 4v16" />
-                </svg>
-              </button>
               <button
                 class="tool-button small-tool"
                 :class="{ active: editor.snapToGrid }"
@@ -781,89 +1245,57 @@ onUnmounted(() => {
                 @pointercancel="onPointerCancel"
                 @wheel="onWheel"
               >
-                <rect
-                  :x="center[0] - viewWidth / 2"
-                  :y="-center[1] - viewHeight / 2"
-                  :width="viewWidth"
-                  :height="viewHeight"
-                  class="paper"
-                />
-                <g transform="scale(1 -1)" class="grid-layer">
-                  <line
-                    v-for="line in gridLines"
-                    :key="`${line.orientation}-${line.value}`"
-                    :x1="line.orientation === 'vertical' ? line.value : center[0] - viewWidth / 2"
-                    :x2="line.orientation === 'vertical' ? line.value : center[0] + viewWidth / 2"
-                    :y1="line.orientation === 'horizontal' ? line.value : center[1] - viewHeight / 2"
-                    :y2="line.orientation === 'horizontal' ? line.value : center[1] + viewHeight / 2"
-                    :class="{ 'grid-major': line.major }"
+                <g transform="scale(1 -1)">
+                  <DrawingPaper :setup="editor.project.canvas" :bounds="visibleBounds" :scale="unitPerPixel" :grid="editor.gridVisible" :axes="drawingAxes" />
+                  <DihedralGeometry
+                    v-if="dihedral" :entities="dihedralEntities" :scale="unitPerPixel" :selected="editor.selectedId" :profile="showProfile"
+                    :draft="firstProjection ? { elevation: firstProjection, plan: [firstProjection[0], pointer[1]] } : null"
                   />
-                  <line
-                    :x1="center[0] - viewWidth / 2"
-                    :x2="center[0] + viewWidth / 2"
-                    y1="0"
-                    y2="0"
-                    class="axis-line"
-                  />
-                  <line
-                    x1="0"
-                    x2="0"
-                    :y1="center[1] - viewHeight / 2"
-                    :y2="center[1] + viewHeight / 2"
-                    class="axis-line"
-                  />
-                  <g class="tick-labels">
-                    <text
-                      v-for="value in Array.from({ length: 11 }, (_, i) => i - 5)"
-                      :key="`x${value}`"
-                      :x="center[0] + value * tickStep"
-                      y="-6"
-                    >{{ value * tickStep }}</text>
-                    <text
-                      v-for="value in Array.from({ length: 11 }, (_, i) => i - 5).filter((n) => n !== 0)"
-                      :key="`y${value}`"
-                      x="7"
-                      :y="center[1] + value * tickStep"
-                    >{{ value * tickStep }}</text>
-                  </g>
-                  <g class="entity-layer">
+                  <g v-else class="entity-layer">
+                    <path v-for="arc in arcPaths" :key="arc.id" :d="arc.path" :data-arc-id="arc.id" :style="strokePaint(arc.style && { ...arc.style, fill: false })"
+                      :class="['entity-arc', { selected: editor.selectedId === arc.id }]" />
+                    <path v-if="arcPreview" :d="arcPreview" class="arc-preview" :style="{ ...previewPaint, fill: 'none' }" />
                     <circle
-                      v-for="[id, circle] in editor.circles"
+                      v-for="[id, circle] in visibleCircles"
                       :key="id"
                       :cx="circleCenter(circle)?.[0]"
                       :cy="circleCenter(circle)?.[1]"
                       :r="circleRadius(circle) ?? 0"
                       :class="{ 'entity-circle': true, selected: editor.selectedId === id }"
+                      :style="strokePaint(circle.style)"
                     />
                     <line
-                      v-for="[id, segment] in editor.segments"
+                      v-for="[id, segment] in visibleSegments"
                       :key="id"
                       :x1="pointPosition(segment.from)?.[0]"
                       :y1="pointPosition(segment.from)?.[1]"
                       :x2="pointPosition(segment.to)?.[0]"
                       :y2="pointPosition(segment.to)?.[1]"
                       :class="{ 'entity-segment': true, selected: editor.selectedId === id }"
+                      :style="strokePaint(segment.style)"
                     />
                     <line
-                      v-for="[id, line] in editor.lines"
+                      v-for="[id, line] in visibleLines"
                       :key="id"
                       :x1="linearEndpoints(line)?.[0][0]"
                       :y1="linearEndpoints(line)?.[0][1]"
                       :x2="linearEndpoints(line)?.[1][0]"
                       :y2="linearEndpoints(line)?.[1][1]"
                       :class="{ 'entity-line': true, selected: editor.selectedId === id }"
+                      :style="strokePaint(line.style)"
                     />
                     <line
-                      v-for="[id, ray] in editor.rays"
+                      v-for="[id, ray] in visibleRays"
                       :key="id"
                       :x1="linearEndpoints(ray)?.[0][0]"
                       :y1="linearEndpoints(ray)?.[0][1]"
                       :x2="linearEndpoints(ray)?.[1][0]"
                       :y2="linearEndpoints(ray)?.[1][1]"
                       :class="{ 'entity-ray': true, selected: editor.selectedId === id }"
+                      :style="strokePaint(ray.style)"
                     />
                     <g
-                      v-for="[id, point], index in editor.points"
+                      v-for="[id, point], index in renderedPoints"
                       :key="id"
                       class="entity-point"
                       :class="{
@@ -872,12 +1304,13 @@ onUnmounted(() => {
                         draggable: editor.canMoveFreePoint(id),
                       }"
                     >
-                      <circle :cx="renderedPointPosition(id, point)[0]" :cy="renderedPointPosition(id, point)[1]" r="2.1" class="point-hit-area" />
-                      <circle :cx="renderedPointPosition(id, point)[0]" :cy="renderedPointPosition(id, point)[1]" r="1.55" class="point-dot-shape" />
+                      <circle :cx="point.at[0]" :cy="point.at[1]" :r="5 * unitPerPixel" class="point-hit-area" />
+                      <circle :cx="point.at[0]" :cy="point.at[1]" :r="3 * unitPerPixel" class="point-dot-shape" />
                       <text
-                        :x="renderedPointPosition(id, point)[0] + 4"
-                        :y="renderedPointPosition(id, point)[1] + pointLabelOffset(index)"
-                        :transform="`translate(${renderedPointPosition(id, point)[0] + 4} ${renderedPointPosition(id, point)[1] + pointLabelOffset(index)}) scale(1 -1) translate(${-renderedPointPosition(id, point)[0] - 4} ${-renderedPointPosition(id, point)[1] - pointLabelOffset(index)})`"
+                        :x="point.at[0] + 8 * unitPerPixel"
+                        :y="-point.at[1] + pointLabelOffset(index) * unitPerPixel"
+                        :style="{ fontSize: `${12 * unitPerPixel}px` }"
+                        transform="scale(1 -1)"
                         class="point-label"
                       >{{ point.label }}</text>
                     </g>
@@ -888,6 +1321,7 @@ onUnmounted(() => {
                       :x2="pointer[0]"
                       :y2="pointer[1]"
                       class="segment-preview"
+                      :style="previewPaint"
                     />
                     <line
                       v-if="linearPreview"
@@ -896,6 +1330,7 @@ onUnmounted(() => {
                       :x2="linearPreview[1][0]"
                       :y2="linearPreview[1][1]"
                       :class="editor.tool === 'line' ? 'line-preview' : 'ray-preview'"
+                      :style="previewPaint"
                     />
                     <circle
                       v-if="editor.tool === 'circle' && editor.segmentStartId && pointer"
@@ -903,6 +1338,7 @@ onUnmounted(() => {
                       :cy="pointPosition(editor.segmentStartId)?.[1]"
                       :r="circlePreviewRadius()"
                       class="circle-preview"
+                      :style="previewPaint"
                     />
                     <circle
                       v-if="midpointPreview"
@@ -911,14 +1347,29 @@ onUnmounted(() => {
                       r="1.8"
                       class="midpoint-preview"
                     />
+                    <circle
+                      v-for="([x, y], index) in choices" :key="index"
+                      :cx="x" :cy="y" :r="5 * unitPerPixel" class="intersection-choice"
+                    />
                   </g>
+                  <SolutionGeometry
+                    v-if="overlay && !practice && solutionProject && !dihedral"
+                    :project="solutionProject" :bounds="visibleBounds" :scale="unitPerPixel"
+                    :style="{ opacity: opacity / 100 }" :display="display"
+                    :animated-ids="animatedOutputIds" :progress="reducedMotion.matches ? 1 : position.progress" overlay
+                  />
+                  <DihedralGeometry
+                    v-if="overlay && !practice && solutionProject && dihedral"
+                    :entities="solutionProject.scene.entities" :scale="unitPerPixel" :profile="showProfile"
+                    :style="{ opacity: opacity / 100 }" :display="display" :highlighted="currentStep?.highlight" overlay
+                  />
                 </g>
                 <g class="canvas-center-mark" :transform="`translate(${center[0]} ${-center[1]})`">
                   <circle r="0.8" />
                 </g>
               </svg>
 
-              <div v-if="pointCount === 0" class="canvas-empty-state" aria-hidden="true">
+              <div v-if="pointCount === 0 && !dihedral" class="canvas-empty-state" aria-hidden="true">
                 <span class="empty-crosshair">
                   <svg viewBox="0 0 40 40">
                     <path d="M20 3v34M3 20h34" />
@@ -947,6 +1398,10 @@ onUnmounted(() => {
                     <path d="M4 4.5h3m-3 0v3m0-3 3.4 3.4M14 13.5h-3m3 0v-3m0 3-3.4-3.4M7 14H4v-3m10-4V4h-3" />
                   </svg>
                 </button>
+                <button aria-label="Centrar vista del dibujo" title="Centrar vista" type="button"
+                  @click="drawingCamera = centerCamera(drawingCamera, editor.project, showProfile)">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.1" /><path d="M9 2v3m0 8v3M2 9h3m8 0h3" /></svg>
+                </button>
               </div>
               <div class="canvas-coordinate">
                 <span>{{ pointer[0].toFixed(1) }}</span>
@@ -958,7 +1413,13 @@ onUnmounted(() => {
             <div class="canvas-footer">
               <div class="tool-instruction">
                 <span class="instruction-indicator"></span>
-                <span v-if="editor.tool === 'segment'">
+                <span v-if="editor.tool === 'd-point'">
+                  {{ firstProjection ? 'Marca la planta en la misma línea de referencia.' : 'Marca el alzado. Después podrás fijar la planta.' }}
+                </span>
+                <span v-else-if="dihedral && editor.tool === 'select'">
+                  {{ selectedSpatial ? (dihedralQuadrant(selectedSpatial.coords) ? `Cuadrante ${dihedralQuadrant(selectedSpatial.coords)}` : 'Punto en un plano de proyección') : 'Selecciona o arrastra una proyección.' }}
+                </span>
+                <span v-else-if="editor.tool === 'segment'">
                   {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'midpoint'">
@@ -972,6 +1433,12 @@ onUnmounted(() => {
                 </span>
                 <span v-else-if="editor.tool === 'circle'">
                   {{ editor.segmentStartId ? t('app.circleEnd') : t('app.circleStart') }}
+                </span>
+                <span v-else-if="editor.tool === 'arc'">
+                  {{ !arcDraft.length ? 'Marca el centro.' : arcDraft.length === 1 ? 'Marca el inicio y la abertura del compás.' : 'Marca la dirección del extremo del arco.' }}
+                </span>
+                <span v-else-if="editor.tool === 'intersect'" aria-live="polite">
+                  {{ toolMessage || (intersectionPair ? 'Elige uno de los cruces marcados.' : intersectionInput ? 'Selecciona la segunda circunferencia.' : 'Selecciona la primera circunferencia.') }}
                 </span>
                 <span v-else-if="editor.tool === 'select' && selectedPoint?.role === 'data'">
                   {{ t('app.fixedPoint') }}
@@ -992,49 +1459,95 @@ onUnmounted(() => {
                 <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>
                 <span v-else>{{ t('app.pan') }}</span>
               </div>
-              <button class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</button>
+              <button v-if="editor.tool === 'arc'" class="studio-button" type="button" @click="arcCounterclockwise = !arcCounterclockwise">{{ arcCounterclockwise ? '↺ Antihorario' : '↻ Horario' }}</button>
+              <span v-else class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</span>
             </div>
           </div>
         </div>
+        <form v-if="dihedral && (editor.tool === 'd-point' || selectedSpatial)" class="coordinate-form" @submit.prevent="submitCoordinates">
+          <label>X <input v-model.number="numeric[0]" type="number" step="any" required :disabled="selectedSpatial?.role === 'data'" /></label>
+          <label>Alejamiento <input v-model.number="numeric[1]" type="number" step="any" required :disabled="selectedSpatial?.role === 'data'" /></label>
+          <label>Cota <input v-model.number="numeric[2]" type="number" step="any" required :disabled="selectedSpatial?.role === 'data'" /></label>
+          <button v-if="selectedSpatial?.role !== 'data'" type="submit">{{ selectedSpatial ? 'Actualizar punto' : 'Crear punto' }}</button>
+        </form>
+        <p v-if="unavailableCount" class="construction-state" role="status">
+          Hay puntos derivados sin solución con los datos actuales.
+        </p>
+        <details v-if="editor.project.operations.length" class="construction-log">
+          <summary>Construcción · {{ editor.project.operations.length }}</summary>
+          <ol>
+            <li v-for="operation in editor.project.operations" :key="operation.id">
+              <button type="button" @click="editor.setSelection(operation.outputs[0]?.id ?? null)">
+                {{ operationNames[operation.type] }} {{ operation.outputs[0]?.label ?? '' }}
+              </button>
+            </li>
+          </ol>
+        </details>
+        <LayerPanel :entities="editor.project.scene.entities" :selected-id="editor.selectedId"
+          @select="(id) => { editor.setTool('select'); editor.setSelection(id) }" @change="editor.updatePresentation" />
+        <RecordExercise ref="recorder" :key="`${editor.project.id}-${authoringFormVersion}`" :operations="editor.project.operations"
+          :exercise="authoringExercise" @save="saveRecording" />
       </section>
 
-      <section class="solution-panel panel">
+      <div
+        class="workspace-divider" role="separator" aria-label="Ancho relativo del panel izquierdo"
+        aria-orientation="vertical" aria-valuemin="35" aria-valuemax="65" :aria-valuenow="Math.round(layout.split)" tabindex="0"
+        @pointerdown="(event) => { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); resizePanels(event) }"
+        @pointermove="(event) => { if ((event.currentTarget as HTMLElement).hasPointerCapture(event.pointerId)) resizePanels(event) }"
+        @keydown.left.stop.prevent="layout.split = Math.max(35, layout.split - 2)"
+        @keydown.right.stop.prevent="layout.split = Math.min(65, layout.split + 2)"
+      ></div>
+      <section v-if="!creating" class="solution-panel panel">
         <div class="panel-heading solution-heading">
           <div class="panel-title-wrap">
-            <span class="panel-index muted-index">02</span>
             <div>
-              <p class="eyebrow">{{ t('app.solution') }}</p>
               <h2>{{ t('app.solution') }}</h2>
             </div>
           </div>
-          <label class="exercise-select-wrap">
-            <span class="sr-only">{{ t('app.chooseExercise') }}</span>
-            <select
-              :value="player.exerciseId ?? ''"
-              :aria-label="t('app.chooseExercise')"
-              :disabled="player.exercises.length === 0"
-              @change="onExerciseChange"
-            >
-              <option v-for="exercise in player.exercises" :key="exercise.id" :value="exercise.id">
-                {{ localize(exercise.meta.title) }}
-              </option>
-            </select>
-          </label>
         </div>
-        <div v-if="activeExercise && activeSolution && solutionProject" class="solution-content player-content">
-          <div class="exercise-statement">
-            <span class="statement-label">{{ t('app.exerciseStatement') }}</span>
-            <p>{{ exerciseStatement }}</p>
+        <div v-if="!practice" class="solution-tools">
+          <div v-if="!dihedral" class="button-segments" role="group" aria-label="Modo de animación">
+            <button type="button" :aria-pressed="!instruments" @click="instruments = false">Trazos</button>
+            <button type="button" :aria-pressed="instruments" @click="instruments = true">Instrumentos</button>
           </div>
-
+          <div class="button-segments" role="group" aria-label="Visualización">
+            <button type="button" :aria-pressed="display === 'all'" title="Construcción completa" @click="display = 'all'">Completa</button>
+            <button type="button" :aria-pressed="display === 'result'" title="Solo resultado" @click="display = 'result'">Resultado</button>
+            <button type="button" :aria-pressed="display === 'focus'" title="Enfocar el paso actual" @click="display = 'focus'">Paso actual</button>
+          </div>
+        </div>
+        <CanvasOptions v-if="!practice" v-model:grid="solutionGrid" v-model:axes="solutionAxes" label="Lienzo de la solución" />
+        <div v-if="practice" class="practice-panel">
+            <p>La solución está oculta. Construye en el panel de dibujo y revela los pasos cuando quieras compararlos.</p>
+            <button type="button" @click="practice = false; advanceStep()">Revelar primer paso</button>
+        </div>
+        <div v-else-if="activeExercise && activeSolution && solutionProject" class="solution-content player-content">
           <div class="solution-canvas-wrap">
             <SolutionCanvas
+              v-model="solutionCamera"
               :project="solutionProject"
+              :grid="solutionGrid"
+              :axes="solutionAxes"
+              :instrument="animation.instrument"
               :animated-ids="animatedOutputIds"
-              :step-key="player.completedSteps"
+              :progress="reducedMotion.matches ? 1 : position.progress"
+              :instruments="instruments && !reducedMotion.matches"
+              :profile="showProfile"
+              :selected="selectedSolutionPoint"
+              @select="selectSolutionPoint"
+              :highlighted="currentStep?.highlight ?? []"
+              :display="display"
               :label="`${exerciseTitle}, ${t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length })}`"
             />
-            <span class="canvas-readonly-badge">{{ t('app.solutionOnly') }}</span>
+            <div class="canvas-zoom">
+              <button aria-label="Reducir zoom de la solución" @click="solutionCamera = zoomCamera(solutionCamera, 1 / 1.2)">−</button>
+              <span>{{ Math.round(solutionCamera.zoom * 100) }}%</span>
+              <button aria-label="Aumentar zoom de la solución" @click="solutionCamera = zoomCamera(solutionCamera, 1.2)">+</button>
+              <button aria-label="Restablecer vista de la solución" title="Restablecer vista" @click="solutionCamera = initialCamera(solutionProject.canvas)">↺</button>
+              <button type="button" aria-label="Centrar vista de la solución" title="Centrar vista" @click="centerSolutionView">
+                <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.1" /><path d="M9 2v3m0 8v3M2 9h3m8 0h3" /></svg>
+              </button>
+            </div>
           </div>
 
           <div class="player-controls">
@@ -1043,8 +1556,8 @@ onUnmounted(() => {
                 class="player-icon-button"
                 :aria-label="t('app.restart')"
                 :title="t('app.restart')"
-                :disabled="player.completedSteps === 0"
-                @click="resetPlayer"
+                :disabled="time === 0"
+                @click="jump(0)"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M4.5 5.5V10h4.2M5 9a6 6 0 1 1-.2 2" />
@@ -1054,7 +1567,7 @@ onUnmounted(() => {
                 class="player-icon-button"
                 :aria-label="t('app.previousStep')"
                 :title="t('app.previousStep')"
-                :disabled="player.completedSteps === 0"
+                :disabled="time === 0"
                 @click="previousStep"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -1078,43 +1591,59 @@ onUnmounted(() => {
                 class="player-icon-button"
                 :aria-label="t('app.nextStep')"
                 :title="t('app.nextStep')"
-                :disabled="player.completedSteps >= solutionSteps.length"
+                :disabled="time >= marks[marks.length - 1]"
                 @click="advanceStep"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="m7.5 4 6 6-6 6m6-12v12" />
                 </svg>
               </button>
-              <label class="speed-select-wrap">
-                <span class="sr-only">{{ t('app.playbackSpeed') }}</span>
-                <select v-model.number="playbackSpeed" :aria-label="t('app.playbackSpeed')">
-                  <option :value="1800">0.5×</option>
-                  <option :value="1200">1×</option>
-                  <option :value="600">2×</option>
-                </select>
-              </label>
+              <button
+                class="player-icon-button" aria-label="Ir al final" title="Ir al final"
+                :disabled="time >= marks[marks.length - 1]" @click="jump(marks[marks.length - 1])"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 4 6 6-6 6m8-12v12m2-12v12" /></svg>
+              </button>
+              <details class="timing-options">
+                <summary title="Tiempo y velocidad de la animación"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></svg> Tiempo</summary>
+                <div class="timing-popover">
+                  <label>Duración base <output>{{ (animationDuration / 1000).toFixed(2) }} s</output>
+                    <input v-model.number="animationDuration" type="range" min="300" max="4000" step="50" />
+                  </label>
+                  <div class="button-segments" role="group" aria-label="Velocidad de reproducción">
+                    <button v-for="speed in [0.5, 1, 1.5, 2]" :key="speed" type="button" :aria-pressed="speed === playbackSpeed" @click="playbackSpeed = speed">{{ speed }}×</button>
+                  </div>
+                </div>
+              </details>
             </div>
             <div class="progress-label">
               <span>{{ t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length }) }}</span>
-              <span>{{ Math.round((player.completedSteps / Math.max(solutionSteps.length, 1)) * 100) }}%</span>
+              <span>{{ Math.round((time / Math.max(marks[marks.length - 1], 1)) * 100) }}%</span>
             </div>
             <input
               class="player-progress"
               type="range"
               min="0"
-              :max="solutionSteps.length"
-              step="1"
-              :value="player.completedSteps"
+              :max="marks[marks.length - 1]"
+              step="any"
+              :value="time"
               :aria-label="t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length })"
               @input="onProgressChange"
             />
+            <ol class="step-navigation" aria-label="Pasos de la solución">
+              <li v-for="(step, index) in solutionSteps" :key="step.id">
+                <button :title="localize(step.title ?? step.instruction)"
+                  :aria-label="`${index + 1}. ${localize(step.title ?? step.instruction)}`"
+                  :aria-current="time > 0 && stepNumber === index + 1 ? 'step' : undefined"
+                  @click="playStep(index)">{{ index + 1 }}</button>
+              </li>
+            </ol>
           </div>
 
           <div v-if="currentStep" class="step-copy" aria-live="polite">
             <div class="step-copy-heading">
-              <span class="step-number">{{ String(Math.max(player.completedSteps, 1)).padStart(2, '0') }}</span>
               <div>
-                <span class="step-kicker">{{ t('app.stepOf', { current: Math.max(player.completedSteps, 1), total: solutionSteps.length }) }}</span>
+                <span class="step-kicker">{{ t('app.stepOf', { current: stepNumber, total: solutionSteps.length }) }}</span>
                 <h3>{{ stepTitle || t('app.solution') }}</h3>
               </div>
             </div>
@@ -1158,9 +1687,22 @@ onUnmounted(() => {
       </section>
     </section>
 
+    <section v-if="dihedral && showSpatial" id="visor-diedrico" class="panel spatial-panel" aria-label="Visor diédrico 3D">
+      <header class="panel-heading">
+        <h2>Visor diédrico 3D</h2>
+        <div v-if="!creating && !practice && layout.mode !== 'drawing' && layout.mode !== 'solution'"
+          class="button-segments" role="group" aria-label="Modelo del visor 3D">
+          <button type="button" :aria-pressed="spatialSource === 'drawing'" @click="spatialSource = 'drawing'">Tu construcción</button>
+          <button type="button" :aria-pressed="spatialSource === 'solution'" @click="spatialSource = 'solution'">Solución guiada</button>
+        </div>
+        <button type="button" class="studio-button" @click="showSpatial = false">Cerrar visor</button>
+      </header>
+      <DihedralViewer :entities="viewerEntities" :selected="viewerSelection" @select="selectViewerPoint" />
+    </section>
+
     <footer class="statusbar">
       <div class="status-left">
-        <span class="status-ready"><i></i> {{ t('app.saved') }}</span>
+        <span v-if="!editor.storageError" class="status-ready"><i></i> {{ t('app.saved') }}</span>
         <span class="status-separator"></span>
         <span>
           {{ elementCount === 1 ? t('app.oneElement') : t('app.elements', { count: elementCount }) }}

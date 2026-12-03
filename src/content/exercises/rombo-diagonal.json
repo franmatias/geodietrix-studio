@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "id": "rombo-diagonal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Rombo a partir de una diagonal"
+    },
+    "category": "poligonos",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "rombo",
+      "diagonales",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dada la diagonal AC de 60 mm, construye un rombo ABCD cuyos cuatro lados midan lo mismo que AC. Dibuja sus diagonales como auxiliares."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.82
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -30,
+          0
+        ]
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          30,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Obtener los otros dos vértices"
+          },
+          "instruction": {
+            "es": "Traza circunferencias de abertura AC, centradas en A y C. Marca los dos cruces como B y D."
+          },
+          "operations": [
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cc",
+              "type": "circle",
+              "inputs": [
+                "c",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "cc",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "intersect",
+              "inputs": [
+                "ca",
+                "cc"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "intersect",
+              "inputs": [
+                "ca",
+                "cc"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ca",
+            "cc",
+            "b",
+            "d"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el contorno"
+          },
+          "instruction": {
+            "es": "Une A, B, C y D en ese orden y cierra por A."
+          },
+          "operations": [
+            {
+              "id": "op-ab",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ab",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bc",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "bc",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cd",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "cd",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-da",
+              "type": "segment",
+              "inputs": [
+                "d",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "da",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ab",
+            "bc",
+            "cd",
+            "da"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Mostrar las diagonales"
+          },
+          "instruction": {
+            "es": "Traza AC y BD con estilo de eje."
+          },
+          "operations": [
+            {
+              "id": "op-ac",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "ac",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bd",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "bd",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las diagonales son perpendiculares y se cortan en sus respectivos puntos medios."
+          },
+          "highlight": [
+            "ac",
+            "bd"
+          ]
+        }
+      ]
+    }
+  ]
+}

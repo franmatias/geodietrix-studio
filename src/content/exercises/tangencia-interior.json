@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "id": "tangencia-interior",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Punto de tangencia interior"
+    },
+    "category": "tangencias",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "tangencia interior",
+      "circunferencias",
+      "radios"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye circunferencias de radios 54 y 21 mm y centros O₁ y O₂ separados 33 mm. Localiza el único contacto interior."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -25,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          8,
+          0
+        ]
+      },
+      "r": {
+        "type": "point",
+        "role": "data",
+        "label": "R",
+        "at": [
+          -25,
+          54
+        ]
+      },
+      "s": {
+        "type": "point",
+        "role": "data",
+        "label": "S",
+        "at": [
+          8,
+          21
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar las dos circunferencias"
+          },
+          "instruction": {
+            "es": "Dibuja la exterior con radio O₁R y la interior con radio O₂S."
+          },
+          "operations": [
+            {
+              "id": "op-c1",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "r"
+              ],
+              "outputs": [
+                {
+                  "id": "c1",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-c2",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "c2",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Localizar T"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta O₁O₂ como auxiliar y marca el único cruce T."
+          },
+          "operations": [
+            {
+              "id": "op-centros",
+              "type": "ray",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "centros",
+                  "type": "ray",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-t",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "c2"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "t",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El contacto está más allá de O₂ en la dirección O₁→O₂."
+            }
+          ],
+          "explanation": {
+            "es": "El radio mayor es igual a la distancia entre centros más el radio menor: 54 = 33 + 21."
+          },
+          "highlight": [
+            "centros",
+            "t"
+          ]
+        }
+      ]
+    }
+  ]
+}

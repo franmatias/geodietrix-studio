@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "id": "angulo-ciento-veinte",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Construir un ángulo de 120° en dos giros"
+    },
+    "category": "construcciones-fundamentales",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "ángulo",
+      "120°",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Partiendo de OA, construye un ángulo de 120° en sentido antihorario mediante dos cuerdas consecutivas de longitud OA."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          -9
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          41,
+          -9
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Dar el primer giro"
+          },
+          "instruction": {
+            "es": "Dibuja la circunferencia de centro O y, desde A, la que pasa por O. Marca B en el cruce superior."
+          },
+          "operations": [
+            {
+              "id": "op-co",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "co",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "intersect",
+              "inputs": [
+                "co",
+                "ca"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "co",
+            "ca",
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dar el segundo giro"
+          },
+          "instruction": {
+            "es": "Con centro B y la misma abertura BO, marca C en el cruce distinto de A."
+          },
+          "operations": [
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "intersect",
+              "inputs": [
+                "co",
+                "cb"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El nuevo cruce sigue el sentido antihorario."
+            }
+          ],
+          "highlight": [
+            "cb",
+            "c"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Destacar los 120°"
+          },
+          "instruction": {
+            "es": "Traza las semirrectas OA y OC y señala el ángulo con el arco AC."
+          },
+          "operations": [
+            {
+              "id": "op-oa",
+              "type": "ray",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "oa",
+                  "type": "ray",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-oc",
+              "type": "ray",
+              "inputs": [
+                "o",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "oc",
+                  "type": "ray",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-amplitud",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "a",
+                "c"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "amplitud",
+                  "type": "arc",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Cada cuerda equivale a un giro de 60° alrededor de O."
+          },
+          "highlight": [
+            "oa",
+            "oc",
+            "amplitud"
+          ]
+        }
+      ]
+    }
+  ]
+}

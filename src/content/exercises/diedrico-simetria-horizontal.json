@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-simetria-horizontal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Simetría de un punto respecto del plano horizontal"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "simetría espacial",
+      "plano horizontal",
+      "proyección coincidente"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa P(−20, 28, 37) y construye su simétrico Pₛ respecto del plano horizontal. Comprueba qué proyecciones se superponen."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        34,
+        0
+      ],
+      "zoom": 0.74
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Proyectar el punto original"
+          },
+          "instruction": {
+            "es": "Sitúa P′ a 37 mm sobre LT y P a 28 mm por debajo de LT."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -20,
+                  28,
+                  37
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "p"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Reflejar la cota"
+          },
+          "instruction": {
+            "es": "El simétrico conserva X y alejamiento. Sitúa Pₛ′ 37 mm bajo LT y Pₛ en la misma planta que P."
+          },
+          "operations": [
+            {
+              "id": "op-ps",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -20,
+                  28,
+                  -37
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ps",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "Pₛ"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El plano de simetría es horizontal y solo cambia el signo de la cota."
+            }
+          ],
+          "explanation": {
+            "es": "En el visor, prueba la vista Planta para comprobar que los puntos se superponen."
+          },
+          "highlight": [
+            "ps"
+          ]
+        }
+      ]
+    }
+  ]
+}

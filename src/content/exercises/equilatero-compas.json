@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "equilatero-compas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Triángulo equilátero dado un lado"
+    },
+    "category": "poligonos",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "equilátero",
+      "compás",
+      "intersección"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye el triángulo equilátero ABC de lado AB = 48 mm. Sitúa C por encima de AB."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -24,
+          -18
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          24,
+          -18
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar dos circunferencias"
+          },
+          "instruction": {
+            "es": "Abre el compás a la longitud AB. Traza una circunferencia con centro A y otra con centro B."
+          },
+          "operations": [
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ca",
+            "cb"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Elegir el vértice superior"
+          },
+          "instruction": {
+            "es": "Marca C en la intersección superior de las circunferencias."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "intersect",
+              "inputs": [
+                "ca",
+                "cb"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El cruce inferior daría otra solución válida, simétrica respecto de AB."
+            }
+          ],
+          "highlight": [
+            "c"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Cerrar el triángulo"
+          },
+          "instruction": {
+            "es": "Une A con C y C con B."
+          },
+          "operations": [
+            {
+              "id": "op-ac",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "ac",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cb-lado",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "cb-lado",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "AC y BC son radios de las circunferencias auxiliares y ambos miden lo mismo que AB."
+          },
+          "highlight": [
+            "ac",
+            "cb-lado"
+          ]
+        }
+      ]
+    }
+  ]
+}

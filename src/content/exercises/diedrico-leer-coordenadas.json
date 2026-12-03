@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-leer-coordenadas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Leer las coordenadas de un punto desde sus proyecciones"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "coordenadas",
+      "abscisa",
+      "alejamiento",
+      "cota",
+      "cuadrante"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "A′ está 28 mm sobre la línea de tierra (LT) y A está 16 mm por encima de esa misma línea. Ambas proyecciones tienen la abscisa −24 mm. Reconstruye A y deduce en qué cuadrante está."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reconstruir el punto"
+          },
+          "instruction": {
+            "es": "Sitúa el alzado A′ y la planta A sobre la referencia de abscisa −24. Introduce A(−24, −16, 28) para obtener las mismas proyecciones."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -24,
+                  -16,
+                  28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La planta sobre LT indica un alejamiento negativo."
+            }
+          ],
+          "explanation": {
+            "es": "A pertenece al segundo cuadrante. Está detrás del plano vertical y encima del horizontal."
+          },
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Comprobar el signo del alejamiento"
+          },
+          "instruction": {
+            "es": "Añade B con la misma abscisa y cota, pero con alejamiento +16 mm. Selecciona A y B por turnos y gira la vista isométrica para comprobar en qué lado del plano vertical queda cada uno."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -24,
+                  16,
+                  28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Activa Planos y Proyectantes. Después cambia a Alzado."
+            }
+          ],
+          "explanation": {
+            "es": "En alzado se superponen. En planta quedan a 16 mm de LT en lados opuestos."
+          },
+          "highlight": [
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

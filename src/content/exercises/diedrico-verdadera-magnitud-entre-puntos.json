@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-verdadera-magnitud-entre-puntos",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Calcular la verdadera distancia entre dos puntos oblicuos"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "verdadera magnitud",
+      "distancia espacial",
+      "catetos",
+      "proyectantes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa A(−24, −18, −16) y B(24, 18, 16). Calcula la distancia espacial AB a partir de su proyección horizontal y el desnivel. Comprueba en el visor por qué las vistas ortogonales muestran longitudes menores."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reconstruir los extremos"
+          },
+          "instruction": {
+            "es": "Representa A y B y selecciónalos en Isométrica. Después cambia a Planta y deduce la distancia entre sus plantas a partir de ΔX y Δalejamiento."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -24,
+                  -18,
+                  -16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  24,
+                  18,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Las diferencias son 48 y 36 mm. Usa Pitágoras en planta."
+            }
+          ],
+          "explanation": {
+            "es": "La distancia en planta es 60 mm. Esa vista elimina el desnivel."
+          },
+          "highlight": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir el triángulo de cálculo"
+          },
+          "instruction": {
+            "es": "Añade H(24, 18, −16), con planta igual a B y cota igual a A. Alterna Planta, Alzado y la vista isométrica. Identifica AH como cateto horizontal y HB como cateto vertical."
+          },
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  24,
+                  18,
+                  -16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "En Planta, B y H se superponen. En Isométrica se ve la separación vertical entre ambos."
+            }
+          ],
+          "explanation": {
+            "es": "AH mide 60 mm y HB, 32 mm. La verdadera distancia AB es √(60² + 32²) = 68 mm. Ninguna de las tres vistas principales conserva esa longitud porque las tres coordenadas cambian entre A y B."
+          },
+          "highlight": [
+            "h"
+          ]
+        }
+      ]
+    }
+  ]
+}

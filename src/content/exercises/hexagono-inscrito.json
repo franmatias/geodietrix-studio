@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "id": "hexagono-inscrito",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Hexágono regular inscrito con compás"
+    },
+    "category": "poligonos",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "hexágono",
+      "polígono regular",
+      "radio",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Inscríbelo en una circunferencia de centro O y radio OA = 42 mm. Usa A como primer vértice y conserva la abertura OA al trasladar el compás."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.8
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          42,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Definir la circunferencia y sus primeros vértices"
+          },
+          "instruction": {
+            "es": "Traza la circunferencia de centro O. Con centro en A y abertura AO, corta la primera en B arriba y en F abajo."
+          },
+          "operations": [
+            {
+              "id": "op-principal",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "principal",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "intersect",
+              "inputs": [
+                "principal",
+                "ca"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-f",
+              "type": "intersect",
+              "inputs": [
+                "principal",
+                "ca"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "f",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "principal",
+            "ca",
+            "b",
+            "f"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Avanzar por ambos lados"
+          },
+          "instruction": {
+            "es": "Desde B y F, con la misma abertura, obtén C por arriba y E por abajo. En cada pareja de cruces descarta A."
+          },
+          "operations": [
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "intersect",
+              "inputs": [
+                "principal",
+                "cb"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-cf",
+              "type": "circle",
+              "inputs": [
+                "f",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "cf",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-e",
+              "type": "intersect",
+              "inputs": [
+                "principal",
+                "cf"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "e",
+                  "type": "point",
+                  "role": "result",
+                  "label": "E"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "cb",
+            "c",
+            "cf",
+            "e"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Obtener el vértice opuesto"
+          },
+          "instruction": {
+            "es": "Centra el compás en C y marca D en el cruce más a la izquierda."
+          },
+          "operations": [
+            {
+              "id": "op-cc",
+              "type": "circle",
+              "inputs": [
+                "c",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "cc",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "intersect",
+              "inputs": [
+                "principal",
+                "cc"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El otro cruce es B, un vértice que ya conoces."
+            }
+          ],
+          "highlight": [
+            "cc",
+            "d"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Cerrar el hexágono"
+          },
+          "instruction": {
+            "es": "Une A, B, C, D, E y F. Cierra el contorno uniendo F con A."
+          },
+          "operations": [
+            {
+              "id": "op-ab",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ab",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bc",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "bc",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cd",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "cd",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-de",
+              "type": "segment",
+              "inputs": [
+                "d",
+                "e"
+              ],
+              "outputs": [
+                {
+                  "id": "de",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ef",
+              "type": "segment",
+              "inputs": [
+                "e",
+                "f"
+              ],
+              "outputs": [
+                {
+                  "id": "ef",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-fa",
+              "type": "segment",
+              "inputs": [
+                "f",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "fa",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Cada cuerda del contorno mide un radio y abarca un ángulo central de 60°."
+          },
+          "highlight": [
+            "ab",
+            "bc",
+            "cd",
+            "de",
+            "ef",
+            "fa"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,15 +1,26 @@
 import { z } from 'zod'
+import { LineStyleSchema } from './line-style'
 
 const RoleSchema = z.enum(['data', 'aux', 'solution', 'result'])
+export const PresentationSchema = z.object({
+  style: LineStyleSchema.optional(),
+  visible: z.boolean().optional(),
+  locked: z.boolean().optional(),
+  layer: z.string().optional(),
+})
+const presentation = PresentationSchema.shape
 
 const PointSchema = z.object({
+  ...presentation,
   type: z.literal('point'),
   role: RoleSchema,
   label: z.string(),
   at: z.tuple([z.number(), z.number()]),
+  available: z.boolean().optional(),
 }).passthrough()
 
 const SegmentSchema = z.object({
+  ...presentation,
   type: z.literal('segment'),
   role: RoleSchema,
   from: z.string(),
@@ -17,6 +28,7 @@ const SegmentSchema = z.object({
 }).passthrough()
 
 const LineSchema = z.object({
+  ...presentation,
   type: z.literal('line'),
   role: RoleSchema,
   from: z.string(),
@@ -24,6 +36,7 @@ const LineSchema = z.object({
 }).passthrough()
 
 const RaySchema = z.object({
+  ...presentation,
   type: z.literal('ray'),
   role: RoleSchema,
   from: z.string(),
@@ -31,6 +44,7 @@ const RaySchema = z.object({
 }).passthrough()
 
 const CircleSchema = z.object({
+  ...presentation,
   type: z.literal('circle'),
   role: RoleSchema,
   center: z.string(),
@@ -40,27 +54,57 @@ const CircleSchema = z.object({
   ]),
 }).passthrough()
 
+const ArcSchema = z.object({
+  ...presentation,
+  type: z.literal('arc'), role: RoleSchema, center: z.string(), from: z.string(), to: z.string(), ccw: z.boolean(),
+}).passthrough()
+
+export const DihedralPointSchema = z.object({
+  ...presentation,
+  type: z.literal('d-point'),
+  role: RoleSchema,
+  label: z.string().optional(),
+  coords: z.tuple([z.number(), z.number(), z.number()]),
+}).passthrough()
+
 export const EntitySchema = z.discriminatedUnion('type', [
   PointSchema,
   SegmentSchema,
   LineSchema,
   RaySchema,
   CircleSchema,
+  ArcSchema,
+  DihedralPointSchema,
 ])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
+  branch: z.number().int().nonnegative().optional(),
+  style: LineStyleSchema.optional(),
   outputs: z.array(
     z.object({
+      ...presentation,
       id: z.string(),
-      type: z.enum(['point', 'segment', 'line', 'ray', 'circle']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
   ),
+}).passthrough()
+
+export const CanvasSchema = z.object({
+  base: z.enum(['blank', 'cartesian', 'line', 'ground-line']),
+  grid: z.object({
+    step: z.number().positive(),
+    snap: z.boolean().optional(),
+    style: z.enum(['lines', 'dots', 'isometric']).optional(),
+  }).optional(),
+  axes: z.object({ show: z.boolean(), labels: z.boolean().optional() }).optional(),
+  view: z.object({ center: z.tuple([z.number(), z.number()]), zoom: z.number().min(0.25).max(32) }).optional(),
+  dihedral: z.object({ profile: z.boolean(), show3d: z.boolean() }).optional(),
 }).passthrough()
 
 export const ProjectSchema = z.object({
@@ -68,7 +112,7 @@ export const ProjectSchema = z.object({
   id: z.string(),
   title: z.string(),
   exerciseId: z.string().optional(),
-  canvas: z.object({ base: z.literal('cartesian') }).passthrough(),
+  canvas: CanvasSchema,
   scene: z.object({ entities: z.record(z.string(), EntitySchema) }).passthrough(),
   operations: z.array(OperationSchema),
   updatedAt: z.string(),
@@ -80,10 +124,23 @@ export type SegmentEntity = z.infer<typeof SegmentSchema>
 export type LineEntity = z.infer<typeof LineSchema>
 export type RayEntity = z.infer<typeof RaySchema>
 export type CircleEntity = z.infer<typeof CircleSchema>
+export type ArcEntity = z.infer<typeof ArcSchema>
 export type Operation = z.infer<typeof OperationSchema>
 export type Project = z.infer<typeof ProjectSchema>
 export type Coordinates = readonly [x: number, y: number]
+export type SpatialCoordinates = readonly [x: number, distance: number, elevation: number]
+export type DihedralPoint = z.infer<typeof DihedralPointSchema>
 export type Role = z.infer<typeof RoleSchema>
+export type Presentation = z.infer<typeof PresentationSchema>
+export function presentationOf(entity: Presentation): Presentation {
+  return {
+    ...(entity.style ? { style: entity.style } : {}),
+    ...(entity.visible !== undefined ? { visible: entity.visible } : {}),
+    ...(entity.locked !== undefined ? { locked: entity.locked } : {}),
+    ...(entity.layer !== undefined ? { layer: entity.layer } : {}),
+  }
+}
+export function isStroke(entity: Entity) { return entity.type !== 'point' && entity.type !== 'd-point' }
 
 export function createPointEntity(
   id: string,
@@ -116,7 +173,7 @@ export function createCircleEntity(
 
 export function getPointEntities(project: Project): [string, PointEntity][] {
   return Object.entries(project.scene.entities).filter(
-    (entry): entry is [string, PointEntity] => entry[1].type === 'point',
+    (entry): entry is [string, PointEntity] => entry[1].type === 'point' && entry[1].available !== false,
   )
 }
 
@@ -145,10 +202,11 @@ export function getCircleEntities(project: Project): [string, CircleEntity][] {
 }
 
 export function getCircleRadius(project: Project, circle: CircleEntity): number | null {
-  if (typeof circle.radius === 'number') return circle.radius
   const center = project.scene.entities[circle.center]
+  if (center?.type !== 'point' || center.available === false) return null
+  if (typeof circle.radius === 'number') return circle.radius
   const through = project.scene.entities[circle.radius.through]
-  if (center?.type !== 'point' || through?.type !== 'point') return null
+  if (through?.type !== 'point' || through.available === false) return null
   return Math.hypot(center.at[0] - through.at[0], center.at[1] - through.at[1])
 }
 
@@ -157,6 +215,7 @@ export function canMoveFreePoint(project: Project, id: string): boolean {
   return (
     point?.type === 'point' &&
     point.role !== 'data' &&
+    point.locked !== true &&
     project.operations.some(
       (operation) =>
         operation.type === 'create-point' &&
@@ -167,5 +226,26 @@ export function canMoveFreePoint(project: Project, id: string): boolean {
 
 export function canDeleteEntity(project: Project, id: string): boolean {
   const entity = project.scene.entities[id]
-  return entity !== undefined && entity.role !== 'data'
+  return entity !== undefined && entity.role !== 'data' && entity.locked !== true
+}
+
+export function projectHasValidReferences(project: Project): boolean {
+  const entities = project.scene.entities
+  for (const entity of Object.values(entities)) {
+    if (entity.type === 'point' || entity.type === 'd-point') continue
+    const ids = entity.type === 'circle'
+      ? [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
+      : entity.type === 'arc' ? [entity.center, entity.from, entity.to] : [entity.from, entity.to]
+    if (ids.some((id) => !Object.hasOwn(entities, id) || entities[id].type !== 'point')) return false
+  }
+  const outputIds = new Set(project.operations.flatMap(({ outputs }) => outputs.map(({ id }) => id)))
+  const available = new Set(Object.keys(entities).filter((id) => !outputIds.has(id)))
+  for (const operation of project.operations) {
+    if (operation.inputs.some((id) => !available.has(id))) return false
+    for (const output of operation.outputs) {
+      if (available.has(output.id) || !Object.hasOwn(entities, output.id) || entities[output.id].type !== output.type) return false
+      available.add(output.id)
+    }
+  }
+  return true
 }

@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "id": "tangencia-exterior",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Localizar el punto de tangencia exterior"
+    },
+    "category": "tangencias",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "tangencia exterior",
+      "radios",
+      "circunferencias",
+      "intersección"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "O₁O₂ mide 54 mm. Construye circunferencias de centros O₁ y O₂ y radios de 22 mm y 32 mm, dados por O₁A y O₂B. Localiza su único punto de contacto."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "o1": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -24,
+          0
+        ]
+      },
+      "o2": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          30,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -24,
+          22
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          30,
+          32
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar las circunferencias"
+          },
+          "instruction": {
+            "es": "Dibuja la primera con centro O₁ pasando por A y la segunda con centro O₂ pasando por B."
+          },
+          "operations": [
+            {
+              "id": "op-c1",
+              "type": "circle",
+              "inputs": [
+                "o1",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "c1",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-c2",
+              "type": "circle",
+              "inputs": [
+                "o2",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "c2",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar el contacto"
+          },
+          "instruction": {
+            "es": "Dibuja como auxiliar la línea de centros y marca T en el único cruce de las circunferencias."
+          },
+          "operations": [
+            {
+              "id": "op-centros",
+              "type": "segment",
+              "inputs": [
+                "o1",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "centros",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-t",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "c2"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "t",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El contacto está entre los centros."
+            }
+          ],
+          "explanation": {
+            "es": "La distancia entre centros es igual a la suma de radios. Por eso las circunferencias solo comparten un punto."
+          },
+          "highlight": [
+            "centros",
+            "t"
+          ]
+        }
+      ]
+    }
+  ]
+}

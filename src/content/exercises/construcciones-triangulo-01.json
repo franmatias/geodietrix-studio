@@ -89,6 +89,7 @@
               "id": "op-lado-bc",
               "type": "segment",
               "inputs": ["b", "c"],
+              "animation": { "instrument": "bevel-square" },
               "outputs": [{ "id": "lado-bc", "type": "segment", "role": "solution" }]
             }
           ],

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-mismo-alejamiento",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reconocer puntos de igual alejamiento"
+    },
+    "category": "diedrico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "alejamiento",
+      "alzado",
+      "planta",
+      "cuadrantes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa C(−27, 24, 26) y D(29, 24, −34). Identifica la proyección que queda a la misma distancia de LT."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.04
+    },
+    "dihedral": {
+      "profile": false,
+      "show3d": false
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Colocar C"
+          },
+          "instruction": {
+            "es": "Sitúa C′ 26 mm sobre LT y su planta 24 mm por debajo de LT."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -27,
+                  24,
+                  26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "c"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Colocar D"
+          },
+          "instruction": {
+            "es": "Sitúa D′ 34 mm bajo LT y su planta a la misma altura que C."
+          },
+          "operations": [
+            {
+              "id": "op-d",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  29,
+                  24,
+                  -34
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las plantas mantienen el mismo alejamiento. Los alzados distinguen los cuadrantes I y IV."
+          },
+          "highlight": [
+            "d"
+          ]
+        }
+      ]
+    }
+  ]
+}

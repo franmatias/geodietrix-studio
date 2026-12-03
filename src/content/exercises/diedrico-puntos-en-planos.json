@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-puntos-en-planos",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Puntos en los planos de proyección"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "Monge",
+      "plano horizontal",
+      "plano vertical",
+      "línea de tierra"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa en la misma línea de tierra A(−42, 28, 0), B(0, 0, 36) y C(42, 0, 0). Las coordenadas indican X, alejamiento y cota, en mm."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.04
+    },
+    "dihedral": {
+      "profile": false,
+      "show3d": false
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Punto en el plano horizontal"
+          },
+          "instruction": {
+            "es": "Marca A′ sobre LT, en X = −42. Coloca la planta A 28 mm por debajo de LT."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -42,
+                  28,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Un punto en el plano horizontal tiene cota cero."
+            }
+          ],
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Punto en el plano vertical"
+          },
+          "instruction": {
+            "es": "Marca B′ 36 mm por encima de LT en X = 0. Su planta B queda sobre LT."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  0,
+                  0,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Un punto en el plano vertical tiene alejamiento cero."
+            }
+          ],
+          "highlight": [
+            "b"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Punto sobre la línea de tierra"
+          },
+          "instruction": {
+            "es": "Sitúa C y C′ en el mismo lugar de LT, en X = 42."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  42,
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La línea de tierra es la intersección de ambos planos, de modo que se anulan alejamiento y cota."
+          },
+          "highlight": [
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}

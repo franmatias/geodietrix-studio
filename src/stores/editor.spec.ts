@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useEditorStore } from './editor'
-import { ExerciseSchema } from '../domain/exercise'
+import { ExerciseSchema, getExerciseSolutionState } from '../domain/exercise'
+import { linePresets } from '../domain/line-style'
+import { recordExercise } from '../domain/recording'
 import { getCircleRadius } from '../domain/project'
 import triangleExercise from '../content/exercises/construcciones-triangulo-01.json'
 
@@ -44,6 +46,67 @@ describe('editor store', () => {
     expect(editor.segments).toHaveLength(0)
     editor.redo()
     expect(editor.segments).toHaveLength(1)
+  })
+
+  it('aplica al trazo seleccionado, conserva su apariencia al reproducirlo y permite deshacer', () => {
+    const editor = useEditorStore()
+    const a = editor.addPoint([-12, 0])
+    const b = editor.addPoint([12, 0])
+    const auxiliary = linePresets[1]
+    editor.setStrokePaint(auxiliary.style, auxiliary.role)
+    const first = editor.addSegment(a, b)
+    const custom = { ...auxiliary.style, color: '#2355d2', widthMm: .65 } as const
+    editor.setStrokePaint(custom, 'aux', first)
+    editor.updatePresentation(first, { layer: 'Construcción' })
+    editor.movePoint(b, [20, 0])
+    expect(editor.project.scene.entities[first]).toMatchObject({ style: custom, role: 'aux', layer: 'Construcción' })
+    const second = editor.addSegment(b, a)
+    expect(editor.project.scene.entities[second]).toMatchObject({ style: auxiliary.style })
+    expect(editor.project.scene.entities[second].style?.color).toBeUndefined()
+    const item = recordExercise(editor.project, {}, 'Trazo', 'Construye el trazo auxiliar.', {})
+    expect(getExerciseSolutionState(item, item.solutions[0].steps.length).scene.entities[first])
+      .toMatchObject({ style: custom, role: 'aux', layer: 'Construcción' })
+    editor.updatePresentation(first, { visible: false, locked: true })
+    expect(editor.canDeleteEntity(first)).toBe(false)
+    editor.undo()
+    expect(editor.project.scene.entities[first].visible).toBeUndefined()
+    expect(editor.canDeleteEntity(first)).toBe(true)
+  })
+
+  it('restores a dependent intersection after its circles stop meeting', () => {
+    const editor = useEditorStore()
+    const left = editor.addPoint([0, 0])
+    const leftRadius = editor.addPoint([5, 0])
+    const right = editor.addPoint([6, 0])
+    const rightRadius = editor.addPoint([6, 5])
+    editor.addCircle(left, leftRadius)
+    editor.addCircle(right, rightRadius)
+    const id = editor.addCircleIntersection(editor.circles[0][0], editor.circles[1][0], 1)
+    if (!id) throw new Error('Falta la intersección inicial')
+    expect(editor.project.scene.entities[id]).toMatchObject({ at: [3, -4] })
+    editor.movePoint(leftRadius, [0.5, 0])
+    expect(editor.project.scene.entities[id]).toHaveProperty('available', false)
+    expect(editor.points.some(([pointId]) => pointId === id)).toBe(false)
+    editor.undo()
+    expect(editor.project.scene.entities[id]).toMatchObject({ at: [3, -4] })
+  })
+
+  it('restores an exported project as one undoable edit and rejects broken references', () => {
+    const editor = useEditorStore()
+    const start = editor.addPoint([0, 0])
+    const end = editor.addPoint([20, 0])
+    editor.addSegment(start, end)
+    const exported: unknown = JSON.parse(JSON.stringify(editor.project))
+    editor.clearProject()
+    expect(editor.segments).toHaveLength(0)
+    editor.importProject(exported)
+    expect(editor.segments).toHaveLength(1)
+    editor.undo()
+    expect(editor.segments).toHaveLength(0)
+    const invalid = JSON.parse(JSON.stringify(exported))
+    delete invalid.scene.entities[start]
+    expect(() => editor.importProject(invalid)).toThrow('proyecto válido')
+    expect(editor.segments).toHaveLength(0)
   })
 
   it('records lines and rays as different dependent operations', () => {

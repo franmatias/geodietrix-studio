@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "construcciones-arco-01",
+  "kind": "problem",
+  "meta": {
+    "title": { "es": "Trazar un arco de 90° con compás" },
+    "category": "construcciones-fundamentales",
+    "levels": ["eso"],
+    "difficulty": "basico",
+    "tags": ["arco", "ángulo", "radio", "compás"],
+    "authors": ["GeoDietrix Studio"],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": { "text": { "es": "A partir del centro O y el punto A, construye un arco de radio OA que termine a 90° en sentido antihorario." } },
+  "canvas": { "base": "blank", "view": { "center": [0, 0], "zoom": 1.15 } },
+  "scene": {
+    "entities": {
+      "o": { "type": "point", "label": "O", "role": "data", "at": [-24, -23] },
+      "a": { "type": "point", "label": "A", "role": "data", "at": [24, -23] }
+    }
+  },
+  "solutions": [{
+    "id": "oficial",
+    "kind": "correct",
+    "name": { "es": "Cuarto de circunferencia" },
+    "steps": [
+      {
+        "id": "radio", "order": 1, "title": { "es": "Dibujar el radio de partida" },
+        "instruction": { "es": "Alinea la regla con O y A y traza el primer radio." },
+        "hints": [],
+        "operations": [{ "id": "op-oa", "type": "segment", "inputs": ["o", "a"], "outputs": [{ "id": "oa", "type": "segment", "role": "aux" }] }],
+        "highlight": ["oa"]
+      },
+      {
+        "id": "escuadra", "order": 2, "title": { "es": "Situar el extremo B" },
+        "instruction": { "es": "Marca B a 48 mm por encima de O. Alinea un cateto de la escuadra con OA y usa el otro para trazar OB." },
+        "hints": [],
+        "operations": [
+          { "id": "op-b", "type": "create-point", "inputs": [], "params": { "at": [-24, 25] }, "outputs": [{ "id": "b", "type": "point", "label": "B", "role": "result" }] },
+          { "id": "op-ob", "type": "segment", "inputs": ["o", "b"], "animation": { "instrument": "set-square" }, "outputs": [{ "id": "ob", "type": "segment", "role": "aux" }] }
+        ],
+        "highlight": ["b", "ob"]
+      },
+      {
+        "id": "compas", "order": 3, "title": { "es": "Girar el compás 90°" },
+        "instruction": { "es": "Apoya la punta seca en O, abre hasta A y gira el compás en sentido antihorario hasta B." },
+        "hints": [{ "es": "Mantén fija la abertura OA durante todo el giro." }],
+        "operations": [{ "id": "op-arco", "type": "arc", "inputs": ["o", "a", "b"], "params": { "ccw": true }, "animation": { "instrument": "compass" }, "outputs": [{ "id": "ab", "type": "arc", "role": "result" }] }],
+        "highlight": ["ab"]
+      }
+    ]
+  }]
+}

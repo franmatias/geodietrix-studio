@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest'
+import { ExerciseSchema, getExerciseSolutionState } from './exercise'
+import { dihedralQuadrant, projectDihedralPoint } from './dihedral'
+import { circularArc } from './geometry'
+import type { Coordinates, Entity, SpatialCoordinates } from './project'
+
+const addedIds = [
+  'segmento-cuatro-partes', 'triangulo-medianas', 'equilatero-compas', 'rombo-diagonal',
+  'hexagono-inscrito', 'simetria-axial-compas', 'tangencia-exterior',
+  'arco-mayor-cuerda', 'diedrico-puntos-en-planos', 'diedrico-bisectores',
+]
+const nextIds = [
+  'isosceles-base-iguales', 'escaleno-tres-lados', 'circunferencia-triangulo-rectangulo',
+  'circunferencia-inscrita-cuadrado', 'eje-radical-secantes', 'corona-concentrica',
+  'angulo-sesenta', 'angulo-ciento-veinte', 'tangencia-interior', 'semicircunferencias-diametro',
+  'simetria-segmento-eje-oblicuo', 'octavos-segmento', 'diedrico-misma-cota',
+  'diedrico-mismo-alejamiento', 'diedrico-simetria-horizontal',
+]
+const viewerIds = [
+  'diedrico-leer-coordenadas', 'diedrico-paso-plano-vertical', 'diedrico-perfil-desde-dos-vistas',
+  'diedrico-simetria-vertical', 'diedrico-giro-media-vuelta-lt', 'diedrico-mismo-perfil-distinta-abscisa',
+  'diedrico-proyectante-vertical-tres-alturas', 'diedrico-emparejar-proyecciones-ambiguas',
+  'diedrico-rectangulo-paralelo-horizontal', 'diedrico-verdadera-magnitud-entre-puntos',
+]
+const exerciseFiles = import.meta.glob('../content/exercises/*.json', { eager: true, import: 'default' })
+function exercise(id: string) { return ExerciseSchema.parse(exerciseFiles[`../content/exercises/${id}.json`]) }
+function solution(id: string) {
+  const item = exercise(id)
+  return getExerciseSolutionState(item, item.solutions[0].steps.length).scene.entities
+}
+function point(entities: Record<string, Entity>, id: string): Coordinates {
+  const entity = entities[id]
+  if (entity?.type !== 'point' || entity.available === false) throw new Error(`Punto inválido: ${id}`)
+  return entity.at
+}
+function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoordinates {
+  const entity = entities[id]
+  if (entity?.type !== 'd-point') throw new Error(`Punto diédrico inválido: ${id}`)
+  return entity.coords
+}
+const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+describe('construcciones del banco', () => {
+  it('cubre los tres niveles de dificultad y reproduce cada paso sin perder intersecciones', () => {
+    const difficulties = new Set()
+    expect(nextIds).toHaveLength(15)
+    for (const id of [...addedIds, ...nextIds, ...viewerIds]) {
+      const item = exercise(id)
+      expect(item.id).toBe(id)
+      difficulties.add(item.meta.difficulty)
+      const steps = item.solutions[0].steps
+      expect(steps.length).toBeGreaterThanOrEqual(2)
+      for (let index = 1; index <= steps.length; index++) {
+        const entities = getExerciseSolutionState(item, index).scene.entities
+        const outputIds = steps[index - 1].operations.flatMap(({ outputs }) => outputs.map(({ id }) => id))
+        for (const id of outputIds) {
+          expect(entities[id]).toBeDefined()
+          expect(entities[id]).not.toMatchObject({ available: false })
+        }
+      }
+    }
+    expect(difficulties).toEqual(new Set(['basico', 'intermedio', 'avanzado']))
+  })
+
+  it('mantiene las longitudes del triángulo escaleno y del segmento reflejado', () => {
+    const triangle = solution('escaleno-tres-lados')
+    expect(distance(point(triangle, 'a'), point(triangle, 'c'))).toBeCloseTo(51)
+    expect(distance(point(triangle, 'b'), point(triangle, 'c'))).toBeCloseTo(40)
+    const mirror = solution('simetria-segmento-eje-oblicuo')
+    expect(distance(point(mirror, 'p'), point(mirror, 'q'))).toBeCloseTo(distance(point(mirror, 'pr'), point(mirror, 'qr')))
+    expect(point(solution('tangencia-interior'), 't')).toEqual([29, 0])
+  })
+
+  it('divide AB en cuatro, inscribe un hexágono regular y refleja P', () => {
+    const quarters = solution('segmento-cuatro-partes')
+    const along = ['a', 'p', 'm', 'q', 'b'].map((id) => point(quarters, id))
+    for (let index = 1; index < along.length; index++) expect(distance(along[index - 1], along[index])).toBe(24)
+    const hex = solution('hexagono-inscrito')
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      expect(distance(point(hex, id), point(hex, 'o'))).toBeCloseTo(42)
+    }
+    for (const id of ['ab', 'bc', 'cd', 'de', 'ef', 'fa']) {
+      const edge = hex[id]
+      if (edge?.type !== 'segment') throw new Error(`Lado inválido: ${id}`)
+      expect(distance(point(hex, edge.from), point(hex, edge.to))).toBeCloseTo(42)
+    }
+    const reflection = solution('simetria-axial-compas')
+    expect(point(reflection, 'sim')[0]).toBeCloseTo(30)
+    expect(point(reflection, 'sim')[1]).toBeCloseTo(8)
+  })
+
+  it('reconstruye el contacto exterior, el arco de 270° y las proyecciones de los bisectores', () => {
+    expect(point(solution('tangencia-exterior'), 't')).toEqual([-2, 0])
+    const arcScene = solution('arco-mayor-cuerda')
+    const arc = arcScene.arco
+    if (arc?.type !== 'arc') throw new Error('Falta el arco')
+    expect(circularArc(point(arcScene, arc.center), point(arcScene, arc.from), point(arcScene, arc.to), arc.ccw)?.sweep)
+      .toBeCloseTo(-3 * Math.PI / 2)
+    const points = solution('diedrico-bisectores')
+    for (const [id, quadrant] of [['a', 'II'], ['b', 'IV'], ['c', 'I']]) {
+      const entity = points[id]
+      if (entity?.type !== 'd-point') throw new Error('Falta el punto diédrico')
+      const projection = projectDihedralPoint(entity.coords)
+      expect(dihedralQuadrant(entity.coords)).toBe(quadrant)
+      expect(projection.elevation[1]).toBe(id === 'c' ? -projection.plan[1] : projection.plan[1])
+    }
+  })
+})
+
+describe('ejercicios del visor diédrico', () => {
+  it('ofrece diez ejercicios con visor y perfil abiertos y dificultad gradual', () => {
+    const levels = viewerIds.map((id) => {
+      const item = exercise(id)
+      expect(item.meta.category).toBe('diedrico')
+      expect(item.canvas.base).toBe('ground-line')
+      expect(item.canvas.dihedral).toMatchObject({ show3d: true, profile: true })
+      expect(Object.values(solution(id)).every(({ type }) => type === 'd-point')).toBe(true)
+      return item.meta.difficulty
+    })
+    expect(levels.filter((level) => level === 'basico')).toHaveLength(3)
+    expect(levels.filter((level) => level === 'intermedio')).toHaveLength(4)
+    expect(levels.filter((level) => level === 'avanzado')).toHaveLength(3)
+  })
+
+  it('conserva el radio en el giro y distingue las proyecciones ambiguas solo en el perfil', () => {
+    const turn = solution('diedrico-giro-media-vuelta-lt')
+    const [a, b, c] = ['a', 'b', 'c'].map((id) => spatialPoint(turn, id))
+    expect(b).toEqual([a[0], -a[2], a[1]])
+    expect(c).toEqual([a[0], -a[1], -a[2]])
+    expect(Math.hypot(...b.slice(1))).toBeCloseTo(Math.hypot(...a.slice(1)))
+    const ambiguous = solution('diedrico-emparejar-proyecciones-ambiguas')
+    const [p, q, r, s] = ['p', 'q', 'r', 's'].map((id) => projectDihedralPoint(spatialPoint(ambiguous, id)))
+    expect([p.elevation, q.elevation]).toEqual([r.elevation, s.elevation])
+    expect([p.plan, q.plan]).toEqual([s.plan, r.plan])
+    expect([p.profile, q.profile]).not.toEqual([r.profile, s.profile])
+  })
+
+  it('reconstruye el rectángulo en planta y la verdadera distancia de 68 mm', () => {
+    const rectangle = solution('diedrico-rectangulo-paralelo-horizontal')
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => spatialPoint(rectangle, id))
+    expect([a[2], b[2], c[2], d[2]]).toEqual([26, 26, 26, 26])
+    const [ap, bp, cp, dp] = [a, b, c, d].map((point) => projectDihedralPoint(point).plan)
+    expect([distance(ap, bp), distance(bp, cp), distance(cp, dp), distance(dp, ap)]).toEqual([50, 25, 50, 25])
+    expect((bp[0] - ap[0]) * (cp[0] - bp[0]) + (bp[1] - ap[1]) * (cp[1] - bp[1])).toBe(0)
+    const measurement = solution('diedrico-verdadera-magnitud-entre-puntos')
+    const [start, end, foot] = ['a', 'b', 'h'].map((id) => spatialPoint(measurement, id))
+    expect(projectDihedralPoint(foot).plan).toEqual(projectDihedralPoint(end).plan)
+    expect(foot[2]).toBe(start[2])
+    expect(Math.hypot(...end.map((value, index) => value - start[index]))).toBe(68)
+  })
+})

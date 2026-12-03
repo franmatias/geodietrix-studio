@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "octavos-segmento",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dividir un segmento en ocho partes iguales"
+    },
+    "category": "construcciones-fundamentales",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "bisección",
+      "puntos medios",
+      "octavos"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Divide AB, de 112 mm, en ocho partes iguales mediante tres rondas de puntos medios."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -56,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          56,
+          0
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar la primera mitad"
+          },
+          "instruction": {
+            "es": "Sitúa P₄ en el punto medio de AB."
+          },
+          "operations": [
+            {
+              "id": "op-p4",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "p4",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₄"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "p4"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener los cuartos"
+          },
+          "instruction": {
+            "es": "Obtén P₂ como punto medio de AP₄ y P₆ como punto medio de P₄B."
+          },
+          "operations": [
+            {
+              "id": "op-p2",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "p4"
+              ],
+              "outputs": [
+                {
+                  "id": "p2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₂"
+                }
+              ]
+            },
+            {
+              "id": "op-p6",
+              "type": "midpoint",
+              "inputs": [
+                "p4",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "p6",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₆"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "p2",
+            "p6"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Completar los octavos"
+          },
+          "instruction": {
+            "es": "Divide otra vez cada cuarto para obtener P₁, P₃, P₅ y P₇."
+          },
+          "operations": [
+            {
+              "id": "op-p1",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "p2"
+              ],
+              "outputs": [
+                {
+                  "id": "p1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₁"
+                }
+              ]
+            },
+            {
+              "id": "op-p3",
+              "type": "midpoint",
+              "inputs": [
+                "p2",
+                "p4"
+              ],
+              "outputs": [
+                {
+                  "id": "p3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₃"
+                }
+              ]
+            },
+            {
+              "id": "op-p5",
+              "type": "midpoint",
+              "inputs": [
+                "p4",
+                "p6"
+              ],
+              "outputs": [
+                {
+                  "id": "p5",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₅"
+                }
+              ]
+            },
+            {
+              "id": "op-p7",
+              "type": "midpoint",
+              "inputs": [
+                "p6",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "p7",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₇"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Cada uno de los ocho intervalos mide 14 mm."
+          },
+          "highlight": [
+            "p1",
+            "p3",
+            "p5",
+            "p7"
+          ]
+        }
+      ]
+    }
+  ]
+}

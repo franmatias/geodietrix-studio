@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "corona-concentrica",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Corona circular de radios dados"
+    },
+    "category": "curvas",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "circunferencias concéntricas",
+      "corona circular",
+      "radio"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza una corona de centro O y radios 24 y 44 mm, dados por OA y OB. Determina el ancho radial."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          24,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          44,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar el borde interior"
+          },
+          "instruction": {
+            "es": "Fija el centro en O y dibuja la circunferencia que pasa por A."
+          },
+          "operations": [
+            {
+              "id": "op-interior",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "interior",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "interior"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Completar la corona"
+          },
+          "instruction": {
+            "es": "Desde el mismo centro dibuja la circunferencia que pasa por B. Resalta AB como ancho."
+          },
+          "operations": [
+            {
+              "id": "op-exterior",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "exterior",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ancho",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ancho",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "El ancho es constante y vale 44 − 24 = 20 mm."
+          },
+          "highlight": [
+            "exterior",
+            "ancho"
+          ]
+        }
+      ]
+    }
+  ]
+}

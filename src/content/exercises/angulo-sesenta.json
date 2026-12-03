@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "id": "angulo-sesenta",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Construir un ángulo de 60° con compás"
+    },
+    "category": "construcciones-fundamentales",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "ángulo",
+      "60°",
+      "regla y compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye un ángulo de 60° con vértice O y primer lado OA. Sitúa el segundo lado por encima de OA."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          -18,
+          -15
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          22,
+          -15
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Conservar una misma abertura"
+          },
+          "instruction": {
+            "es": "Con abertura OA dibuja dos circunferencias, una de centro O y otra de centro A."
+          },
+          "operations": [
+            {
+              "id": "op-co",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "co",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "co",
+            "ca"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Formar los lados"
+          },
+          "instruction": {
+            "es": "Marca B en el cruce superior y dibuja las semirrectas OA y OB."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "intersect",
+              "inputs": [
+                "co",
+                "ca"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-oa",
+              "type": "ray",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "oa",
+                  "type": "ray",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ob",
+              "type": "ray",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ob",
+                  "type": "ray",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "El triángulo OAB es equilátero y por ello su ángulo en O mide 60°."
+          },
+          "highlight": [
+            "b",
+            "oa",
+            "ob"
+          ]
+        }
+      ]
+    }
+  ]
+}

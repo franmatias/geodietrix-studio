@@ -1,10 +1,46 @@
 import { z } from 'zod'
-import { EntitySchema, type Entity, type Project } from './project'
-import { midpoint } from './geometry'
+import { CanvasSchema, EntitySchema, PresentationSchema, presentationOf, type Entity, type Project } from './project'
+import { LineStyleSchema } from './line-style'
+import { resolveDerivedPoints } from './construction'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 
-const ExerciseOperationSchema = z.discriminatedUnion('type', [
+const GeometryOperationSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string().min(1), type: z.literal('arc'),
+    inputs: z.tuple([z.string(), z.string(), z.string()]), params: z.object({ ccw: z.boolean() }),
+    outputs: z.tuple([z.object({
+      ...PresentationSchema.shape,
+      id: z.string().min(1), type: z.literal('arc'), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']),
+    })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('d-point'),
+    inputs: z.tuple([]),
+    params: z.object({ coords: z.tuple([z.number(), z.number(), z.number()]) }),
+    outputs: z.tuple([z.object({
+      ...PresentationSchema.shape,
+      id: z.string().min(1),
+      type: z.literal('d-point'),
+      label: z.string().optional(),
+      role: z.enum(['aux', 'solution', 'result']),
+    })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('intersect'),
+    inputs: z.tuple([z.string(), z.string()]),
+    branch: z.union([z.literal(0), z.literal(1)]).optional(),
+    params: z.object({ branch: z.union([z.literal(0), z.literal(1)]) }).optional(),
+    outputs: z.tuple([z.object({
+      ...PresentationSchema.shape,
+      id: z.string().min(1),
+      type: z.literal('point'),
+      label: z.string().optional(),
+      role: z.enum(['aux', 'solution', 'result']),
+    })]),
+  }).passthrough(),
   z.object({
     id: z.string().min(1),
     type: z.literal('create-point'),
@@ -12,6 +48,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     params: z.object({ at: z.tuple([z.number(), z.number()]) }),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('point'),
         label: z.string().optional(),
@@ -25,6 +62,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('point'),
         label: z.string().optional(),
@@ -38,6 +76,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('segment'),
         label: z.string().optional(),
@@ -51,6 +90,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('line'),
         label: z.string().optional(),
@@ -64,6 +104,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('ray'),
         label: z.string().optional(),
@@ -77,6 +118,7 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
+        ...PresentationSchema.shape,
         id: z.string().min(1),
         type: z.literal('circle'),
         label: z.string().optional(),
@@ -85,6 +127,10 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     ).min(1),
   }).passthrough(),
 ])
+
+const ExerciseOperationSchema = z.intersection(GeometryOperationSchema, z.object({
+  style: LineStyleSchema.optional(),
+}))
 
 const ExerciseStepSchema = z.object({
   id: z.string().min(1),
@@ -129,14 +175,7 @@ export const ExerciseSchema = z.object({
       entity: z.string().optional(),
     })).optional(),
   }).passthrough(),
-  canvas: z.object({
-    base: z.enum(['blank', 'cartesian', 'line', 'ground-line']),
-    grid: z.object({
-      step: z.number().positive(),
-      snap: z.boolean(),
-      style: z.enum(['lines', 'dots', 'isometric']),
-    }).optional(),
-  }).passthrough(),
+  canvas: CanvasSchema,
   scene: z.object({ entities: z.record(z.string(), EntitySchema) }).passthrough(),
   solutions: z.array(SolutionSchema).min(1),
 }).passthrough().superRefine((exercise, context) => {
@@ -153,12 +192,12 @@ export const ExerciseSchema = z.object({
       entity.type === 'segment' ||
       entity.type === 'line' ||
       entity.type === 'ray' ||
-      entity.type === 'circle'
+      entity.type === 'circle' || entity.type === 'arc'
     ) {
       const references =
         entity.type === 'circle'
           ? [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
-          : [entity.from, entity.to]
+          : entity.type === 'arc' ? [entity.center, entity.from, entity.to] : [entity.from, entity.to]
       for (const reference of references) {
         const referencedEntity = exercise.scene.entities[reference]
         if (!referencedEntity) {
@@ -210,12 +249,18 @@ export const ExerciseSchema = z.object({
               message: `Operation "${operation.id}" references unavailable entity "${input}"`,
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
+          } else if (operation.type === 'intersect' && inputType !== 'circle') {
+            context.addIssue({
+              code: 'custom',
+              message: `Intersection "${operation.id}" requires circle inputs`,
+              path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
+            })
           } else if (
             (operation.type === 'midpoint' ||
               operation.type === 'segment' ||
               operation.type === 'line' ||
               operation.type === 'ray' ||
-              operation.type === 'circle') &&
+              operation.type === 'circle' || operation.type === 'arc') &&
             inputType !== 'point'
           ) {
             context.addIssue({
@@ -260,68 +305,62 @@ export function localizeText(text: LocalizedText, locale: string): string {
   return text[locale] ?? text.es ?? Object.values(text)[0] ?? ''
 }
 
-export function getExerciseSolutionState(exercise: Exercise, completedSteps: number): Project {
-  const solution = exercise.solutions.find((candidate) => candidate.kind === 'correct')
+export function getExerciseSolutionState(
+  exercise: Exercise,
+  completedSteps: number,
+  solutionId?: string,
+  nextOperations = 0,
+): Project {
+  const solution = exercise.solutions.find((candidate) => candidate.id === solutionId)
+    ?? exercise.solutions.find((candidate) => candidate.kind === 'correct')
   if (!solution) throw new Error(`Exercise "${exercise.id}" has no correct solution`)
 
   const entities: Record<string, Entity> = Object.fromEntries(
     Object.entries(exercise.scene.entities).map(([id, entity]) => [id, EntitySchema.parse(entity)]),
   )
   const steps = solution.steps.slice(0, Math.max(0, Math.min(completedSteps, solution.steps.length)))
+  const operations = [
+    ...steps.flatMap((step) => step.operations),
+    ...(solution.steps[steps.length]?.operations.slice(0, nextOperations) ?? []),
+  ]
 
-  for (const step of steps) {
-    for (const operation of step.operations) {
-      for (const output of operation.outputs) {
-        if (operation.type === 'create-point') {
-          entities[output.id] = {
-            type: 'point',
-            role: output.role,
-            label: output.label ?? '',
-            at: [...operation.params.at],
-          }
-        } else if (operation.type === 'midpoint') {
-          const [firstId, secondId] = operation.inputs
-          const first = entities[firstId]
-          const second = entities[secondId]
-          if (first?.type !== 'point' || second?.type !== 'point') {
-            throw new Error(`Midpoint operation "${operation.id}" requires available points`)
-          }
-          entities[output.id] = {
-            type: 'point',
-            role: output.role,
-            label: output.label ?? '',
-            at: [...midpoint(first.at, second.at)],
-          }
-        } else if (operation.type === 'circle') {
-          const [center, through] = operation.inputs
-          entities[output.id] = {
-            type: 'circle',
-            role: output.role,
-            center,
-            radius: { through },
-          }
-        } else {
-          const [from, to] = operation.inputs
-          entities[output.id] = {
-            type: operation.type,
-            role: output.role,
-            from,
-            to,
-          }
+  for (const operation of operations) {
+    if (operation.type === 'midpoint' || operation.type === 'intersect') continue
+    for (const output of operation.outputs) {
+      const presentation = { ...presentationOf(output), style: output.style ?? operation.style }
+      if (operation.type === 'd-point') {
+        entities[output.id] = { ...presentation, type: 'd-point', role: output.role, label: output.label, coords: [...operation.params.coords] }
+      } else if (operation.type === 'create-point') {
+        entities[output.id] = {
+          ...presentation,
+          type: 'point',
+          role: output.role,
+          label: output.label ?? '',
+          at: [...operation.params.at],
         }
+      } else if (operation.type === 'arc') {
+        const [center, from, to] = operation.inputs
+        entities[output.id] = { ...presentation, type: 'arc', role: output.role, center, from, to, ccw: operation.params.ccw }
+      } else if (operation.type === 'circle') {
+        const [center, through] = operation.inputs
+        entities[output.id] = { ...presentation, type: 'circle', role: output.role, center, radius: { through } }
+      } else {
+        const [from, to] = operation.inputs
+        entities[output.id] = { ...presentation, type: operation.type, role: output.role, from, to }
       }
     }
   }
 
-  return {
+  const project: Project = {
     schemaVersion: 1,
     id: `solution-${exercise.id}`,
     title: localizeText(exercise.meta.title, 'es'),
-    canvas: { base: 'cartesian' },
+    canvas: exercise.canvas,
     scene: { entities },
-    operations: steps.flatMap((step) => step.operations),
+    operations,
     updatedAt: exercise.meta.updatedAt,
   }
+  return { ...project, scene: { entities: resolveDerivedPoints(project) } }
 }
 
 export function getExerciseStepOutputIds(step: ExerciseStep): string[] {

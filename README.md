@@ -21,14 +21,24 @@ npm run build
 
 ## Estado actual
 
-El editor ofrece un lienzo cartesiano SVG para crear puntos, construir el punto medio entre dos puntos, segmentos, rectas y semirrectas, mover puntos libres y trazar circunferencias seleccionando su centro y un punto del radio. Los elementos dependientes se actualizan al mover sus puntos; el lienzo conserva los datos del ejercicio, permite deshacer/rehacer y guarda cada borrador local por separado.
+La portada muestra una demostración con regla y compás y enlaza al banco de ejercicios. El menú superior permite abrir el editor, volver al estudio o elegir el tema claro, oscuro o del sistema.
 
-El reproductor muestra ejercicios JSON versionados del banco local, anima segmentos paso a paso, ofrece pistas y controles para pausar, avanzar, retroceder y ajustar la velocidad. Los ejercicios y las construcciones del usuario se mantienen separados; cada ejercicio conserva su escena inicial y su borrador local.
+- **Espacio de trabajo.** Dibujo y solución comparten el encuadre inicial. El divisor es ajustable y la vista puede enlazarse para compartir zoom y desplazamiento. «Inténtalo tú» oculta la solución y «Superponer» permite compararla con el dibujo al revelar los pasos.
+- **Geometría plana.** Puntos, puntos medios, segmentos, rectas, semirrectas, circunferencias e intersecciones entre circunferencias. El lienzo recalcula los puntos dependientes al arrastrar, conserva los datos del enunciado y permite deshacer, rehacer y consultar la construcción.
+- **Diédrico.** Lección de los cuatro cuadrantes con cota y alejamiento. Cada punto se define por sus dos proyecciones o por coordenadas exactas. El lienzo muestra alzado, planta y perfil opcional a partir de la misma terna.
+- **Soluciones.** Línea de tiempo por operaciones, navegación por pasos, reproducción de trazos o con regla y compás, velocidad ajustable y pistas progresivas. Los enlaces admiten `#/ejercicio/<id>/paso/<n>`.
+- **Proyectos.** Cada ejercicio guarda su dibujo por separado. El JSON editable se puede exportar e importar desde el mismo ejercicio.
+- **Autoría.** En el editor libre, dibuja y abre «Guardar como ejercicio animado». Puedes escribir el enunciado, agrupar operaciones en pasos, redactar instrucciones y elegir el instrumento y duración de cada operación. El ejercicio guardado aparece en el banco de este navegador.
+- **Reproducción.** «Tiempo» ajusta la duración base y la velocidad. Los pasos pueden usar regla, escuadra, cartabón, compás o lápiz. El banco incluye una construcción de un arco de 90°.
+- **Estilos de línea.** Usa Dato, Auxiliar, Eje, Solución y Solución final para aplicar una combinación de color, grosor y patrón. En «Personalizar» puedes ajustar el estilo de los trazos nuevos o del que esté seleccionado. Los auxiliares se ocultan al elegir «Resultado» en el reproductor. «Capas y elementos» permite agrupar, ocultar y bloquear elementos.
+- **Banco.** El catálogo incluye cuarenta ejercicios con filtros de tema y dificultad. Dieciséis son de sistema diédrico. Diez de ellos abren el visor y el perfil para practicar el paso entre cuadrantes, los giros respecto de LT, las coincidencias de proyecciones, la verdadera forma y la distancia espacial.
+- **Gestión de ejercicios.** Desde el editor se puede iniciar un borrador, guardar o actualizar un ejercicio local y eliminarlo del banco tras confirmar. «Centrar vista» encuadra el centro de la construcción sin cambiar el nivel de zoom.
+- **Visor diédrico.** La primera versión dibuja puntos en el espacio con una cámara orbital SVG. Los planos y las proyectantes son opcionales. La selección se refleja en alzado, planta y perfil de la construcción o de la solución.
 
 Los ejercicios de inicio están en `src/content/exercises/`. Cada fichero sigue `schemaVersion: 1`; el esquema Zod valida metadatos, escenas, operaciones, orden de pasos y referencias geométricas al cargar el banco.
 
 El proyecto guarda los trazos en `localStorage`; no hay cuentas, backend ni analítica. Los datos se pueden perder al borrar el almacenamiento del navegador. Evita guardar información sensible.
 
-El código se distribuye bajo MIT. Los ejercicios y recursos didácticos futuros se publicarán bajo CC BY-SA 4.0, según la especificación.
+El código se distribuye bajo MIT y los ejercicios, bajo CC BY-SA 4.0.
 
-GitHub Actions ejecuta tests y build en `main` y en cada pull request. El despliegue a GitHub Pages queda pendiente de activar **Settings → Pages → Build and deployment → GitHub Actions** en el repositorio.
+GitHub Actions ejecuta tests y build en `main` y en cada pull request. Cada push a `main` también publica el sitio en GitHub Pages. Para la primera publicación, selecciona **Settings → Pages → Build and deployment → GitHub Actions** en el repositorio.

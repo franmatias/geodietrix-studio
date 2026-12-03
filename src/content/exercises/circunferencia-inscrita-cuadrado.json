@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "id": "circunferencia-inscrita-cuadrado",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Circunferencia inscrita en un cuadrado"
+    },
+    "category": "tangencias",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "cuadrado",
+      "inscrita",
+      "tangencia"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Inscribe una circunferencia en el cuadrado ABCD de lado 72 mm y marca sus cuatro puntos de tangencia."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -36,
+          -36
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          36,
+          -36
+        ]
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          36,
+          36
+        ]
+      },
+      "d": {
+        "type": "point",
+        "role": "data",
+        "label": "D",
+        "at": [
+          -36,
+          36
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "cd": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "d"
+      },
+      "da": {
+        "type": "segment",
+        "role": "data",
+        "from": "d",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Encontrar el centro"
+          },
+          "instruction": {
+            "es": "Traza la diagonal AC como auxiliar y halla su punto medio O."
+          },
+          "operations": [
+            {
+              "id": "op-diag",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "diag",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-o",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "diag",
+            "o"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar los contactos"
+          },
+          "instruction": {
+            "es": "Halla M, N, P y Q como puntos medios de AB, BC, CD y DA."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-n",
+              "type": "midpoint",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "n",
+                  "type": "point",
+                  "role": "result",
+                  "label": "N"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "midpoint",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "midpoint",
+              "inputs": [
+                "d",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "m",
+            "n",
+            "p",
+            "q"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Completar la inscrita"
+          },
+          "instruction": {
+            "es": "Dibuja la circunferencia de centro O y radio OM."
+          },
+          "operations": [
+            {
+              "id": "op-inscrita",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "inscrita",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los cuatro contactos quedan a 36 mm del centro."
+          },
+          "highlight": [
+            "inscrita"
+          ]
+        }
+      ]
+    }
+  ]
+}

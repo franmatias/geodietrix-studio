@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-cuadrantes-01",
+  "kind": "lesson",
+  "meta": {
+    "title": { "es": "Representar un punto en los cuatro cuadrantes", "en": "Represent a point in the four quadrants" },
+    "category": "diedrico",
+    "levels": ["bachillerato"],
+    "difficulty": "basico",
+    "tags": ["diédrico", "alzado", "planta", "perfil", "cota", "alejamiento", "línea de tierra"],
+    "authors": ["GeoDietrix Studio"],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa A (−48, 30, 45), B (−16, −25, 30), C (16, −38, −24) y D (48, 20, −40). Cada terna indica X, alejamiento y cota en milímetros. En el editor, marca primero el alzado y luego la planta, o introduce la terna.",
+      "en": "Plot A (−48, 30, 45), B (−16, −25, 30), C (16, −38, −24) and D (48, 20, −40). Each triple gives X, distance from the vertical plane and elevation in millimetres. In the editor, click the elevation first and then the plan, or enter the triple."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": { "show": true, "labels": true },
+    "view": { "center": [28, 0], "zoom": 0.84 },
+    "dihedral": { "profile": false, "show3d": false }
+  },
+  "scene": { "entities": {} },
+  "solutions": [{
+    "id": "proyecciones",
+    "kind": "correct",
+    "name": { "es": "Proyecciones de Monge", "en": "Monge projections" },
+    "steps": [
+      {
+        "id": "primero", "order": 1,
+        "title": { "es": "Primer cuadrante", "en": "First quadrant" },
+        "instruction": { "es": "En X = −48, coloca A′ 45 mm por encima de LT y A 30 mm por debajo.", "en": "At X = −48, place A′ 45 mm above the ground line and A 30 mm below it." },
+        "hints": [{ "es": "Al abatir el plano horizontal, un alejamiento positivo lleva la planta bajo LT.", "en": "When the horizontal plane is folded, positive distance puts the plan below the ground line." }],
+        "operations": [{ "id": "op-a", "type": "d-point", "inputs": [], "params": { "coords": [-48, 30, 45] }, "outputs": [{ "id": "a", "type": "d-point", "role": "result", "label": "A" }] }],
+        "highlight": ["a"]
+      },
+      {
+        "id": "segundo", "order": 2,
+        "title": { "es": "Segundo cuadrante", "en": "Second quadrant" },
+        "instruction": { "es": "En X = −16, sitúa B′ a 30 mm y B a 25 mm por encima de LT.", "en": "At X = −16, place B′ at 30 mm and B at 25 mm above the ground line." },
+        "hints": [{ "es": "Una cota positiva y un alejamiento negativo dejan ambas proyecciones arriba.", "en": "Positive elevation and negative distance place both projections above the ground line." }],
+        "operations": [{ "id": "op-b", "type": "d-point", "inputs": [], "params": { "coords": [-16, -25, 30] }, "outputs": [{ "id": "b", "type": "d-point", "role": "result", "label": "B" }] }],
+        "highlight": ["b"]
+      },
+      {
+        "id": "tercero", "order": 3,
+        "title": { "es": "Tercer cuadrante", "en": "Third quadrant" },
+        "instruction": { "es": "En X = 16, sitúa C′ 24 mm por debajo de LT y C 38 mm por encima.", "en": "At X = 16, place C′ 24 mm below the ground line and C 38 mm above it." },
+        "hints": [{ "es": "El alzado refleja el signo de la cota. La planta invierte el signo del alejamiento.", "en": "Elevation follows the sign of the height. The plan reverses the sign of the distance." }],
+        "operations": [{ "id": "op-c", "type": "d-point", "inputs": [], "params": { "coords": [16, -38, -24] }, "outputs": [{ "id": "c", "type": "d-point", "role": "result", "label": "C" }] }],
+        "highlight": ["c"]
+      },
+      {
+        "id": "cuarto", "order": 4,
+        "title": { "es": "Cuarto cuadrante", "en": "Fourth quadrant" },
+        "instruction": { "es": "En X = 48, sitúa D′ 40 mm bajo LT y D 20 mm bajo LT.", "en": "At X = 48, place D′ 40 mm and D 20 mm below the ground line." },
+        "explanation": { "es": "Las dos proyecciones siempre comparten la misma X. La línea de referencia es perpendicular a LT.", "en": "Both projections share the same X coordinate. The projector is perpendicular to the ground line." },
+        "hints": [{ "es": "La cota negativa coloca D′ abajo. El alejamiento positivo coloca D abajo.", "en": "Negative elevation puts D′ below the line. Positive distance also puts D below the line." }],
+        "operations": [{ "id": "op-d", "type": "d-point", "inputs": [], "params": { "coords": [48, 20, -40] }, "outputs": [{ "id": "d", "type": "d-point", "role": "result", "label": "D" }] }],
+        "highlight": ["d"]
+      }
+    ]
+  }]
+}

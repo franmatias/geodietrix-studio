@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "arco-mayor-cuerda",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazar un arco mayor de 270° y su cuerda"
+    },
+    "category": "curvas",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "arco mayor",
+      "cuerda",
+      "giro horario",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Con centro O, traza el arco de A a B en sentido horario. Los radios OA y OB forman 90° en sentido antihorario. Dibuja después la cuerda AB."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          34,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          0,
+          34
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Identificar la abertura y el sentido"
+          },
+          "instruction": {
+            "es": "Traza los radios OA y OB como guías auxiliares. El giro horario desde A hasta B pasa por debajo de O."
+          },
+          "operations": [
+            {
+              "id": "op-oa",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "oa",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-ob",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ob",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dash-dot"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "oa",
+            "ob"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Barrido de tres cuadrantes"
+          },
+          "instruction": {
+            "es": "Desde A gira el compás en sentido horario hasta B, con centro fijo en O."
+          },
+          "operations": [
+            {
+              "id": "op-arco",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "a",
+                "b"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco",
+                  "type": "arc",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El arco menor mide 90°, por lo que el mayor mide 360° − 90°."
+            }
+          ],
+          "highlight": [
+            "arco"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la cuerda"
+          },
+          "instruction": {
+            "es": "Une A y B con un segmento continuo."
+          },
+          "operations": [
+            {
+              "id": "op-ab",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "ab",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los arcos mayor y menor comparten la cuerda AB."
+          },
+          "highlight": [
+            "ab"
+          ]
+        }
+      ]
+    }
+  ]
+}

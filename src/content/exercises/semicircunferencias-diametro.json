@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "semicircunferencias-diametro",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dos semicircunferencias de un mismo diámetro"
+    },
+    "category": "curvas",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "diámetro",
+      "semicircunferencia",
+      "giro"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dado AB, construye la semicircunferencia superior y la inferior usando el mismo centro y la misma abertura."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -37,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          37,
+          0
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Determinar el centro"
+          },
+          "instruction": {
+            "es": "Construye el punto medio O del diámetro AB."
+          },
+          "operations": [
+            {
+              "id": "op-o",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "o"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar los dos arcos"
+          },
+          "instruction": {
+            "es": "Empieza en B y termina en A. Traza primero el giro antihorario y después el horario, con centro O."
+          },
+          "operations": [
+            {
+              "id": "op-superior",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "b",
+                "a"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "superior",
+                  "type": "arc",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-inferior",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "b",
+                "a"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "inferior",
+                  "type": "arc",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los arcos tienen el mismo radio y cada uno recorre un ángulo de 180°."
+          },
+          "highlight": [
+            "superior",
+            "inferior"
+          ]
+        }
+      ]
+    }
+  ]
+}

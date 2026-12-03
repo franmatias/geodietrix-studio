@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-misma-cota",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reconocer puntos de igual cota"
+    },
+    "category": "diedrico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "cota",
+      "alzado",
+      "planta",
+      "cuadrantes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa A(−30, 18, 30) y B(30, −24, 30). Compara la altura de sus alzados y en qué lado de LT queda cada planta."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.04
+    },
+    "dihedral": {
+      "profile": false,
+      "show3d": false
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Proyectar A"
+          },
+          "instruction": {
+            "es": "A′ queda 30 mm sobre LT y A queda 18 mm bajo LT."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -30,
+                  18,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Proyectar B"
+          },
+          "instruction": {
+            "es": "B′ queda a la misma altura que A′. La planta B queda 24 mm sobre LT."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  30,
+                  -24,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Ambos puntos tienen la misma cota, pero sus alejamientos tienen distinto signo."
+          },
+          "highlight": [
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

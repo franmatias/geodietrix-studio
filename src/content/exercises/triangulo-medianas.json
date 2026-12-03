@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "id": "triangulo-medianas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazar las medianas de un triángulo escaleno"
+    },
+    "category": "poligonos",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "triángulo",
+      "medianas",
+      "baricentro"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja las tres medianas del triángulo ABC. Observa dónde concurren."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -50,
+          -26
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          45,
+          -18
+        ]
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          -14,
+          43
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "ca": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar los puntos medios"
+          },
+          "instruction": {
+            "es": "Marca M en BC, N en CA y P en AB mediante la herramienta Punto medio."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-n",
+              "type": "midpoint",
+              "inputs": [
+                "c",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "n",
+                  "type": "point",
+                  "role": "result",
+                  "label": "N"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Cada mediana llega al punto medio del lado opuesto."
+            }
+          ],
+          "highlight": [
+            "m",
+            "n",
+            "p"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Unir vértices y puntos medios"
+          },
+          "instruction": {
+            "es": "Dibuja los segmentos AM, BN y CP."
+          },
+          "operations": [
+            {
+              "id": "op-am",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "am",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bn",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "n"
+              ],
+              "outputs": [
+                {
+                  "id": "bn",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cp",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "cp",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las medianas concurren en el baricentro. Este divide cada mediana en razón 2:1, medida desde su vértice."
+          },
+          "highlight": [
+            "am",
+            "bn",
+            "cp"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "escaleno-tres-lados",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Triángulo escaleno por sus tres lados"
+    },
+    "category": "poligonos",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "triángulo",
+      "lado-lado-lado",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza un triángulo ABC con AB = 64 mm, AC = 51 mm y BC = 40 mm. Toma las aberturas AC y BC de las referencias AU y BV."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -28,
+          -22
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          36,
+          -22
+        ]
+      },
+      "u": {
+        "type": "point",
+        "role": "data",
+        "label": "U",
+        "at": [
+          -28,
+          29
+        ]
+      },
+      "v": {
+        "type": "point",
+        "role": "data",
+        "label": "V",
+        "at": [
+          36,
+          18
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Fijar las dos aberturas"
+          },
+          "instruction": {
+            "es": "Con centro en A y abertura AU traza un círculo. Con centro en B y abertura BV traza el segundo."
+          },
+          "operations": [
+            {
+              "id": "op-ca",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "u"
+              ],
+              "outputs": [
+                {
+                  "id": "ca",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "v"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ca",
+            "cb"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Seleccionar C"
+          },
+          "instruction": {
+            "es": "Marca la intersección superior y completa los lados AC y BC."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "intersect",
+              "inputs": [
+                "ca",
+                "cb"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-ac",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "ac",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bc",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "bc",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los lados miden 64, 51 y 40 mm. La otra intersección produce el triángulo simétrico respecto de AB."
+          },
+          "highlight": [
+            "c",
+            "ac",
+            "bc"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
-import { midpoint } from '../domain/geometry'
+import { circularArc, midpoint } from '../domain/geometry'
+import { circleIntersection, resolveDerivedPoints } from '../domain/construction'
+import { paintDefaults, type DrawingRole, type LineStyle } from '../domain/line-style'
 import {
   createCircleEntity,
   createLineEntity,
@@ -13,17 +15,24 @@ import {
   getRayEntities,
   getSegmentEntities,
   ProjectSchema,
+  projectHasValidReferences,
   canDeleteEntity,
   canMoveFreePoint,
+  isStroke,
+  presentationOf,
   type Coordinates,
   type Entity,
   type Operation,
+  type Presentation,
   type Project,
+  type SpatialCoordinates,
 } from '../domain/project'
 
 const STORAGE_KEY = 'geodietrix-studio:project:v1'
+export const FREE_DRAFT_ID = 'draft-editor'
+type Tool = 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'arc' | 'intersect' | 'pan' | 'd-point'
 
-function projectStorageKey(project: Project): string {
+function projectStorageKey(project: Pick<Project, 'exerciseId'>): string {
   return project.exerciseId ? `${STORAGE_KEY}:${project.exerciseId}` : STORAGE_KEY
 }
 
@@ -47,7 +56,7 @@ function createOperation(
   type: Operation['type'],
   inputs: string[],
   outputId: string,
-  outputType: 'point' | 'segment' | 'line' | 'ray' | 'circle',
+  outputType: Operation['outputs'][number]['type'],
   label?: string,
   coordinates?: Coordinates,
 ): Operation {
@@ -65,36 +74,6 @@ function createOperation(
       },
     ],
   }
-}
-
-function recomputeDerivedPoints(
-  entities: Record<string, Entity>,
-  operations: Operation[],
-): Record<string, Entity> {
-  const updatedEntities = { ...entities }
-  for (const operation of operations) {
-    if (operation.type !== 'midpoint') continue
-
-    const [firstId, secondId] = operation.inputs
-    const first = firstId ? updatedEntities[firstId] : undefined
-    const second = secondId ? updatedEntities[secondId] : undefined
-    if (first?.type !== 'point' || second?.type !== 'point') {
-      throw new Error(`Midpoint operation "${operation.id}" requires available points`)
-    }
-
-    for (const output of operation.outputs) {
-      if (output.type !== 'point') {
-        throw new Error(`Midpoint operation "${operation.id}" must produce points`)
-      }
-      updatedEntities[output.id] = createPointEntity(
-        output.id,
-        output.label ?? '',
-        midpoint(first.at, second.at),
-        output.role,
-      )
-    }
-  }
-  return updatedEntities
 }
 
 function readProject(): { project: Project; error: string | null } {
@@ -123,7 +102,7 @@ export const useEditorStore = defineStore('editor', {
     return {
       project: saved.project,
       baseEntities: {} as Record<string, Entity>,
-      tool: 'select' as 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'pan',
+      tool: 'select' as Tool,
       selectedId: null as string | null,
       segmentStartId: null as string | null,
       undoStack: [] as Project[],
@@ -131,6 +110,7 @@ export const useEditorStore = defineStore('editor', {
       storageError: saved.error,
       gridVisible: true,
       snapToGrid: true,
+      strokePaint: { ...paintDefaults },
     }
   },
   getters: {
@@ -145,7 +125,15 @@ export const useEditorStore = defineStore('editor', {
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
-    setTool(tool: 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'pan') {
+    hasFreeDraftOperations() {
+      if (this.project.exerciseId === FREE_DRAFT_ID) return this.project.operations.length > 0
+      const saved = localStorage.getItem(projectStorageKey({ exerciseId: FREE_DRAFT_ID }))
+      if (!saved) return false
+      const parsed = ProjectSchema.safeParse(JSON.parse(saved))
+      if (!parsed.success) throw new Error('No se pudo leer el borrador anterior del editor.')
+      return parsed.data.operations.length > 0
+    },
+    setTool(tool: Tool) {
       this.tool = tool
       this.segmentStartId = null
     },
@@ -158,11 +146,68 @@ export const useEditorStore = defineStore('editor', {
     toggleSnap() {
       this.snapToGrid = !this.snapToGrid
     },
+    setStrokePaint(style: LineStyle | undefined, role: DrawingRole, id?: string) {
+      if (!id) {
+        this.strokePaint = { style, role }
+        return
+      }
+      const current = this.project.scene.entities[id]
+      if (!current || !isStroke(current) || current.role === 'data' || current.locked) return
+      this.updatePresentation(id, { style }, role)
+    },
+    updatePresentation(id: string, changes: Presentation, role?: DrawingRole) {
+      const current = this.project.scene.entities[id]
+      if (!current) return
+      const changed = { ...current, ...changes, role: role ?? current.role }
+      if (JSON.stringify(changed) === JSON.stringify(current)) return
+      const operations = this.project.operations.map((operation) => {
+        if (!operation.outputs.some((output) => output.id === id)) return operation
+        return {
+          ...operation,
+          outputs: operation.outputs.map((output) => output.id === id
+            ? {
+                ...output, ...presentationOf(changed), ...changes, role: role ?? output.role,
+                ...('style' in changes && !changes.style && operation.style ? { style: {} } : {}),
+              } : output),
+        }
+      })
+      this.commit({
+        ...this.project,
+        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: changed } },
+        operations,
+      })
+    },
+    addStroke(id: string, entity: Entity, operation: Operation) {
+      const { role, style } = this.strokePaint
+      const stored = { ...operation, outputs: operation.outputs.map((output) => ({ ...output, role, ...(style ? { style } : {}) })) }
+      this.commit({
+        ...this.project,
+        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: { ...entity, role, ...(style ? { style } : {}) } } },
+        operations: [...this.project.operations, stored],
+      })
+      return id
+    },
     commit(nextProject: Project) {
       this.undoStack.push(cloneProject(this.project))
       this.redoStack = []
       this.project = { ...nextProject, updatedAt: new Date().toISOString() }
       this.persist()
+    },
+    importProject(input: unknown) {
+      const result = ProjectSchema.safeParse(input)
+      if (!result.success || !projectHasValidReferences(result.data)) throw new Error('El fichero no contiene un proyecto válido de GeoDietrix Studio.')
+      const imported = result.data
+      if (imported.exerciseId !== this.project.exerciseId || imported.canvas.base !== this.project.canvas.base) {
+        throw new Error('Abre el ejercicio al que pertenece este proyecto antes de importarlo.')
+      }
+      if (imported.operations.some(({ outputs }) => outputs.some(({ id }) => Object.hasOwn(this.baseEntities, id)))) {
+        throw new Error('Una operación importada sobrescribe un dato del enunciado.')
+      }
+      const entities = { ...imported.scene.entities, ...cloneEntities(this.baseEntities) }
+      const project = { ...imported, canvas: this.project.canvas, scene: { ...imported.scene, entities } }
+      this.commit({ ...project, scene: { ...project.scene, entities: resolveDerivedPoints(project) } })
+      this.selectedId = null
+      this.segmentStartId = null
     },
     addPoint(at: Coordinates): string {
       const id = `point-${crypto.randomUUID()}`
@@ -205,16 +250,8 @@ export const useEditorStore = defineStore('editor', {
     },
     addSegment(from: string, to: string) {
       const id = `segment-${crypto.randomUUID()}`
-      const entities = {
-        ...this.project.scene.entities,
-        [id]: createSegmentEntity(from, to, 'result'),
-      }
       const operation = createOperation('segment', [from, to], id, 'segment')
-      this.commit({
-        ...this.project,
-        scene: { entities },
-        operations: [...this.project.operations, operation],
-      })
+      return this.addStroke(id, createSegmentEntity(from, to, 'result'), operation)
     },
     addLine(from: string, to: string) {
       this.addLinearEntity('line', from, to)
@@ -237,11 +274,7 @@ export const useEditorStore = defineStore('editor', {
         ? createLineEntity(from, to, 'result')
         : createRayEntity(from, to, 'result')
       const operation = createOperation(type, [from, to], id, type)
-      this.commit({
-        ...this.project,
-        scene: { entities: { ...this.project.scene.entities, [id]: entity } },
-        operations: [...this.project.operations, operation],
-      })
+      return this.addStroke(id, entity, operation)
     },
     addCircle(centerId: string, throughId: string) {
       const center = this.project.scene.entities[centerId]
@@ -254,15 +287,66 @@ export const useEditorStore = defineStore('editor', {
       }
 
       const id = `circle-${crypto.randomUUID()}`
-      const entities = {
-        ...this.project.scene.entities,
-        [id]: createCircleEntity(centerId, throughId, 'result'),
-      }
       const operation = createOperation('circle', [centerId, throughId], id, 'circle')
+      return this.addStroke(id, createCircleEntity(centerId, throughId, 'result'), operation)
+    },
+    addCircleIntersection(firstId: string, secondId: string, branch: number): string | null {
+      const position = circleIntersection(this.project, firstId, secondId, branch)
+      if (!position) return null
+      const id = `point-${crypto.randomUUID()}`
+      const label = String.fromCharCode(65 + (this.points.length % 26))
+      const operation = { ...createOperation('intersect', [firstId, secondId], id, 'point', label), branch }
       this.commit({
         ...this.project,
-        scene: { entities },
+        scene: { entities: { ...this.project.scene.entities, [id]: createPointEntity(id, label, position, 'result') } },
         operations: [...this.project.operations, operation],
+      })
+      return id
+    },
+    addArc(center: string, from: string, to: string, ccw: boolean) {
+      const points = [center, from, to].map((id) => this.project.scene.entities[id])
+      const [a, b, c] = points
+      if (a?.type !== 'point' || b?.type !== 'point' || c?.type !== 'point' || !circularArc(a.at, b.at, c.at, ccw)) return null
+      const id = `arc-${crypto.randomUUID()}`
+      const operation = { ...createOperation('arc', [center, from, to], id, 'arc'), params: { ccw } }
+      return this.addStroke(id, { type: 'arc', role: 'result', center, from, to, ccw }, operation)
+    },
+    addDihedralPoint(coords: SpatialCoordinates) {
+      const id = `point-${crypto.randomUUID()}`
+      const existing = new Set(Object.values(this.project.scene.entities).flatMap((entity) =>
+        entity.type === 'd-point' ? [entity.label] : [],
+      ))
+      let index = 0
+      let label = 'A'
+      while (existing.has(label)) {
+        index++
+        label = String.fromCharCode(65 + index % 26) + (index >= 26 ? Math.floor(index / 26) : '')
+      }
+      const at: [number, number, number] = [...coords]
+      const operation: Operation = {
+        id: `op-${crypto.randomUUID()}`, type: 'd-point', inputs: [], params: { coords: at },
+        outputs: [{ id, type: 'd-point', role: 'result', label }],
+      }
+      this.commit({
+        ...this.project,
+        scene: { entities: { ...this.project.scene.entities, [id]: { type: 'd-point', role: 'result', label, coords: at } } },
+        operations: [...this.project.operations, operation],
+      })
+      return id
+    },
+    moveDihedralPoint(id: string, coords: SpatialCoordinates) {
+      const point = this.project.scene.entities[id]
+      if (point?.type !== 'd-point' || point.role === 'data' || point.locked) return
+      if (point.coords.every((value, index) => value === coords[index])) return
+      const at: [number, number, number] = [...coords]
+      const operations = this.project.operations.map((operation) =>
+        operation.type === 'd-point' && operation.outputs.some((output) => output.id === id)
+          ? { ...operation, params: { ...operation.params, coords: at } } : operation,
+      )
+      this.commit({
+        ...this.project,
+        scene: { entities: { ...this.project.scene.entities, [id]: { ...point, coords: at } } },
+        operations,
       })
     },
     movePoint(id: string, at: Coordinates) {
@@ -289,11 +373,8 @@ export const useEditorStore = defineStore('editor', {
             }
           : operation,
       )
-      this.commit({
-        ...this.project,
-        scene: { entities: recomputeDerivedPoints(entities, operations) },
-        operations,
-      })
+      const project = { ...this.project, scene: { entities }, operations }
+      this.commit({ ...project, scene: { entities: resolveDerivedPoints(project) } })
     },
     deleteEntity(id: string) {
       if (!canDeleteEntity(this.project, id)) {
@@ -338,13 +419,14 @@ export const useEditorStore = defineStore('editor', {
         ...createEmptyProject(),
         id: this.project.id,
         title: this.project.title,
+        canvas: this.project.canvas,
         ...(this.project.exerciseId ? { exerciseId: this.project.exerciseId } : {}),
         scene: { entities: cloneEntities(this.baseEntities) },
       })
       this.selectedId = null
       this.segmentStartId = null
     },
-    loadExercise(exerciseId: string, title: string, initialEntities: Record<string, Entity>) {
+    loadExercise(exerciseId: string, title: string, initialEntities: Record<string, Entity>, canvas: Project['canvas'] = { base: 'cartesian' }, source?: Project) {
       if (this.project.exerciseId === exerciseId) return
 
       const baseEntities = cloneEntities(initialEntities)
@@ -354,9 +436,9 @@ export const useEditorStore = defineStore('editor', {
         id: `project-${exerciseId}`,
         title,
         exerciseId,
-        canvas: { base: 'cartesian' },
-        scene: { entities: baseEntities },
-        operations: [],
+        canvas,
+        scene: { entities: source ? cloneEntities(source.scene.entities) : baseEntities },
+        operations: source ? cloneProject(source).operations : [],
         updatedAt: new Date().toISOString(),
       }
 
@@ -370,7 +452,7 @@ export const useEditorStore = defineStore('editor', {
           } else {
             Object.assign(nextProject, result.data)
           }
-        } else if (!this.project.exerciseId && this.project.operations.length > 0) {
+        } else if (!source && !this.project.exerciseId && this.project.operations.length > 0) {
           Object.assign(nextProject, this.project, {
             exerciseId,
             title,
@@ -388,7 +470,11 @@ export const useEditorStore = defineStore('editor', {
       }
 
       this.baseEntities = baseEntities
+      nextProject.canvas = canvas
       this.project = nextProject
+      this.tool = 'select'
+      this.gridVisible = !!canvas.grid || canvas.base === 'cartesian'
+      this.snapToGrid = canvas.grid?.snap ?? canvas.base === 'cartesian'
       this.undoStack = []
       this.redoStack = []
       this.selectedId = null

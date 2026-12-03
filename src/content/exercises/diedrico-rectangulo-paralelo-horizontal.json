@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-rectangulo-paralelo-horizontal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reconocer un rectángulo paralelo al plano horizontal"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "rectángulo",
+      "plano paralelo",
+      "verdadera forma",
+      "vista de canto"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "A(−30, −24, 26), B(10, 6, 26), C(−5, 26, 26) y D(−45, −4, 26) son los cuatro vértices consecutivos de un rectángulo. Representa sus vértices y determina qué vista conserva la forma y qué vistas lo muestran de canto."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reconstruir el primer lado"
+          },
+          "instruction": {
+            "es": "Representa A y B. Activa Planos y cambia a Planta. A partir de sus diferencias, 40 mm de abscisa y 30 mm de alejamiento, calcula AB."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -30,
+                  -24,
+                  26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  10,
+                  6,
+                  26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Ambos puntos tienen la misma cota. Aplica Pitágoras en planta."
+            }
+          ],
+          "explanation": {
+            "es": "AB mide 50 mm. La planta conserva esa longitud porque AB es paralelo a PH."
+          },
+          "highlight": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Completar y comparar las vistas"
+          },
+          "instruction": {
+            "es": "Añade C y D. Observa los cuatro vértices en Planta y cambia a Alzado y Perfil. Gira a Isométrica y selecciona un vértice para ver la relación entre el rectángulo y PH."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -5,
+                  26,
+                  26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -45,
+                  -4,
+                  26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "De B a C hay −15 mm de abscisa y +20 mm de alejamiento. Esas variaciones dan un lado perpendicular a AB."
+            }
+          ],
+          "explanation": {
+            "es": "BC mide 25 mm. En planta se conserva el rectángulo de 50 × 25 mm. En alzado y perfil los cuatro vértices comparten cota, por lo que su imagen queda reducida a una línea."
+          },
+          "highlight": [
+            "c",
+            "d"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,47 @@ export function midpoint(first: Coordinates, second: Coordinates): Coordinates {
   return [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2]
 }
 
+export function circularArc(center: Coordinates, start: Coordinates, target: Coordinates, ccw: boolean) {
+  const radius = Math.hypot(start[0] - center[0], start[1] - center[1])
+  if (radius < 1e-9 || Math.hypot(target[0] - center[0], target[1] - center[1]) < 1e-9) return null
+  const angle = Math.atan2(start[1] - center[1], start[0] - center[0])
+  const endAngle = Math.atan2(target[1] - center[1], target[0] - center[0])
+  const turn = 2 * Math.PI
+  const direction = ccw ? 1 : -1
+  const distance = ((direction * (endAngle - angle) % turn) + turn) % turn
+  if (Math.min(distance, turn - distance) < 1e-9) return null
+  const end: Coordinates = [center[0] + radius * Math.cos(endAngle), center[1] + radius * Math.sin(endAngle)]
+  return {
+    radius, angle, sweep: direction * distance,
+    path: `M${start[0]} ${start[1]}A${radius} ${radius} 0 ${Number(distance > Math.PI)} ${Number(ccw)} ${end[0]} ${end[1]}`,
+  }
+}
+
+export function intersectCircles(
+  first: Coordinates,
+  firstRadius: number,
+  second: Coordinates,
+  secondRadius: number,
+): [Coordinates, Coordinates] | null {
+  const dx = second[0] - first[0]
+  const dy = second[1] - first[1]
+  const distance = Math.hypot(dx, dy)
+  const tolerance = 1e-9 * Math.max(1, distance, firstRadius, secondRadius)
+  if (
+    distance <= tolerance ||
+    distance > firstRadius + secondRadius + tolerance ||
+    distance < Math.abs(firstRadius - secondRadius) - tolerance
+  ) return null
+
+  const along = (distance ** 2 + firstRadius ** 2 - secondRadius ** 2) / (2 * distance)
+  const height = Math.sqrt(Math.max(0, firstRadius ** 2 - along ** 2))
+  const x = first[0] + along * dx / distance
+  const y = first[1] + along * dy / distance
+  const offsetX = -dy * height / distance
+  const offsetY = dx * height / distance
+  return [[x + offsetX, y + offsetY], [x - offsetX, y - offsetY]]
+}
+
 export function clipStraightEntity(
   start: Coordinates,
   through: Coordinates,

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "construcciones-mediatriz-01",
+  "kind": "problem",
+  "meta": {
+    "title": { "es": "Mediatriz de un segmento con regla y compás", "en": "Perpendicular bisector with straightedge and compass" },
+    "category": "construcciones-fundamentales",
+    "levels": ["eso", "bachillerato"],
+    "difficulty": "basico",
+    "tags": ["mediatriz", "compás", "equidistancia", "perpendicular"],
+    "authors": ["GeoDietrix Studio"],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye con regla y compás la mediatriz de AB. Usa la longitud AB como abertura y conserva los trazos auxiliares.",
+      "en": "Construct the perpendicular bisector of AB with a straightedge and compass. Set the compass width to AB and keep the construction lines."
+    }
+  },
+  "canvas": { "base": "blank", "view": { "center": [0, 0], "zoom": 1.15 } },
+  "scene": {
+    "entities": {
+      "a": { "type": "point", "label": "A", "role": "data", "at": [-24, 0] },
+      "b": { "type": "point", "label": "B", "role": "data", "at": [24, 0] },
+      "ab": { "type": "segment", "role": "data", "from": "a", "to": "b" }
+    }
+  },
+  "solutions": [{
+    "id": "regla-compas",
+    "kind": "correct",
+    "name": { "es": "Regla y compás", "en": "Straightedge and compass" },
+    "steps": [
+      {
+        "id": "abertura",
+        "order": 1,
+        "title": { "es": "Fijar la abertura", "en": "Set the compass width" },
+        "instruction": { "es": "Apoya el compás en A y ábrelo hasta B. Traza la primera circunferencia.", "en": "Place the compass on A, open it to B and draw the first circle." },
+        "hints": [{ "es": "El radio es la longitud AB.", "en": "The radius is the length of AB." }],
+        "operations": [{ "id": "op-ca", "type": "circle", "inputs": ["a", "b"], "outputs": [{ "id": "ca", "type": "circle", "role": "aux" }] }],
+        "highlight": ["a", "ca"]
+      },
+      {
+        "id": "segunda",
+        "order": 2,
+        "title": { "es": "Trasladar el compás", "en": "Move the compass" },
+        "instruction": { "es": "Con la misma abertura, apoya el compás en B y traza la segunda circunferencia.", "en": "Keep the same width, place the compass on B and draw the second circle." },
+        "hints": [{ "es": "La segunda circunferencia pasa por A.", "en": "The second circle goes through A." }],
+        "operations": [{ "id": "op-cb", "type": "circle", "inputs": ["b", "a"], "outputs": [{ "id": "cb", "type": "circle", "role": "aux" }] }],
+        "highlight": ["b", "ca", "cb"]
+      },
+      {
+        "id": "cruces",
+        "order": 3,
+        "title": { "es": "Marcar los cruces", "en": "Mark the intersections" },
+        "instruction": { "es": "Marca P y Q donde se cortan las circunferencias.", "en": "Mark P and Q where the two circles meet." },
+        "hints": [{ "es": "Busca un cruce a cada lado de AB.", "en": "Look for one intersection on each side of AB." }],
+        "explanation": { "es": "Cada cruce pertenece a las dos circunferencias de igual radio. Por eso está a la misma distancia de A que de B.", "en": "Both circles have equal radii. Each intersection is therefore equally far from A and B." },
+        "operations": [
+          { "id": "op-p", "type": "intersect", "inputs": ["ca", "cb"], "params": { "branch": 0 }, "outputs": [{ "id": "p", "type": "point", "label": "P", "role": "solution" }] },
+          { "id": "op-q", "type": "intersect", "inputs": ["ca", "cb"], "params": { "branch": 1 }, "outputs": [{ "id": "q", "type": "point", "label": "Q", "role": "solution" }] }
+        ],
+        "highlight": ["p", "q"]
+      },
+      {
+        "id": "trazar",
+        "order": 4,
+        "title": { "es": "Trazar la mediatriz", "en": "Draw the perpendicular bisector" },
+        "instruction": { "es": "Alinea la regla con P y Q y traza la recta que pasa por ambos puntos.", "en": "Align the straightedge with P and Q and draw the line through both points." },
+        "hints": [{ "es": "Usa la herramienta Recta con los dos puntos que acabas de marcar.", "en": "Use the Line tool on the two points you just marked." }],
+        "explanation": { "es": "PQ es perpendicular a AB y lo corta en su punto medio. Todos los puntos de PQ equidistan de A y B.", "en": "PQ is perpendicular to AB and meets it at the midpoint. Every point on PQ is equally far from A and B." },
+        "operations": [{ "id": "op-pq", "type": "line", "inputs": ["p", "q"], "outputs": [{ "id": "pq", "type": "line", "role": "result" }] }],
+        "highlight": ["pq"]
+      }
+    ]
+  }]
+}

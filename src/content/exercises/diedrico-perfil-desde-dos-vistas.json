@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-perfil-desde-dos-vistas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Deducir el perfil a partir del alzado y la planta"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "perfil",
+      "cota",
+      "alejamiento",
+      "proyección lateral"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "A′, 32 mm sobre LT, y A, 18 mm bajo LT, comparten abscisa −26 mm. B′, 15 mm bajo LT, y B, 27 mm sobre LT, comparten abscisa 22 mm. Construye los dos perfiles y comprueba su posición respecto a los ejes laterales."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trasladar la cota y el alejamiento de A"
+          },
+          "instruction": {
+            "es": "Representa A(−26, 18, 32). Localiza A″ en el perfil del lienzo. Cambia el visor a Perfil y selecciona A para reconocer la misma proyección."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -26,
+                  18,
+                  32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El perfil combina el alejamiento de la planta con la cota del alzado."
+            }
+          ],
+          "explanation": {
+            "es": "Las coordenadas del perfil de A son (18, 32) mm."
+          },
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Usar los signos en el perfil de B"
+          },
+          "instruction": {
+            "es": "Representa B(22, −27, −15). Compáralo con A en Perfil y gira después la cámara para volver a ver la separación por abscisas."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  22,
+                  -27,
+                  -15
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La abscisa no interviene en la vista lateral."
+            }
+          ],
+          "explanation": {
+            "es": "En el perfil, B queda a la izquierda y por debajo del origen lateral. A queda a la derecha y por encima."
+          },
+          "highlight": [
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

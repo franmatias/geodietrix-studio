@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "id": "simetria-segmento-eje-oblicuo",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Simetría de un segmento respecto de un eje oblicuo"
+    },
+    "category": "transformaciones",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "simetría axial",
+      "segmento",
+      "eje oblicuo"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Refleja el segmento PQ respecto de la recta oblicua AB. Construye cada extremo simétrico con dos circunferencias."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -25,
+          -20
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          25,
+          20
+        ]
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "label": "P",
+        "at": [
+          -38,
+          23
+        ]
+      },
+      "q": {
+        "type": "point",
+        "role": "data",
+        "label": "Q",
+        "at": [
+          -15,
+          36
+        ]
+      },
+      "pq": {
+        "type": "segment",
+        "role": "data",
+        "from": "p",
+        "to": "q"
+      },
+      "eje": {
+        "type": "line",
+        "role": "data",
+        "from": "a",
+        "to": "b",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reflejar P"
+          },
+          "instruction": {
+            "es": "Centra dos circunferencias en A y B haciéndolas pasar por P. Localiza el otro cruce P′."
+          },
+          "operations": [
+            {
+              "id": "op-ap",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "ap",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bp",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "bp",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-pr",
+              "type": "intersect",
+              "inputs": [
+                "ap",
+                "bp"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "pr",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P′"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ap",
+            "bp",
+            "pr"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Reflejar Q"
+          },
+          "instruction": {
+            "es": "Repite con Q para obtener Q′ al otro lado de AB."
+          },
+          "operations": [
+            {
+              "id": "op-aq",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "q"
+              ],
+              "outputs": [
+                {
+                  "id": "aq",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-bq",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "q"
+              ],
+              "outputs": [
+                {
+                  "id": "bq",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-qr",
+              "type": "intersect",
+              "inputs": [
+                "aq",
+                "bq"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "qr",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q′"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "aq",
+            "bq",
+            "qr"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Trazar el segmento simétrico"
+          },
+          "instruction": {
+            "es": "Une P′ con Q′ y marca PP′ y QQ′ como auxiliares."
+          },
+          "operations": [
+            {
+              "id": "op-resultado",
+              "type": "segment",
+              "inputs": [
+                "pr",
+                "qr"
+              ],
+              "outputs": [
+                {
+                  "id": "resultado",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-conecta-p",
+              "type": "segment",
+              "inputs": [
+                "p",
+                "pr"
+              ],
+              "outputs": [
+                {
+                  "id": "conecta-p",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-conecta-q",
+              "type": "segment",
+              "inputs": [
+                "q",
+                "qr"
+              ],
+              "outputs": [
+                {
+                  "id": "conecta-q",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La reflexión conserva la longitud de PQ y hace que PP′ y QQ′ sean perpendiculares al eje."
+          },
+          "highlight": [
+            "resultado",
+            "conecta-p",
+            "conecta-q"
+          ]
+        }
+      ]
+    }
+  ]
+}

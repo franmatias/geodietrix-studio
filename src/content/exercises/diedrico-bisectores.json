@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-bisectores",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Distinguir los planos bisectores en diédrico"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato",
+      "universidad"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "Monge",
+      "primer bisector",
+      "segundo bisector",
+      "proyecciones coincidentes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa A(−39, −32, 32), B(0, 26, −26) y C(39, 25, 25). Distingue los puntos cuyos alzados y plantas coinciden de los que quedan simétricos respecto de LT."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.04
+    },
+    "dihedral": {
+      "profile": false,
+      "show3d": false
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Proyecciones coincidentes arriba"
+          },
+          "instruction": {
+            "es": "Representa A′ a 32 mm sobre LT. Su planta A también queda a 32 mm sobre LT."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -39,
+                  -32,
+                  32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La planta tiene ordenada igual al opuesto del alejamiento."
+            }
+          ],
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Proyecciones coincidentes abajo"
+          },
+          "instruction": {
+            "es": "Representa B′ y B a 26 mm bajo LT. El punto B pertenece también al segundo bisector."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  0,
+                  26,
+                  -26
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "b"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Proyecciones simétricas"
+          },
+          "instruction": {
+            "es": "Sitúa C′ 25 mm sobre LT y C 25 mm por debajo. C pertenece al primer bisector."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  39,
+                  25,
+                  25
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "En el primer bisector la cota y el alejamiento tienen el mismo signo y valor. En el segundo, tienen valores opuestos."
+          },
+          "highlight": [
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}

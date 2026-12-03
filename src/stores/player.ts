@@ -3,6 +3,10 @@ import { ExerciseSchema, localizeText, type Exercise } from '../domain/exercise'
 
 const LAST_EXERCISE_KEY = 'geodietrix-studio:player:exercise:v1'
 const STEP_PREFIX = 'geodietrix-studio:player:step:v1:'
+const LOCAL_EXERCISES_KEY = 'geodietrix-studio:exercises:local:v1'
+const INTRO_EXERCISE_ID = 'construcciones-triangulo-01'
+const localRecordId = (value: unknown) =>
+  value && typeof value === 'object' && 'id' in value ? value.id : undefined
 
 const exerciseFiles = import.meta.glob('../content/exercises/*.json', {
   eager: true,
@@ -22,6 +26,21 @@ function loadExerciseBank(): { exercises: Exercise[]; errors: string[] } {
     }
   }
 
+  try {
+    const local: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+    if (!Array.isArray(local)) throw new Error('El banco local no contiene una lista de ejercicios.')
+    for (const data of local) {
+      const parsed = ExerciseSchema.safeParse(data)
+      if (parsed.success && parsed.data.id.startsWith('local-') && !exercises.some(({ id }) => id === parsed.data.id)) {
+        exercises.push(parsed.data)
+      } else {
+        errors.push('Hay un ejercicio local dañado o duplicado.')
+      }
+    }
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error))
+  }
+
   exercises.sort((left, right) =>
     localizeText(left.meta.title, 'es').localeCompare(localizeText(right.meta.title, 'es'), 'es'),
   )
@@ -30,17 +49,18 @@ function loadExerciseBank(): { exercises: Exercise[]; errors: string[] } {
 }
 
 function readLastExercise(exercises: Exercise[]): { id: string | null; error: string | null } {
+  const defaultId = exercises.find(({ id }) => id === INTRO_EXERCISE_ID)?.id ?? exercises[0]?.id ?? null
   try {
     const storedId = localStorage.getItem(LAST_EXERCISE_KEY)
     return {
       id: exercises.some((exercise) => exercise.id === storedId)
         ? storedId
-        : (exercises[0]?.id ?? null),
+        : defaultId,
       error: null,
     }
   } catch (error) {
     return {
-      id: exercises[0]?.id ?? null,
+      id: defaultId,
       error: error instanceof Error ? error.message : String(error),
     }
   }
@@ -83,12 +103,52 @@ export const usePlayerStore = defineStore('player', {
         ?.solutions.find((solution) => solution.kind === 'correct') ?? null,
   },
   actions: {
+    saveLocalExercise(exercise: Exercise, replace = false) {
+      const item = ExerciseSchema.parse(exercise)
+      if (!item.id.startsWith('local-')) throw new Error('Solo se pueden guardar ejercicios locales.')
+      const saved: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+      if (!Array.isArray(saved)) throw new Error('No se pudo leer el banco local.')
+      const index = saved.findIndex((value: unknown) => localRecordId(value) === item.id)
+      if (replace !== (index >= 0)) {
+        throw new Error(replace ? 'El ejercicio local ya no está guardado.' : 'Ya existe un ejercicio con ese identificador.')
+      }
+      if (replace) saved[index] = item
+      else saved.push(item)
+      localStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved))
+      const inMemory = this.exercises.findIndex(({ id }) => id === item.id)
+      if (inMemory >= 0) this.exercises.splice(inMemory, 1, item)
+      else this.exercises.push(item)
+      if (this.exerciseId === item.id) {
+        this.completedSteps = Math.min(this.completedSteps, this.activeSolution?.steps.length ?? 0)
+        this.persist()
+      }
+    },
+    deleteLocalExercise(id: string) {
+      if (!id.startsWith('local-')) throw new Error('Solo se pueden eliminar ejercicios locales.')
+      const saved: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+      if (!Array.isArray(saved)) throw new Error('No se pudo leer el banco local.')
+      localStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved.filter((item: unknown) => localRecordId(item) !== id)))
+      this.exercises = this.exercises.filter((exercise) => exercise.id !== id)
+      if (this.exerciseId === id) {
+        const fallback = this.exercises.find(({ id }) => id === INTRO_EXERCISE_ID) ?? this.exercises[0]
+        if (fallback) this.selectExercise(fallback.id)
+      }
+    },
     selectExercise(id: string) {
       if (!this.exercises.some((exercise) => exercise.id === id)) {
         throw new Error(`Unknown exercise "${id}"`)
       }
       this.exerciseId = id
       this.completedSteps = 0
+      try {
+        const step = Number(localStorage.getItem(`${STEP_PREFIX}${id}`))
+        if (Number.isSafeInteger(step) && step >= 0) {
+          this.completedSteps = Math.min(step, this.activeSolution?.steps.length ?? 0)
+        }
+      } catch (error) {
+        this.storageError = error instanceof Error ? error.message : String(error)
+        return
+      }
       this.persist()
     },
     setCompletedSteps(step: number) {

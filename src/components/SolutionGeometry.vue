@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue'
+import DraftingInstrument from './DraftingInstrument.vue'
+import type { Instrument } from '../domain/timeline'
+import { circularArc, clipStraightEntity, type GeometryBounds } from '../domain/geometry'
+import { getCircleRadius, getPointEntities, type Coordinates, type Entity, type Project } from '../domain/project'
+import { strokePaint } from '../domain/line-style'
+
+const props = defineProps<{
+  project: Project; bounds: GeometryBounds; scale: number
+  animatedIds?: string[]; progress?: number; instruments?: boolean; instrument?: Instrument
+  highlighted?: string[]; display?: 'all' | 'result' | 'focus'; overlay?: boolean
+}>()
+const visible = (id: string, entity: Entity) =>
+  entity.visible !== false && (!props.overlay || entity.role !== 'data') &&
+  (props.display !== 'result' || entity.role !== 'aux') &&
+  (!props.animatedIds?.includes(id) || (props.progress ?? 1) > 0)
+const emphasis = (id: string, entity: Entity) => [
+  `role-${entity.role}`,
+  { 'is-highlighted': props.highlighted?.includes(id), 'is-muted': props.display === 'focus' && !props.highlighted?.includes(id) },
+]
+const points = computed(() => getPointEntities(props.project).filter(([id, entity]) => visible(id, entity)))
+
+function point(id: string): Coordinates | null {
+  const entity = props.project.scene.entities[id]
+  return entity?.type === 'point' && entity.available !== false ? entity.at : null
+}
+
+type Stroke = { id: string; entity: Entity; start: Coordinates; end: Coordinates; radius: number; angle?: number; path?: string; sweep?: number }
+const strokes = computed(() => Object.entries(props.project.scene.entities).flatMap<Stroke>(([id, entity]) => {
+  if (entity.type === 'point' || entity.type === 'd-point' || !visible(id, entity)) return []
+  if (entity.type === 'circle') {
+    const center = point(entity.center)
+    const radius = getCircleRadius(props.project, entity)
+    if (!center || !radius) return []
+    const through = typeof entity.radius === 'number' ? null : point(entity.radius.through)
+    const angle = through ? Math.atan2(through[1] - center[1], through[0] - center[0]) : 0
+    return [{ id, entity, start: center, end: center, radius, angle }]
+  }
+  const start = point(entity.from)
+  const end = point(entity.to)
+  if (!start || !end) return []
+  if (entity.type === 'arc') {
+    const center = point(entity.center)
+    if (!center) return []
+    const arc = circularArc(center, start, end, entity.ccw)
+    return arc ? [{ id, entity, start: center, end, ...arc }] : []
+  }
+  const ends = entity.type === 'segment' ? [start, end] : clipStraightEntity(start, end, props.bounds, entity.type)
+  return ends ? [{ id, entity, start: ends[0], end: ends[1], radius: 0 }] : []
+}))
+const activeStroke = computed(() => props.instruments && (props.progress ?? 1) < 1
+  ? strokes.value.find(({ id }) => props.animatedIds?.includes(id)) : undefined)
+const activePoint = computed(() => props.instruments && (props.progress ?? 1) < 1
+  ? points.value.find(([id]) => props.animatedIds?.includes(id))?.[1] : undefined)
+const animated = (id: string) => props.animatedIds?.includes(id) && (props.progress ?? 1) < 1
+const pointProgress = (id: string) => animated(id) ? props.progress ?? 1 : 1
+const strokeProgress = computed(() => {
+  const progress = props.progress ?? 1
+  return props.instruments ? Math.min(1, Math.max(0, (progress - .18) / .70)) : progress
+})
+function dashOffset(id: string) {
+  return animated(id) ? 100 * (1 - strokeProgress.value) : undefined
+}
+const maskId = useId()
+const patternedStroke = computed(() => strokes.value.find(({ id, entity }) =>
+  animated(id) && (entity.style?.dash === 'dashed' || entity.style?.dash === 'dash-dot'),
+))
+function strokePath(stroke: Stroke) {
+  if (stroke.path) return stroke.path
+  const [x, y] = stroke.start
+  if (!stroke.radius) return `M${x} ${y}L${stroke.end[0]} ${stroke.end[1]}`
+  const { radius, angle = 0 } = stroke
+  const dx = radius * Math.cos(angle)
+  const dy = radius * Math.sin(angle)
+  return `M${x + dx} ${y + dy}A${radius} ${radius} 0 0 1 ${x - dx} ${y - dy}A${radius} ${radius} 0 0 1 ${x + dx} ${y + dy}`
+}
+function renderedPaint(stroke: Stroke) {
+  const style = strokePaint(stroke.entity.style)
+  const tracing = animated(stroke.id)
+  return {
+    ...style,
+    fill: stroke.entity.type === 'circle' && !tracing ? style?.fill : undefined,
+    strokeDasharray: tracing && patternedStroke.value?.id !== stroke.id ? '100 100' : style?.strokeDasharray,
+  }
+}
+function usesMask(id: string) { return patternedStroke.value?.id === id }
+function pathLength(stroke: Stroke) {
+  return usesMask(stroke.id) || (stroke.entity.style?.dash && !animated(stroke.id)) ? undefined : 100
+}
+const guide = computed<Instrument>(() => {
+  if (activeStroke.value?.radius) return 'compass'
+  return props.instrument === 'set-square' || props.instrument === 'bevel-square' || props.instrument === 'pencil'
+    ? props.instrument : 'ruler'
+})
+</script>
+
+<template>
+  <g class="solution-geometry" pointer-events="none">
+    <defs v-if="patternedStroke">
+      <mask :id="maskId" maskUnits="userSpaceOnUse" :x="bounds.minX - scale * 12" :y="bounds.minY - scale * 12"
+        :width="bounds.maxX - bounds.minX + scale * 24" :height="bounds.maxY - bounds.minY + scale * 24">
+        <path v-if="strokeProgress > 0" :d="strokePath(patternedStroke)" pathLength="100" fill="none" stroke="white" stroke-width="12"
+          vector-effect="non-scaling-stroke" stroke-dasharray="100 100" :stroke-dashoffset="dashOffset(patternedStroke.id)" />
+      </mask>
+    </defs>
+    <g v-for="stroke in strokes" :key="stroke.id" :class="emphasis(stroke.id, stroke.entity)"
+      :mask="usesMask(stroke.id) ? `url(#${maskId})` : undefined">
+      <path v-if="stroke.path" :d="stroke.path" :pathLength="pathLength(stroke)"
+        :style="renderedPaint(stroke)" :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)" />
+      <circle
+        v-else-if="stroke.radius"
+        :cx="stroke.start[0]" :cy="stroke.start[1]" :r="stroke.radius"
+        :transform="`rotate(${(stroke.angle ?? 0) * 180 / Math.PI} ${stroke.start[0]} ${stroke.start[1]})`"
+        :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
+        :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
+      />
+      <line
+        v-else :x1="stroke.start[0]" :y1="stroke.start[1]" :x2="stroke.end[0]" :y2="stroke.end[1]"
+        :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
+        :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
+      />
+    </g>
+    <g v-for="[id, entity] in points" :key="id" :class="['solution-node', ...emphasis(id, entity)]">
+      <circle :cx="entity.at[0]" :cy="entity.at[1]" :r="3 * scale" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .22) / .28))" />
+      <text :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .55) / .33))" :x="entity.at[0] + 8 * scale" :y="-entity.at[1] - 8 * scale" :font-size="12 * scale" transform="scale(1 -1)">{{ entity.label }}</text>
+    </g>
+    <DraftingInstrument v-if="activeStroke" :kind="guide" :start="activeStroke.start" :end="activeStroke.end"
+      :angle="activeStroke.angle" :radius="activeStroke.radius" :sweep="activeStroke.sweep" :scale="scale" :progress="progress ?? 1" />
+    <DraftingInstrument v-else-if="activePoint" kind="pencil" :start="activePoint.at" :end="activePoint.at"
+      :scale="scale" :progress="progress ?? 1" />
+  </g>
+</template>

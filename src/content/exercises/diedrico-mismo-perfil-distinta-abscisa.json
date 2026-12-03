@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-mismo-perfil-distinta-abscisa",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Separar puntos que comparten perfil"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "perfil coincidente",
+      "proyectantes",
+      "abscisa"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dos puntos tienen el mismo perfil (alejamiento 23 mm y cota −17 mm), pero sus abscisas son −38 mm y 31 mm. Reconstrúyelos y encuentra qué cámaras muestran la separación real."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Colocar el primer punto"
+          },
+          "instruction": {
+            "es": "Representa A a la abscisa −38 mm. Selecciónalo y activa sus proyectantes en el visor."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -38,
+                  23,
+                  -17
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El par de perfil determina el alejamiento y la cota, que aquí se mantienen fijos."
+            }
+          ],
+          "explanation": {
+            "es": "A está debajo del plano horizontal y delante del vertical."
+          },
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Recorrer la dirección de LT"
+          },
+          "instruction": {
+            "es": "Representa B a la abscisa 31 mm con idéntico alejamiento y cota. Comprueba que en Perfil se superponen y que en Alzado y Planta quedan separados."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  31,
+                  23,
+                  -17
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La vista de perfil observa en la dirección de la línea de tierra. Usa la lista del visor para alternar la selección."
+            }
+          ],
+          "explanation": {
+            "es": "El segmento imaginario AB es paralelo a LT. Su longitud es 69 mm y se conserva en Alzado y Planta."
+          },
+          "highlight": [
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

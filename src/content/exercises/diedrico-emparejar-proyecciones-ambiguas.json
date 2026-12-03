@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-emparejar-proyecciones-ambiguas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Resolver la ambigüedad de dos pares de proyecciones"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "emparejamiento",
+      "misma abscisa",
+      "dato complementario",
+      "perfil"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Sobre una misma referencia de abscisa −6 mm hay dos alzados, a +30 y −16 mm sobre LT, y dos plantas, a −24 y +18 mm sobre LT. Uno de los puntos pertenece al primer cuadrante. Empareja las proyecciones y explica qué alternativa admite el dibujo sin ese dato."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Emparejar con el dato de cuadrante"
+          },
+          "instruction": {
+            "es": "Construye P en el primer cuadrante y empareja las dos proyecciones restantes para obtener Q. Comprueba ambos puntos en Isométrica."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -6,
+                  24,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -6,
+                  -18,
+                  -16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "En el primer cuadrante son positivos el alejamiento y la cota."
+            }
+          ],
+          "explanation": {
+            "es": "P queda en el primer cuadrante y Q, en el tercero."
+          },
+          "highlight": [
+            "p",
+            "q"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Ensayar el emparejamiento alternativo"
+          },
+          "instruction": {
+            "es": "Añade como auxiliares R y S, intercambiando las plantas de P y Q. Alterna Alzado, Planta y Perfil en el visor y selecciona los cuatro puntos desde la lista."
+          },
+          "operations": [
+            {
+              "id": "op-r",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -6,
+                  -18,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "r",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "R"
+                }
+              ]
+            },
+            {
+              "id": "op-s",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -6,
+                  24,
+                  -16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "s",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "S"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "En la solución, el modo Resultado oculta R y S. Usa la vista completa para compararlos."
+            }
+          ],
+          "explanation": {
+            "es": "La alternativa produce un punto en el segundo cuadrante y otro en el cuarto. Sin el dato adicional, ambos pares generan los mismos alzados y plantas si se ignora su correspondencia. El perfil permite distinguirlos."
+          },
+          "highlight": [
+            "r",
+            "s"
+          ]
+        }
+      ]
+    }
+  ]
+}

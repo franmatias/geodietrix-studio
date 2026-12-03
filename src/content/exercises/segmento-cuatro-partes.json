@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "segmento-cuatro-partes",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dividir un segmento en cuatro partes"
+    },
+    "category": "construcciones-fundamentales",
+    "levels": [
+      "eso"
+    ],
+    "difficulty": "basico",
+    "tags": [
+      "punto medio",
+      "división",
+      "segmento"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Divide AB, de 96 mm, en cuatro partes iguales mediante construcciones sucesivas de puntos medios."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -48,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          48,
+          0
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar la mitad"
+          },
+          "instruction": {
+            "es": "Construye el punto medio M de AB."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Los extremos de la primera división son A y B."
+            }
+          ],
+          "highlight": [
+            "m"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dividir cada mitad"
+          },
+          "instruction": {
+            "es": "Halla P como punto medio de AM y Q como punto medio de MB."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "midpoint",
+              "inputs": [
+                "m",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Repite la misma operación en cada mitad."
+            }
+          ],
+          "explanation": {
+            "es": "AP, PM, MQ y QB miden 24 mm cada uno."
+          },
+          "highlight": [
+            "p",
+            "q"
+          ]
+        }
+      ]
+    }
+  ]
+}

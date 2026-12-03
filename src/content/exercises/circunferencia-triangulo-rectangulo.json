@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "id": "circunferencia-triangulo-rectangulo",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Circunferencia circunscrita de un triángulo rectángulo"
+    },
+    "category": "poligonos",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "circuncentro",
+      "hipotenusa",
+      "Tales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "El ángulo recto de ABC está en A. Construye la circunferencia que pasa por sus tres vértices usando el punto medio de la hipotenusa."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -38,
+          -24
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          42,
+          -24
+        ]
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          -38,
+          36
+        ]
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "ca": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar el circuncentro"
+          },
+          "instruction": {
+            "es": "Determina M, punto medio de BC."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "BC es el lado opuesto al ángulo recto."
+            }
+          ],
+          "highlight": [
+            "m"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar la circunferencia"
+          },
+          "instruction": {
+            "es": "Con centro M y radio MB, dibuja la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-circ",
+              "type": "circle",
+              "inputs": [
+                "m",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "circ",
+                  "type": "circle",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "M equidista de A, B y C. El radio es la mitad de BC."
+          },
+          "highlight": [
+            "circ"
+          ]
+        }
+      ]
+    }
+  ]
+}

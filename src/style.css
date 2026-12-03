@@ -17,6 +17,7 @@
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
 }
 
+
 * {
   box-sizing: border-box;
 }
@@ -1473,4 +1474,179 @@ a:focus-visible {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
   }
+}
+
+.studio-context {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 24px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.studio-context summary { cursor: pointer; font-weight: 650; }
+.exercise-library { min-width: 175px; position: relative; z-index: 3; }
+.exercise-library[open] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+.exercise-library[open] > summary { grid-column: 1 / -1; }
+.exercise-library label { display: grid; gap: 4px; min-width: 0; }
+.studio-context input[type="search"],
+.studio-context select,
+.solution-options select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 7px;
+  border: 1px solid #d5dad3;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; justify-content: flex-end; }
+.workspace-actions label { display: inline-flex; align-items: center; gap: 5px; }
+.workspace-actions input[type="range"] { width: 68px; }
+.workspace-actions input { accent-color: var(--green-dark); }
+.shared-statement {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.shared-statement p { margin: 6px 0 0; color: #48554e; line-height: 1.5; }
+.project-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 13px; }
+.project-actions button { padding: 0; border: 0; background: none; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
+.project-actions span { overflow-wrap: anywhere; }
+.construction-log, .construction-state { padding: 6px 14px; margin: 0; font-size: 13px; }
+.construction-log summary { cursor: pointer; }
+.construction-log button { border: 0; background: none; color: var(--green-dark); cursor: pointer; text-decoration: underline; }
+
+.workspace {
+  --paper-height: clamp(320px, 49vh, 590px);
+  grid-template-columns: minmax(0, calc(var(--split) - 7px)) 14px minmax(0, 1fr);
+  gap: 0;
+  grid-template-areas: "drawing divider solution";
+  grid-template-rows: auto;
+  min-height: 0;
+  padding-top: 12px;
+}
+.drawing-panel { grid-area: drawing; }
+.solution-panel { grid-area: solution; }
+.workspace-divider {
+  grid-area: divider;
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+.workspace-divider::after {
+  content: '';
+  width: 3px;
+  height: 48px;
+  border-radius: 5px;
+  background: #b7c3ba;
+}
+.workspace-divider:hover::after,
+.workspace-divider:focus-visible::after { background: var(--green-dark); }
+.workspace.layout-swap { grid-template-areas: "solution divider drawing"; }
+.workspace.layout-drawing { grid-template: "drawing" auto / minmax(0, 1fr); }
+.workspace.layout-solution { grid-template: "solution" auto / minmax(0, 1fr); }
+.layout-drawing .solution-panel,
+.layout-solution .drawing-panel,
+.layout-drawing .workspace-divider,
+.layout-solution .workspace-divider { display: none; }
+.panel-heading { min-height: 55px; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+.panel-heading h1,
+.panel-heading h2 { font-size: 17px; }
+.drawing-body { flex: 0 0 auto; }
+.drawing-stats { display: none; }
+.tool-rail { width: 48px; flex-basis: 48px; padding: 6px 0; }
+.tool-group { gap: 3px; }
+.tool-group p,
+.tool-rail-bottom { display: none; }
+.tool-intersect { cursor: crosshair; }
+.canvas-wrap,
+.solution-canvas-wrap {
+  flex: 0 0 auto;
+  height: var(--paper-height);
+  min-height: 0;
+  max-height: none;
+}
+.drawing-canvas,
+.solution-canvas { position: absolute; inset: 0; display: block; min-height: 0; }
+.solution-canvas { touch-action: none; cursor: grab; }
+.solution-canvas:active { cursor: grabbing; }
+.player-content { overflow: visible; }
+.solution-options { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.practice-panel { padding: 16px; }
+.practice-panel button { padding: 6px 10px; border: 1px solid #bbc9c1; border-radius: 6px; background: #edf4ef; cursor: pointer; }
+.step-navigation { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 0; padding: 0; list-style: none; }
+.step-navigation button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d3ded7;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+.step-navigation button[aria-current="step"] { color: #fff; background: var(--green-dark); }
+.step-instruction { font-size: 13px; }
+.step-explanation, .hint-text { font-size: 12px; }
+.step-kicker { font-size: 10px; }
+.technical-paper { fill: var(--canvas); }
+.paper-grid-line { fill: none; stroke: #c9d2cd; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.paper-grid-dot { fill: #a7b3ac; }
+.paper-axes line { stroke: #87988e; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.paper-axis-labels { fill: #576b5f; font-family: var(--mono); }
+.solution-geometry { --entity-color: #3a715e; }
+.solution-geometry .role-data { --entity-color: #45554d; }
+.solution-geometry .role-aux { --entity-color: #627d91; }
+.solution-geometry .role-result { --entity-color: #116f50; }
+.solution-geometry > g > :is(line, circle) { stroke: var(--entity-color); stroke-width: 1.65; fill: none; vector-effect: non-scaling-stroke; }
+.solution-geometry .is-highlighted > :is(line, circle) { stroke-width: 2.4; }
+.solution-geometry .is-muted { opacity: .24; }
+.solution-geometry .solution-node circle { fill: var(--canvas); }
+.solution-node text { fill: var(--entity-color); font-family: var(--mono); paint-order: stroke; stroke: var(--canvas); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.solution-geometry .virtual-instrument > :is(line, circle, rect) { stroke: #9c5e1f; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.solution-geometry .virtual-instrument > :is(rect, circle) { fill: #f1bd6b; fill-opacity: .55; }
+.entity-layer .intersection-choice { fill: #fff3da; stroke: #ad6d23; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.dihedral-geometry { --elevation: #95602b; --plan: #366e81; }
+.projection-guide { fill: none; stroke: #8c9a98; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.projection-elevation { fill: var(--elevation); }
+.projection-plan { fill: var(--plan); }
+.projection-profile { fill: #6b5887; }
+.projection-selected circle { stroke: #172f30; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.projection-draft { opacity: .48; }
+.projection-muted { opacity: .24; }
+.dihedral-geometry text { fill: #253e3c; font-family: var(--mono); paint-order: stroke; stroke: var(--canvas); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.coordinate-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 5px 13px 10px; font-size: 12px; }
+.coordinate-form label { display: grid; gap: 3px; }
+.coordinate-form input { width: 76px; }
+.coordinate-form :is(input, button) { padding: 4px; border: 1px solid #c9d2cd; border-radius: 4px; }
+
+@media (min-width: 641px) and (max-width: 860px) {
+  .workspace, .workspace.layout-swap { grid-template: "drawing" auto "solution" auto / minmax(0, 1fr); gap: 10px; }
+  .workspace.layout-swap { grid-template-areas: "solution" "drawing"; }
+  .workspace.layout-drawing { grid-template: "drawing" auto / minmax(0, 1fr); }
+  .workspace.layout-solution { grid-template: "solution" auto / minmax(0, 1fr); }
+  .workspace .drawing-panel { display: flex; }
+  .workspace.layout-solution .drawing-panel,
+  .workspace .workspace-divider { display: none; }
+}
+
+@media (max-width: 640px) {
+  body { min-width: 320px; }
+  .studio-context { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .workspace-actions { justify-content: flex-start; }
+  .workspace-actions .layout-control,
+  .project-write,
+  .workspace .workspace-divider,
+  .topbar-actions { display: none; }
+  .workspace.layout-drawing .solution-panel { display: flex; }
+  .workspace { --paper-height: clamp(260px, 44vh, 420px); }
 }

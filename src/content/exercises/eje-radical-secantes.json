@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "id": "eje-radical-secantes",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Eje radical de dos circunferencias secantes"
+    },
+    "category": "tangencias",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "circunferencias secantes",
+      "eje radical",
+      "cuerda común"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Las circunferencias de centros O₁ y O₂ tienen radios de 42 y 31 mm. Construye la recta que pasa por los dos cortes y dibuja su cuerda común."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -24,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          26,
+          0
+        ]
+      },
+      "r": {
+        "type": "point",
+        "role": "data",
+        "label": "R",
+        "at": [
+          -24,
+          42
+        ]
+      },
+      "s": {
+        "type": "point",
+        "role": "data",
+        "label": "S",
+        "at": [
+          26,
+          31
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Dibujar las circunferencias"
+          },
+          "instruction": {
+            "es": "Traza las circunferencias con radios O₁R y O₂S."
+          },
+          "operations": [
+            {
+              "id": "op-c1",
+              "type": "circle",
+              "inputs": [
+                "a",
+                "r"
+              ],
+              "outputs": [
+                {
+                  "id": "c1",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-c2",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "c2",
+                  "type": "circle",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar los dos cortes"
+          },
+          "instruction": {
+            "es": "Localiza P y Q donde se cortan."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "c2"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "c2"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "p",
+            "q"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Distinguir cuerda y eje"
+          },
+          "instruction": {
+            "es": "Traza la recta PQ como auxiliar y destaca el segmento PQ."
+          },
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "p",
+                "q"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "weight": "thin",
+                    "dash": "dashed"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda",
+              "type": "segment",
+              "inputs": [
+                "p",
+                "q"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick",
+                    "dash": "solid"
+                  }
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La recta PQ es perpendicular a O₁O₂ y contiene toda la cuerda común."
+          },
+          "highlight": [
+            "eje",
+            "cuerda"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-giro-media-vuelta-lt",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Girar un punto media vuelta alrededor de la línea de tierra"
+    },
+    "category": "diedrico",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "giro",
+      "línea de tierra",
+      "180°",
+      "perfil"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye la posición final de A(−28, 22, 30) tras girarlo 180° alrededor de LT. Introduce también una posición intermedia a 90° en el sentido que transforma el par (alejamiento, cota) en (−cota, alejamiento)."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Identificar el eje y el radio"
+          },
+          "instruction": {
+            "es": "Representa A. Selecciónalo en Isométrica y utiliza Perfil para observar la sección perpendicular al eje del giro."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -28,
+                  22,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "El centro de giro en esa sección está sobre LT, a la misma abscisa que A."
+            }
+          ],
+          "explanation": {
+            "es": "La distancia al eje depende del alejamiento y la cota. Vale √(22² + 30²) mm."
+          },
+          "highlight": [
+            "a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Comprobar el cuarto de vuelta"
+          },
+          "instruction": {
+            "es": "Representa B, posición a 90°, con alejamiento −30 mm y cota 22 mm. Selecciona A y B por turnos en Perfil."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -28,
+                  -30,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La abscisa se mantiene durante todo el giro."
+            }
+          ],
+          "explanation": {
+            "es": "En perfil, los radios de A y B forman un ángulo recto y tienen la misma longitud."
+          },
+          "highlight": [
+            "b"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Completar la media vuelta"
+          },
+          "instruction": {
+            "es": "Representa C, posición a 180°, con alejamiento −22 mm y cota −30 mm. Compara A y C en Perfil y gira luego la cámara."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -28,
+                  -22,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Tras dos cuartos de vuelta, el par inicial cambia ambos signos."
+            }
+          ],
+          "explanation": {
+            "es": "A y C ocupan posiciones opuestas a la misma distancia de LT. El giro va del primer cuadrante al tercero pasando por el segundo."
+          },
+          "highlight": [
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}
