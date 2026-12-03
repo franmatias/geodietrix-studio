@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useEditorStore } from './editor'
 import { ExerciseSchema } from '../domain/exercise'
+import { getCircleRadius } from '../domain/project'
 import triangleExercise from '../content/exercises/construcciones-triangulo-01.json'
 
 describe('editor store', () => {
@@ -99,6 +100,31 @@ describe('editor store', () => {
     editor.undo()
     expect(editor.project.scene.entities[pointA]).toBeDefined()
     expect(editor.segments).toHaveLength(1)
+  })
+
+  it('creates a dependent circle and recalculates its radius when a point moves', () => {
+    const editor = useEditorStore()
+    const center = editor.addPoint([0, 0])
+    const through = editor.addPoint([20, 0])
+
+    editor.addCircle(center, through)
+
+    const [circleId, circle] = editor.circles[0]!
+    expect(circle).toMatchObject({
+      type: 'circle',
+      role: 'result',
+      center,
+      radius: { through },
+    })
+    expect(editor.project.operations.at(-1)).toMatchObject({
+      type: 'circle',
+      inputs: [center, through],
+      outputs: [{ id: circleId, type: 'circle' }],
+    })
+    expect(getCircleRadius(editor.project, circle)).toBe(20)
+
+    editor.movePoint(through, [30, 0])
+    expect(getCircleRadius(editor.project, editor.circles[0]![1])).toBe(30)
   })
 
   it('restores a separate saved construction after changing exercises', () => {

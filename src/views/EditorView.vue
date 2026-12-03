@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor'
 import { getExerciseSolutionState, getExerciseStepOutputIds } from '../domain/exercise'
 import { usePlayerStore } from '../stores/player'
-import type { Coordinates, PointEntity } from '../domain/project'
+import { getCircleRadius, type CircleEntity, type Coordinates, type PointEntity } from '../domain/project'
 import SolutionCanvas from '../components/SolutionCanvas.vue'
 
 const GRID_STEP = 10
@@ -33,9 +33,15 @@ const viewBox = computed(
 )
 const pointCount = computed(() => editor.points.length)
 const segmentCount = computed(() => editor.segments.length)
+const circleCount = computed(() => editor.circles.length)
+const elementCount = computed(() => pointCount.value + segmentCount.value + circleCount.value)
 const selectedPoint = computed(() => {
   const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
   return entity?.type === 'point' ? entity : null
+})
+const selectedCircle = computed(() => {
+  const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
+  return entity?.type === 'circle' ? entity : null
 })
 const pointCountLabel = computed(() =>
   pointCount.value === 1 ? t('app.onePoint') : t('app.points', { count: pointCount.value }),
@@ -44,6 +50,11 @@ const segmentCountLabel = computed(() =>
   segmentCount.value === 1
     ? t('app.oneSegment')
     : t('app.segments', { count: segmentCount.value }),
+)
+const circleCountLabel = computed(() =>
+  circleCount.value === 1
+    ? t('app.oneCircle')
+    : t('app.circles', { count: circleCount.value }),
 )
 const activeExercise = computed(() => player.activeExercise)
 const activeSolution = computed(() => player.activeSolution)
@@ -132,6 +143,25 @@ function nearestPoint(point: Coordinates): [string, PointEntity] | null {
   return nearest
 }
 
+function nearestCircle(point: Coordinates): [string, CircleEntity] | null {
+  const radius = 9 * unitPerPixel.value
+  let nearest: [string, CircleEntity] | null = null
+  let distance = radius
+  for (const candidate of editor.circles) {
+    const center = circleCenter(candidate[1])
+    const circleRadius = getCircleRadius(editor.project, candidate[1])
+    if (!center || circleRadius === null) continue
+    const currentDistance = Math.abs(
+      Math.hypot(center[0] - point[0], center[1] - point[1]) - circleRadius,
+    )
+    if (currentDistance < distance) {
+      nearest = candidate
+      distance = currentDistance
+    }
+  }
+  return nearest
+}
+
 function onPointerDown(event: PointerEvent) {
   if (editor.tool === 'pan' || event.button === 1) {
     panStart.value = {
@@ -144,11 +174,12 @@ function onPointerDown(event: PointerEvent) {
   }
   if (editor.tool === 'select') {
     if (event.button !== 0) return
-    const candidate = nearestPoint(screenToWorld(event))
+    const pointCandidate = nearestPoint(screenToWorld(event))
+    const candidate = pointCandidate ?? nearestCircle(screenToWorld(event))
     editor.setSelection(candidate?.[0] ?? null)
-    if (candidate && editor.canMoveFreePoint(candidate[0])) {
-      draggingPoint.value = candidate[0]
-      dragPosition.value = candidate[1].at
+    if (pointCandidate && editor.canMoveFreePoint(pointCandidate[0])) {
+      draggingPoint.value = pointCandidate[0]
+      dragPosition.value = pointCandidate[1].at
       dragOrigin.value = { clientX: event.clientX, clientY: event.clientY }
       dragMoved.value = false
       canvas.value?.setPointerCapture(event.pointerId)
@@ -162,13 +193,16 @@ function onPointerDown(event: PointerEvent) {
     return
   }
 
+  if (editor.tool !== 'segment' && editor.tool !== 'circle') return
+
   const existing = nearestPoint(world)
   const pointId = existing?.[0] ?? editor.addPoint(world)
   if (!editor.segmentStartId) {
     editor.segmentStartId = pointId
     editor.setSelection(pointId)
   } else if (editor.segmentStartId !== pointId) {
-    editor.addSegment(editor.segmentStartId, pointId)
+    if (editor.tool === 'circle') editor.addCircle(editor.segmentStartId, pointId)
+    else editor.addSegment(editor.segmentStartId, pointId)
     editor.setSelection(null)
     editor.segmentStartId = null
   }
@@ -280,6 +314,23 @@ function pointPosition(id: string): Coordinates | null {
 
 function renderedPointPosition(id: string, point: PointEntity): Coordinates {
   return draggingPoint.value === id && dragPosition.value ? dragPosition.value : point.at
+}
+
+function circleCenter(circle: CircleEntity): Coordinates | null {
+  return pointPosition(circle.center)
+}
+
+function circleRadius(circle: CircleEntity): number | null {
+  if (typeof circle.radius === 'number') return circle.radius
+  const centerPoint = pointPosition(circle.center)
+  const throughPoint = pointPosition(circle.radius.through)
+  if (!centerPoint || !throughPoint) return null
+  return Math.hypot(centerPoint[0] - throughPoint[0], centerPoint[1] - throughPoint[1])
+}
+
+function circlePreviewRadius(): number {
+  const center = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  return center ? Math.hypot(center[0] - pointer.value[0], center[1] - pointer.value[1]) : 0
 }
 
 function localize(text: Record<string, string>) {
@@ -461,6 +512,7 @@ onUnmounted(() => {
           <div class="drawing-stats">
             <span><i class="stat-dot point-dot"></i>{{ pointCountLabel }}</span>
             <span><i class="stat-dot segment-dot"></i>{{ segmentCountLabel }}</span>
+            <span><i class="stat-dot circle-dot"></i>{{ circleCountLabel }}</span>
           </div>
         </div>
 
@@ -505,6 +557,20 @@ onUnmounted(() => {
                   <circle cx="5" cy="18" r="2" />
                   <circle cx="19" cy="6" r="2" />
                   <path d="m6.5 16.5 11-9" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'circle' }"
+                :aria-label="t('app.circle')"
+                :aria-pressed="editor.tool === 'circle'"
+                :title="t('app.circle')"
+                @click="editor.setTool('circle')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="7.5" />
+                  <circle cx="12" cy="12" r="1.5" />
+                  <path d="M12 12 18 7" />
                 </svg>
               </button>
               <button
@@ -562,7 +628,7 @@ onUnmounted(() => {
                 :viewBox="viewBox"
                 role="application"
                 tabindex="0"
-                :aria-label="`${pointCountLabel}, ${segmentCountLabel}`"
+                :aria-label="`${pointCountLabel}, ${segmentCountLabel}, ${circleCountLabel}`"
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
@@ -615,6 +681,14 @@ onUnmounted(() => {
                     >{{ value * tickStep }}</text>
                   </g>
                   <g class="entity-layer">
+                    <circle
+                      v-for="[id, circle] in editor.circles"
+                      :key="id"
+                      :cx="circleCenter(circle)?.[0]"
+                      :cy="circleCenter(circle)?.[1]"
+                      :r="circleRadius(circle) ?? 0"
+                      :class="{ 'entity-circle': true, selected: editor.selectedId === id }"
+                    />
                     <line
                       v-for="[id, segment] in editor.segments"
                       :key="id"
@@ -650,6 +724,13 @@ onUnmounted(() => {
                       :x2="pointer[0]"
                       :y2="pointer[1]"
                       class="segment-preview"
+                    />
+                    <circle
+                      v-if="editor.tool === 'circle' && editor.segmentStartId && pointer"
+                      :cx="pointPosition(editor.segmentStartId)?.[0]"
+                      :cy="pointPosition(editor.segmentStartId)?.[1]"
+                      :r="circlePreviewRadius()"
+                      class="circle-preview"
                     />
                   </g>
                 </g>
@@ -701,10 +782,16 @@ onUnmounted(() => {
                 <span v-if="editor.tool === 'segment'">
                   {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
+                <span v-else-if="editor.tool === 'circle'">
+                  {{ editor.segmentStartId ? t('app.circleEnd') : t('app.circleStart') }}
+                </span>
                 <span v-else-if="editor.tool === 'select' && selectedPoint?.role === 'data'">
                   {{ t('app.fixedPoint') }}
                 </span>
                 <span v-else-if="editor.tool === 'select' && selectedPoint">{{ t('app.dragPoint') }}</span>
+                <span v-else-if="editor.tool === 'select' && selectedCircle">
+                  {{ t('app.selectedCircle') }}
+                </span>
                 <span v-else-if="editor.tool === 'select'">{{ t('app.selectHint') }}</span>
                 <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>
                 <span v-else>{{ t('app.pan') }}</span>
@@ -880,7 +967,7 @@ onUnmounted(() => {
         <span class="status-ready"><i></i> {{ t('app.saved') }}</span>
         <span class="status-separator"></span>
         <span>
-          {{ pointCount + segmentCount === 1 ? t('app.oneElement') : t('app.elements', { count: pointCount + segmentCount }) }}
+          {{ elementCount === 1 ? t('app.oneElement') : t('app.elements', { count: elementCount }) }}
         </span>
       </div>
       <div class="status-right">

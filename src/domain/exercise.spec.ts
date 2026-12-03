@@ -24,6 +24,31 @@ describe('exercise bank format', () => {
     ).toHaveLength(1)
   })
 
+  it('reconstructs circles from solution operations', () => {
+    const exercise = ExerciseSchema.parse(triangleExercise)
+    exercise.solutions[0]!.steps.push({
+      id: 'step-circumference',
+      order: 4,
+      title: { es: 'Circunferencia', en: 'Circle' },
+      instruction: { es: 'Traza la circunferencia.', en: 'Draw the circle.' },
+      hints: [],
+      operations: [{
+        id: 'op-circumference',
+        type: 'circle',
+        inputs: ['a', 'b'],
+        outputs: [{ id: 'circle-ab', type: 'circle', role: 'solution' }],
+      }],
+      highlight: ['circle-ab'],
+    })
+
+    const result = ExerciseSchema.parse(exercise)
+    expect(getExerciseSolutionState(result, 4).scene.entities['circle-ab']).toMatchObject({
+      type: 'circle',
+      center: 'a',
+      radius: { through: 'b' },
+    })
+  })
+
   it('rejects solution operations that refer to missing geometry', () => {
     const invalid = structuredClone(triangleExercise)
     invalid.solutions[0].steps[0].operations[0].inputs[0] = 'missing-point'
