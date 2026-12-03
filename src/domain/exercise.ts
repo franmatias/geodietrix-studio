@@ -33,6 +33,32 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
   }).passthrough(),
   z.object({
     id: z.string().min(1),
+    type: z.literal('line'),
+    inputs: z.tuple([z.string(), z.string()]),
+    outputs: z.array(
+      z.object({
+        id: z.string().min(1),
+        type: z.literal('line'),
+        label: z.string().optional(),
+        role: z.enum(['aux', 'solution', 'result']),
+      }),
+    ).min(1),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('ray'),
+    inputs: z.tuple([z.string(), z.string()]),
+    outputs: z.array(
+      z.object({
+        id: z.string().min(1),
+        type: z.literal('ray'),
+        label: z.string().optional(),
+        role: z.enum(['aux', 'solution', 'result']),
+      }),
+    ).min(1),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1),
     type: z.literal('circle'),
     inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
@@ -109,10 +135,16 @@ export const ExerciseSchema = z.object({
   }
 
   for (const [id, entity] of Object.entries(exercise.scene.entities)) {
-    if (entity.type === 'segment' || entity.type === 'circle') {
-      const references = entity.type === 'segment'
-        ? [entity.from, entity.to]
-        : [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
+    if (
+      entity.type === 'segment' ||
+      entity.type === 'line' ||
+      entity.type === 'ray' ||
+      entity.type === 'circle'
+    ) {
+      const references =
+        entity.type === 'circle'
+          ? [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
+          : [entity.from, entity.to]
       for (const reference of references) {
         const referencedEntity = exercise.scene.entities[reference]
         if (!referencedEntity) {
@@ -165,7 +197,10 @@ export const ExerciseSchema = z.object({
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
           } else if (
-            (operation.type === 'segment' || operation.type === 'circle') &&
+            (operation.type === 'segment' ||
+              operation.type === 'line' ||
+              operation.type === 'ray' ||
+              operation.type === 'circle') &&
             inputType !== 'point'
           ) {
             context.addIssue({
@@ -229,21 +264,21 @@ export function getExerciseSolutionState(exercise: Exercise, completedSteps: num
             label: output.label ?? '',
             at: [...operation.params.at],
           }
-        } else if (operation.type === 'segment') {
-          const [from, to] = operation.inputs
-          entities[output.id] = {
-            type: 'segment',
-            role: output.role,
-            from,
-            to,
-          }
-        } else {
+        } else if (operation.type === 'circle') {
           const [center, through] = operation.inputs
           entities[output.id] = {
             type: 'circle',
             role: output.role,
             center,
             radius: { through },
+          }
+        } else {
+          const [from, to] = operation.inputs
+          entities[output.id] = {
+            type: operation.type,
+            role: output.role,
+            from,
+            to,
           }
         }
       }

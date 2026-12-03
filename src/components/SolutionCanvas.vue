@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { clipStraightEntity } from '../domain/geometry'
 import {
   getCircleEntities,
   getCircleRadius,
+  getLineEntities,
   getPointEntities,
+  getRayEntities,
   getSegmentEntities,
+  type LineEntity,
   type Project,
+  type RayEntity,
 } from '../domain/project'
+
+const solutionBounds = { minX: -70, maxX: 70, minY: -60, maxY: 60 }
 
 const props = defineProps<{
   project: Project
@@ -17,11 +24,20 @@ const props = defineProps<{
 
 const points = computed(() => getPointEntities(props.project))
 const segments = computed(() => getSegmentEntities(props.project))
+const lines = computed(() => getLineEntities(props.project))
+const rays = computed(() => getRayEntities(props.project))
 const circles = computed(() => getCircleEntities(props.project))
 
 function pointPosition(id: string) {
   const point = props.project.scene.entities[id]
   return point?.type === 'point' ? point.at : null
+}
+
+function lineEndpoints(entity: LineEntity | RayEntity) {
+  const start = pointPosition(entity.from)
+  const through = pointPosition(entity.to)
+  if (!start || !through) return null
+  return clipStraightEntity(start, through, solutionBounds, entity.type)
 }
 </script>
 
@@ -47,6 +63,26 @@ function pointPosition(id: string) {
         :cy="pointPosition(circle.center)?.[1]"
         :r="getCircleRadius(project, circle) ?? 0"
         :class="['solution-circle', { 'draw-in': animatedIds.includes(id) }]"
+        pathLength="100"
+      />
+      <line
+        v-for="[id, line] in lines"
+        :key="id"
+        :x1="lineEndpoints(line)?.[0][0]"
+        :y1="lineEndpoints(line)?.[0][1]"
+        :x2="lineEndpoints(line)?.[1][0]"
+        :y2="lineEndpoints(line)?.[1][1]"
+        :class="['solution-line', { 'draw-in': animatedIds.includes(id) }]"
+        pathLength="100"
+      />
+      <line
+        v-for="[id, ray] in rays"
+        :key="id"
+        :x1="lineEndpoints(ray)?.[0][0]"
+        :y1="lineEndpoints(ray)?.[0][1]"
+        :x2="lineEndpoints(ray)?.[1][0]"
+        :y2="lineEndpoints(ray)?.[1][1]"
+        :class="['solution-ray', { 'draw-in': animatedIds.includes(id) }]"
         pathLength="100"
       />
       <line

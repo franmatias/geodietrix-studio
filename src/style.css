@@ -316,6 +316,14 @@ a:focus-visible {
   border: 1.5px solid #718b9b;
 }
 
+.line-dot {
+  background: #6b7896;
+}
+
+.ray-dot {
+  background: #a17480;
+}
+
 .drawing-body {
   display: flex;
   flex: 1;
@@ -512,12 +520,35 @@ a:focus-visible {
   text-anchor: start;
 }
 
-.entity-segment {
+.entity-segment,
+.entity-line,
+.entity-ray {
   fill: none;
   stroke: #557a66;
   stroke-linecap: round;
   stroke-width: 1.35px;
   vector-effect: non-scaling-stroke;
+}
+
+.entity-line {
+  stroke: #6b7896;
+}
+
+.entity-ray {
+  stroke: #a17480;
+}
+
+.tool-select .entity-segment,
+.tool-select .entity-line,
+.tool-select .entity-ray {
+  cursor: pointer;
+}
+
+.entity-segment.selected,
+.entity-line.selected,
+.entity-ray.selected {
+  stroke: #d18f55;
+  stroke-width: 1.8px;
 }
 
 .entity-circle {
@@ -580,6 +611,20 @@ a:focus-visible {
   stroke-width: 1px;
   pointer-events: none;
   vector-effect: non-scaling-stroke;
+}
+
+.line-preview,
+.ray-preview {
+  fill: none;
+  stroke: #6b7896;
+  stroke-dasharray: 2 2;
+  stroke-width: 1px;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.ray-preview {
+  stroke: #a17480;
 }
 
 .canvas-center-mark circle {
@@ -878,7 +923,9 @@ a:focus-visible {
 }
 
 .solution-segment,
-.solution-circle {
+.solution-circle,
+.solution-line,
+.solution-ray {
   fill: none;
   stroke: #577d68;
   stroke-linecap: round;
@@ -887,7 +934,9 @@ a:focus-visible {
 }
 
 .solution-segment.draw-in,
-.solution-circle.draw-in {
+.solution-circle.draw-in,
+.solution-line.draw-in,
+.solution-ray.draw-in {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   animation: draw-segment 650ms cubic-bezier(0.25, 0.7, 0.25, 1) forwards;
@@ -1409,7 +1458,9 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .solution-segment.draw-in,
-  .solution-circle.draw-in {
+  .solution-circle.draw-in,
+  .solution-line.draw-in,
+  .solution-ray.draw-in {
     animation: none;
     stroke-dasharray: none;
     stroke-dashoffset: 0;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { createPointEntity, createSegmentEntity, ProjectSchema } from './project'
+import {
+  createLineEntity,
+  createPointEntity,
+  createRayEntity,
+  createSegmentEntity,
+  ProjectSchema,
+} from './project'
 
 describe('drawing project domain', () => {
   it('creates point entities in millimetre coordinates', () => {
@@ -15,6 +21,21 @@ describe('drawing project domain', () => {
     expect(createSegmentEntity('point-a', 'point-b')).toEqual({
       type: 'segment',
       role: 'data',
+      from: 'point-a',
+      to: 'point-b',
+    })
+  })
+
+  it('creates lines and rays with ordered defining points', () => {
+    expect(createLineEntity('point-a', 'point-b', 'result')).toEqual({
+      type: 'line',
+      role: 'result',
+      from: 'point-a',
+      to: 'point-b',
+    })
+    expect(createRayEntity('point-a', 'point-b', 'result')).toEqual({
+      type: 'ray',
+      role: 'result',
       from: 'point-a',
       to: 'point-b',
     })

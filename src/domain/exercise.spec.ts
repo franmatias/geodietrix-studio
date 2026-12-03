@@ -49,6 +49,44 @@ describe('exercise bank format', () => {
     })
   })
 
+  it('reconstructs lines and rays from solution operations', () => {
+    const exercise = ExerciseSchema.parse(triangleExercise)
+    const solution = exercise.solutions[0]!
+    solution.steps.push(
+      {
+        id: 'step-line',
+        order: 4,
+        instruction: { es: 'Traza la recta.', en: 'Draw the line.' },
+        hints: [],
+        operations: [{
+          id: 'op-line',
+          type: 'line',
+          inputs: ['a', 'b'],
+          outputs: [{ id: 'line-ab', type: 'line', role: 'solution' }],
+        }],
+        highlight: ['line-ab'],
+      },
+      {
+        id: 'step-ray',
+        order: 5,
+        instruction: { es: 'Traza la semirrecta.', en: 'Draw the ray.' },
+        hints: [],
+        operations: [{
+          id: 'op-ray',
+          type: 'ray',
+          inputs: ['a', 'c'],
+          outputs: [{ id: 'ray-ac', type: 'ray', role: 'solution' }],
+        }],
+        highlight: ['ray-ac'],
+      },
+    )
+
+    const result = ExerciseSchema.parse(exercise)
+    const finalScene = getExerciseSolutionState(result, 5).scene.entities
+    expect(finalScene['line-ab']).toMatchObject({ type: 'line', from: 'a', to: 'b' })
+    expect(finalScene['ray-ac']).toMatchObject({ type: 'ray', from: 'a', to: 'c' })
+  })
+
   it('rejects solution operations that refer to missing geometry', () => {
     const invalid = structuredClone(triangleExercise)
     invalid.solutions[0].steps[0].operations[0].inputs[0] = 'missing-point'
