@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getPointEntities, getSegmentEntities, type Project } from '../domain/project'
+import {
+  getCircleEntities,
+  getCircleRadius,
+  getPointEntities,
+  getSegmentEntities,
+  type Project,
+} from '../domain/project'
 
 const props = defineProps<{
   project: Project
@@ -11,6 +17,7 @@ const props = defineProps<{
 
 const points = computed(() => getPointEntities(props.project))
 const segments = computed(() => getSegmentEntities(props.project))
+const circles = computed(() => getCircleEntities(props.project))
 
 function pointPosition(id: string) {
   const point = props.project.scene.entities[id]
@@ -33,6 +40,15 @@ function pointPosition(id: string) {
       <path class="solution-axis" d="M-70 0H70M0 -60V60" />
     </g>
     <g class="solution-entities" transform="scale(1 -1)">
+      <circle
+        v-for="[id, circle] in circles"
+        :key="id"
+        :cx="pointPosition(circle.center)?.[0]"
+        :cy="pointPosition(circle.center)?.[1]"
+        :r="getCircleRadius(project, circle) ?? 0"
+        :class="['solution-circle', { 'draw-in': animatedIds.includes(id) }]"
+        pathLength="100"
+      />
       <line
         v-for="[id, segment] in segments"
         :key="id"

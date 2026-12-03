@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import {
+  createCircleEntity,
   createPointEntity,
   createSegmentEntity,
   EntitySchema,
+  getCircleEntities,
   getPointEntities,
   getSegmentEntities,
   ProjectSchema,
@@ -40,7 +42,7 @@ function createOperation(
   type: Operation['type'],
   inputs: string[],
   outputId: string,
-  outputType: 'point' | 'segment',
+  outputType: 'point' | 'segment' | 'circle',
   label?: string,
   coordinates?: Coordinates,
 ): Operation {
@@ -86,7 +88,7 @@ export const useEditorStore = defineStore('editor', {
     return {
       project: saved.project,
       baseEntities: {} as Record<string, Entity>,
-      tool: 'select' as 'select' | 'point' | 'segment' | 'pan',
+      tool: 'select' as 'select' | 'point' | 'segment' | 'circle' | 'pan',
       selectedId: null as string | null,
       segmentStartId: null as string | null,
       undoStack: [] as Project[],
@@ -99,13 +101,14 @@ export const useEditorStore = defineStore('editor', {
   getters: {
     points: (state) => getPointEntities(state.project),
     segments: (state) => getSegmentEntities(state.project),
+    circles: (state) => getCircleEntities(state.project),
     canUndo: (state) => state.undoStack.length > 0,
     canRedo: (state) => state.redoStack.length > 0,
     canMoveFreePoint: (state) => (id: string) => canMoveFreePoint(state.project, id),
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
-    setTool(tool: 'select' | 'point' | 'segment' | 'pan') {
+    setTool(tool: 'select' | 'point' | 'segment' | 'circle' | 'pan') {
       this.tool = tool
       this.segmentStartId = null
     },
@@ -146,6 +149,28 @@ export const useEditorStore = defineStore('editor', {
         [id]: createSegmentEntity(from, to, 'result'),
       }
       const operation = createOperation('segment', [from, to], id, 'segment')
+      this.commit({
+        ...this.project,
+        scene: { entities },
+        operations: [...this.project.operations, operation],
+      })
+    },
+    addCircle(centerId: string, throughId: string) {
+      const center = this.project.scene.entities[centerId]
+      const through = this.project.scene.entities[throughId]
+      if (center?.type !== 'point' || through?.type !== 'point') {
+        throw new Error('A circle requires two point entities')
+      }
+      if (centerId === throughId || (center.at[0] === through.at[0] && center.at[1] === through.at[1])) {
+        throw new Error('A circle requires a positive radius')
+      }
+
+      const id = `circle-${crypto.randomUUID()}`
+      const entities = {
+        ...this.project.scene.entities,
+        [id]: createCircleEntity(centerId, throughId, 'result'),
+      }
+      const operation = createOperation('circle', [centerId, throughId], id, 'circle')
       this.commit({
         ...this.project,
         scene: { entities },

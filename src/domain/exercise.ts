@@ -31,6 +31,19 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
       }),
     ).min(1),
   }).passthrough(),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('circle'),
+    inputs: z.tuple([z.string(), z.string()]),
+    outputs: z.array(
+      z.object({
+        id: z.string().min(1),
+        type: z.literal('circle'),
+        label: z.string().optional(),
+        role: z.enum(['aux', 'solution', 'result']),
+      }),
+    ).min(1),
+  }).passthrough(),
 ])
 
 const ExerciseStepSchema = z.object({
@@ -96,8 +109,11 @@ export const ExerciseSchema = z.object({
   }
 
   for (const [id, entity] of Object.entries(exercise.scene.entities)) {
-    if (entity.type === 'segment') {
-      for (const reference of [entity.from, entity.to]) {
+    if (entity.type === 'segment' || entity.type === 'circle') {
+      const references = entity.type === 'segment'
+        ? [entity.from, entity.to]
+        : [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
+      for (const reference of references) {
         const referencedEntity = exercise.scene.entities[reference]
         if (!referencedEntity) {
           context.addIssue({
@@ -108,7 +124,7 @@ export const ExerciseSchema = z.object({
         } else if (referencedEntity.type !== 'point') {
           context.addIssue({
             code: 'custom',
-            message: `Scene segment "${id}" must reference points`,
+            message: `Scene ${entity.type} "${id}" must reference points`,
             path: ['scene', 'entities', id],
           })
         }
@@ -148,10 +164,13 @@ export const ExerciseSchema = z.object({
               message: `Operation "${operation.id}" references unavailable entity "${input}"`,
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
-          } else if (operation.type === 'segment' && inputType !== 'point') {
+          } else if (
+            (operation.type === 'segment' || operation.type === 'circle') &&
+            inputType !== 'point'
+          ) {
             context.addIssue({
               code: 'custom',
-              message: `Segment operation "${operation.id}" requires point inputs`,
+              message: `${operation.type} operation "${operation.id}" requires point inputs`,
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
           }
@@ -210,13 +229,21 @@ export function getExerciseSolutionState(exercise: Exercise, completedSteps: num
             label: output.label ?? '',
             at: [...operation.params.at],
           }
-        } else {
+        } else if (operation.type === 'segment') {
           const [from, to] = operation.inputs
           entities[output.id] = {
             type: 'segment',
             role: output.role,
             from,
             to,
+          }
+        } else {
+          const [center, through] = operation.inputs
+          entities[output.id] = {
+            type: 'circle',
+            role: output.role,
+            center,
+            radius: { through },
           }
         }
       }
