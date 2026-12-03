@@ -21,7 +21,11 @@ npm run build
 
 ## Estado actual
 
-La primera entrega incluye el esqueleto Vue 3 + TypeScript, un lienzo cartesiano SVG, creación de puntos y segmentos, cuadrícula, ajuste a cuadrícula, zoom, desplazamiento, deshacer/rehacer y guardado local del proyecto. El banco de ejercicios, el reproductor y el motor de construcciones dependientes quedan para las siguientes fases de la hoja de ruta.
+La primera entrega incluye el esqueleto Vue 3 + TypeScript y un lienzo cartesiano SVG para crear puntos y segmentos, con cuadrícula, ajuste, zoom, desplazamiento, deshacer/rehacer y guardado local.
+
+El reproductor muestra ejercicios JSON versionados del banco local, anima segmentos paso a paso, ofrece pistas y controles para pausar, avanzar, retroceder y ajustar la velocidad. Los ejercicios y las construcciones del usuario se mantienen separados; cada ejercicio conserva su escena inicial y su borrador local.
+
+Los ejercicios de inicio están en `src/content/exercises/`. Cada fichero sigue `schemaVersion: 1`; el esquema Zod valida metadatos, escenas, operaciones, orden de pasos y referencias geométricas al cargar el banco.
 
 El proyecto guarda los trazos en `localStorage`; no hay cuentas, backend ni analítica. Los datos se pueden perder al borrar el almacenamiento del navegador. Evita guardar información sensible.
 
