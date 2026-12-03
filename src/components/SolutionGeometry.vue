@@ -5,6 +5,10 @@ import type { Instrument } from '../domain/timeline'
 import { circularArc, clipStraightEntity, type GeometryBounds } from '../domain/geometry'
 import { getCircleRadius, getPointEntities, type Coordinates, type Entity, type Project } from '../domain/project'
 import { strokePaint } from '../domain/line-style'
+import { conicPath, sampleConic } from '../domain/conic'
+import { closedCurvePath } from '../domain/annotations'
+import SegmentDimension from './SegmentDimension.vue'
+import DrawingLabels from './DrawingLabels.vue'
 
 const props = defineProps<{
   project: Project; bounds: GeometryBounds; scale: number
@@ -19,7 +23,7 @@ const emphasis = (id: string, entity: Entity) => [
   `role-${entity.role}`,
   { 'is-highlighted': props.highlighted?.includes(id), 'is-muted': props.display === 'focus' && !props.highlighted?.includes(id) },
 ]
-const points = computed(() => getPointEntities(props.project).filter(([id, entity]) => visible(id, entity)))
+const points = computed(() => getPointEntities(props.project).filter(([id, entity]) => entity.label && visible(id, entity)))
 
 function point(id: string): Coordinates | null {
   const entity = props.project.scene.entities[id]
@@ -28,7 +32,14 @@ function point(id: string): Coordinates | null {
 
 type Stroke = { id: string; entity: Entity; start: Coordinates; end: Coordinates; radius: number; angle?: number; path?: string; sweep?: number }
 const strokes = computed(() => Object.entries(props.project.scene.entities).flatMap<Stroke>(([id, entity]) => {
-  if (entity.type === 'point' || entity.type === 'd-point' || !visible(id, entity)) return []
+  if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'd-plane' || entity.type === 'label' || !visible(id, entity)) return []
+  if (entity.type === 'closed-curve') {
+    return [{ id, entity, start: entity.vertices[0], end: entity.vertices[0], radius: 0, path: closedCurvePath(entity.vertices) }]
+  }
+  if (entity.type === 'conic') {
+    const branches = sampleConic(entity.curve)
+    return [{ id, entity, start: branches[0][0], end: branches[0].at(-1)!, radius: 0, path: conicPath(branches, entity.curve.kind === 'ellipse') }]
+  }
   if (entity.type === 'circle') {
     const center = point(entity.center)
     const radius = getCircleRadius(props.project, entity)
@@ -49,8 +60,11 @@ const strokes = computed(() => Object.entries(props.project.scene.entities).flat
   const ends = entity.type === 'segment' ? [start, end] : clipStraightEntity(start, end, props.bounds, entity.type)
   return ends ? [{ id, entity, start: ends[0], end: ends[1], radius: 0 }] : []
 }))
+const markedPoints = computed(() => new Set(strokes.value.flatMap(({ entity }) => entity.type === 'segment' ? [
+  ...(entity.marks?.from ? [entity.from] : []), ...(entity.marks?.to ? [entity.to] : []),
+] : [])))
 const activeStroke = computed(() => props.instruments && (props.progress ?? 1) < 1
-  ? strokes.value.find(({ id }) => props.animatedIds?.includes(id)) : undefined)
+  ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'closed-curve' && props.animatedIds?.includes(id)) : undefined)
 const activePoint = computed(() => props.instruments && (props.progress ?? 1) < 1
   ? points.value.find(([id]) => props.animatedIds?.includes(id))?.[1] : undefined)
 const animated = (id: string) => props.animatedIds?.includes(id) && (props.progress ?? 1) < 1
@@ -80,7 +94,8 @@ function renderedPaint(stroke: Stroke) {
   const tracing = animated(stroke.id)
   return {
     ...style,
-    fill: stroke.entity.type === 'circle' && !tracing ? style?.fill : undefined,
+    fill: !tracing && (stroke.entity.type === 'circle' || stroke.entity.type === 'closed-curve' ||
+      (stroke.entity.type === 'conic' && stroke.entity.curve.kind === 'ellipse')) ? style?.fill : undefined,
     strokeDasharray: tracing && patternedStroke.value?.id !== stroke.id ? '100 100' : style?.strokeDasharray,
   }
 }
@@ -90,6 +105,11 @@ function pathLength(stroke: Stroke) {
 }
 const guide = computed<Instrument>(() => {
   if (activeStroke.value?.radius) return 'compass'
+  if (!props.instrument && activeStroke.value?.entity.type === 'segment') {
+    const id = activeStroke.value.id
+    const operation = props.project.operations.find((item) => item.outputs.some((output) => output.id === id))
+    if (operation?.type === 'parallel-segment' || operation?.type === 'perpendicular-segment') return 'set-square'
+  }
   return props.instrument === 'set-square' || props.instrument === 'bevel-square' || props.instrument === 'pencil'
     ? props.instrument : 'ruler'
 })
@@ -120,9 +140,13 @@ const guide = computed<Instrument>(() => {
         :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
         :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
       />
+      <SegmentDimension v-if="stroke.entity.type === 'segment' && stroke.entity.marks && !animated(stroke.id)"
+        :ends="[stroke.start, stroke.end]" :marks="stroke.entity.marks" :scale="scale" :color="stroke.entity.style?.color" />
     </g>
+    <DrawingLabels :entities="project.scene.entities" :scale="scale" :display="display" :overlay="overlay"
+      :highlighted="highlighted" :excluded="(progress ?? 1) <= 0 ? animatedIds : []" />
     <g v-for="[id, entity] in points" :key="id" :class="['solution-node', ...emphasis(id, entity)]">
-      <circle :cx="entity.at[0]" :cy="entity.at[1]" :r="3 * scale" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .22) / .28))" />
+      <circle v-if="!markedPoints.has(id)" :cx="entity.at[0]" :cy="entity.at[1]" :r="3 * scale" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .22) / .28))" />
       <text :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .55) / .33))" :x="entity.at[0] + 8 * scale" :y="-entity.at[1] - 8 * scale" :font-size="12 * scale" transform="scale(1 -1)">{{ entity.label }}</text>
     </g>
     <DraftingInstrument v-if="activeStroke" :kind="guide" :start="activeStroke.start" :end="activeStroke.end"

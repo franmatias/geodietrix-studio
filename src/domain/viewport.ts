@@ -1,6 +1,7 @@
 import { circularArc, type GeometryBounds } from './geometry'
 import { getCircleRadius, type Coordinates, type Project } from './project'
 import { profileOrigin, projectDihedralPoint } from './dihedral'
+import { sampleConic } from './conic'
 
 export type Camera = { center: Coordinates; zoom: number }
 export type AxesMode = 'exercise' | 'none' | 'x' | 'y' | 'positive' | 'full'
@@ -53,11 +54,26 @@ export function centerCamera(camera: Camera, project: Project, showProfile = fal
     if (entity.visible === false) continue
     if (entity.type === 'point') {
       if (entity.available !== false) include(entity.at)
+    } else if (entity.type === 'label') {
+      include(entity.at)
+    } else if (entity.type === 'closed-curve') {
+      entity.vertices.forEach(include)
     } else if (entity.type === 'd-point') {
       const { elevation, plan, profile } = projectDihedralPoint(entity.coords)
       include(elevation)
       include(plan)
       if (showProfile) include([profileOrigin + profile[0], profile[1]])
+    } else if (entity.type === 'd-plane') {
+      for (const id of entity.by.points) {
+        const vertex = project.scene.entities[id]
+        if (vertex?.type !== 'd-point') continue
+        const { elevation, plan, profile } = projectDihedralPoint(vertex.coords)
+        include(elevation)
+        include(plan)
+        if (showProfile) include([profileOrigin + profile[0], profile[1]])
+      }
+    } else if (entity.type === 'conic') {
+      for (const branch of sampleConic(entity.curve)) branch.forEach(include)
     } else if (entity.type === 'circle') {
       const origin = point(entity.center)
       const radius = getCircleRadius(project, entity)

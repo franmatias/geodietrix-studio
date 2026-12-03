@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "id": "elipse-desde-excentricidad",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse a partir de su excentricidad"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "elipse",
+      "excentricidad",
+      "focos"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye una elipse horizontal de centro O, semieje mayor de 35 mm y excentricidad 3/5. Señala focos y extremos del eje menor."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          35,
+          0
+        ],
+        "label": "A"
+      },
+      "ap": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -35,
+          0
+        ],
+        "label": "A′"
+      },
+      "eje": {
+        "type": "segment",
+        "role": "data",
+        "from": "ap",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Calcular y situar los focos"
+          },
+          "instruction": {
+            "es": "Usa e = c/a. Con a = 35 mm resulta c = 21 mm. Lleva esa distancia a ambos lados de O sobre el eje mayor."
+          },
+          "hints": [
+            {
+              "es": "Aquí c es la distancia desde el centro hasta uno de los focos."
+            }
+          ],
+          "highlight": [
+            "f1",
+            "f2"
+          ],
+          "operations": [
+            {
+              "id": "op-f1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₁"
+                }
+              ]
+            },
+            {
+              "id": "op-f2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₂"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener el eje menor"
+          },
+          "instruction": {
+            "es": "Desde un foco traza el círculo auxiliar de radio 35 mm. Corta la perpendicular por O en B y B′, a 28 mm de O."
+          },
+          "hints": [
+            {
+              "es": "En los extremos del eje menor los dos radios focales son iguales a a. Aplica b² = a² − c²."
+            }
+          ],
+          "highlight": [
+            "ref",
+            "compas",
+            "b",
+            "bp",
+            "eje-menor"
+          ],
+          "operations": [
+            {
+              "id": "op-ref",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ref",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R"
+                }
+              ]
+            },
+            {
+              "id": "op-compas",
+              "type": "circle",
+              "inputs": [
+                "f2",
+                "ref"
+              ],
+              "outputs": [
+                {
+                  "id": "compas",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-bp",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "bp",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B′"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-menor",
+              "type": "segment",
+              "inputs": [
+                "bp",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-menor",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Trazar y comprobar"
+          },
+          "instruction": {
+            "es": "Introduce a = 35 y b = 28 en Cónica. Comprueba que la suma de distancias desde B a los focos es 70 mm."
+          },
+          "hints": [
+            {
+              "es": "La suma debe valer 2a en cualquier punto de la elipse."
+            }
+          ],
+          "highlight": [
+            "elipse"
+          ],
+          "operations": [
+            {
+              "id": "op-elipse",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 35,
+                "b": 28
+              },
+              "outputs": [
+                {
+                  "id": "elipse",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

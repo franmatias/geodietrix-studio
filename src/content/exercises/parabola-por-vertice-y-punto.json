@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "parabola-por-vertice-y-punto",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Parábola a partir del vértice y un punto"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "parábola",
+      "vértice",
+      "directriz",
+      "foco"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Halla el foco y la directriz de la parábola de vértice V(0, 0), eje X y abertura hacia la derecha, que pasa por P(16, 24)."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "v": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "V"
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          16,
+          24
+        ],
+        "label": "P"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Deducir la distancia focal"
+          },
+          "instruction": {
+            "es": "Sustituye P en y² = 4px: 24² = 4p × 16, así que p = 9 mm. Coloca el foco F a 9 mm del vértice."
+          },
+          "hints": [
+            {
+              "es": "El foco está en el semieje hacia el que abre la curva."
+            }
+          ],
+          "highlight": [
+            "f",
+            "eje"
+          ],
+          "operations": [
+            {
+              "id": "op-f",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  9,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F"
+                }
+              ]
+            },
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "v",
+                "f"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar la directriz y trazar"
+          },
+          "instruction": {
+            "es": "La directriz es x = −9. Traza la parábola con p = 9 y verifica que P está a 25 mm del foco y a 25 mm de la directriz."
+          },
+          "hints": [
+            {
+              "es": "El vértice es equidistante del foco y de la directriz."
+            }
+          ],
+          "highlight": [
+            "d1",
+            "d2",
+            "directriz",
+            "parabola"
+          ],
+          "operations": [
+            {
+              "id": "op-d1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -9,
+                  -38
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D₁"
+                }
+              ]
+            },
+            {
+              "id": "op-d2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -9,
+                  38
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D₂"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz",
+              "type": "line",
+              "inputs": [
+                "d1",
+                "d2"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-parabola",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "parabola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "p": 9,
+                "extent": 40
+              },
+              "outputs": [
+                {
+                  "id": "parabola",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

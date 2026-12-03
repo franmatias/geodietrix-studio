@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { localizeText, normalizeExerciseSearch } from '../domain/exercise'
+import { solidExercises } from '../content/solid-exercises'
+import { usePlayerStore } from '../stores/player'
+
+const route = useRoute()
+const { locale } = useI18n()
+const player = usePlayerStore()
+const trigger = ref<HTMLButtonElement | null>(null)
+const dialog = ref<HTMLDialogElement | null>(null)
+const input = ref<HTMLInputElement | null>(null)
+const resultsList = ref<HTMLUListElement | null>(null)
+const query = ref('')
+const entries = computed(() => [
+  ...player.exercises.map(({ id, meta }) => ({
+    url: `/ejercicio/${id}`, title: localizeText(meta.title, locale.value),
+    detail: id.startsWith('local-') ? 'Ejercicio local' : 'Banco de ejercicios',
+    keywords: [id, meta.category, ...Object.values(meta.title), ...meta.tags].join(' '),
+  })),
+  ...solidExercises.map(({ id, title, section }) => ({
+    url: `/piezas/${id}`, title, detail: section ? 'Piezas · Cortes' : 'Piezas · Construcción',
+    keywords: `${title} piezas isométrica ${section ? 'corte sección' : 'construcción'}`,
+  })),
+])
+const results = computed(() => {
+  const search = normalizeExerciseSearch(query.value.trim())
+  if (!search) return entries.value.slice(0, 8)
+  const words = search.split(/\s+/)
+  return entries.value.filter(entry => {
+    const text = normalizeExerciseSearch(entry.keywords)
+    return words.every(word => text.includes(word))
+  })
+})
+
+function openSearch() {
+  if (!dialog.value) return
+  if (!dialog.value.open) {
+    query.value = ''
+    dialog.value.showModal()
+  }
+  input.value?.focus()
+}
+function closeSearch() {
+  if (dialog.value?.open) dialog.value.close()
+}
+function focusFirstResult(activate = false) {
+  const first = resultsList.value?.querySelector('a')
+  if (activate) first?.click()
+  else first?.focus()
+}
+function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || !(event.ctrlKey || event.metaKey) ||
+    event.shiftKey || event.altKey || event.key.toLowerCase() !== 'k') return
+  event.preventDefault()
+  if (!event.repeat) openSearch()
+}
+watch(() => route.fullPath, closeSearch)
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+</script>
+
+<template>
+  <button ref="trigger" class="studio-button exercise-search-trigger" type="button" aria-label="Buscar ejercicio"
+    aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Buscar ejercicio (Ctrl+K)" @click="openSearch">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.5" /><path d="m12 12 4 4" /></svg>
+    <span>Buscar ejercicio</span><kbd aria-hidden="true">Ctrl+K</kbd>
+  </button>
+  <dialog ref="dialog" class="exercise-search-dialog" aria-labelledby="exercise-search-title"
+    @close="trigger?.focus()" @keydown.esc.stop>
+    <div class="exercise-search-heading">
+      <h2 id="exercise-search-title">Buscar ejercicio</h2>
+      <button class="studio-button" type="button" aria-label="Cerrar buscador" title="Cerrar buscador" @click="closeSearch">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+      </button>
+    </div>
+    <input ref="input" v-model="query" type="search" aria-label="Título, tema o técnica" placeholder="Título, tema o técnica…"
+      @keydown.down.prevent="focusFirstResult()" @keydown.enter.prevent="focusFirstResult(true)" />
+    <ul v-if="results.length" ref="resultsList" class="exercise-search-results" aria-label="Ejercicios encontrados">
+      <li v-for="entry in results" :key="entry.url">
+        <RouterLink :to="entry.url" @click="closeSearch">
+          <strong>{{ entry.title }}</strong><small>{{ entry.detail }}</small>
+        </RouterLink>
+      </li>
+    </ul>
+    <p v-else role="status">No hay ejercicios que coincidan con la búsqueda.</p>
+  </dialog>
+</template>

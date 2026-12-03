@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "paralela-por-punto-exterior",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Paralela a una recta por un punto exterior"
+    },
+    "category": "construcciones-fundamentales",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "paralela",
+      "escuadra",
+      "cartabón"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye por P un segmento de 40 mm paralelo a AB y orientado en el sentido de A hacia B."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          -20
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          12,
+          16
+        ],
+        "label": "B"
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -18,
+          22
+        ],
+        "label": "P"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Tomar la dirección de AB"
+          },
+          "instruction": {
+            "es": "Alinea la escuadra con AB y conserva su dirección. En el modelo, 60 mm de avance sobre AB corresponden a desplazamientos de 48 mm y 36 mm."
+          },
+          "hints": [
+            {
+              "es": "Puedes usar el cartabón como guía para deslizar la escuadra."
+            }
+          ],
+          "highlight": [
+            "h",
+            "horizontal",
+            "vertical"
+          ],
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  -20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-horizontal",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "h"
+              ],
+              "outputs": [
+                {
+                  "id": "horizontal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-vertical",
+              "type": "segment",
+              "inputs": [
+                "h",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "vertical",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Deslizar hasta P"
+          },
+          "instruction": {
+            "es": "Traza desde P en el sentido de AB y marca una longitud de 40 mm. El desplazamiento es de 32 mm en horizontal y 24 mm en vertical."
+          },
+          "hints": [
+            {
+              "es": "La longitud y la dirección se pueden comprobar con Vista y medidas."
+            }
+          ],
+          "highlight": [
+            "paralela"
+          ],
+          "operations": [
+            {
+              "id": "op-paralela",
+              "type": "parallel-segment",
+              "inputs": [
+                "a",
+                "b",
+                "p"
+              ],
+              "params": {
+                "length": 40
+              },
+              "outputs": [
+                {
+                  "id": "paralela-extremo",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                },
+                {
+                  "id": "paralela",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

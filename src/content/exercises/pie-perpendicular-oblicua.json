@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "pie-perpendicular-oblicua",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Hallar el pie de una perpendicular oblicua"
+    },
+    "category": "construcciones-fundamentales",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "perpendicular",
+      "proyección ortogonal",
+      "distancia punto recta"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Desde P, baja la perpendicular a la recta AB. Localiza su pie H y mide la distancia de P a AB."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -32,
+          -24
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          32,
+          24
+        ],
+        "label": "B"
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          16
+        ],
+        "label": "P"
+      },
+      "ab": {
+        "type": "line",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Encontrar dos puntos equidistantes"
+          },
+          "instruction": {
+            "es": "Traza una circunferencia con centro P que pase por A. En estos datos AB la corta también en B."
+          },
+          "hints": [
+            {
+              "es": "Los dos radios PA y PB miden lo mismo."
+            }
+          ],
+          "highlight": [
+            "corte",
+            "cuerda"
+          ],
+          "operations": [
+            {
+              "id": "op-corte",
+              "type": "circle",
+              "inputs": [
+                "p",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "corte",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Localizar el pie H"
+          },
+          "instruction": {
+            "es": "Encuentra el punto medio H de la cuerda AB y une P con H. El segmento PH es perpendicular a AB y mide 20 mm."
+          },
+          "hints": [
+            {
+              "es": "El radio que llega al punto medio de una cuerda es perpendicular a ella."
+            }
+          ],
+          "highlight": [
+            "h",
+            "distancia"
+          ],
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "point",
+                  "role": "result",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-distancia",
+              "type": "segment",
+              "inputs": [
+                "p",
+                "h"
+              ],
+              "outputs": [
+                {
+                  "id": "distancia",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

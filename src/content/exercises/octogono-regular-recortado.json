@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "id": "octogono-regular-recortado",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Octógono regular recortando un cuadrado"
+    },
+    "category": "poligonos",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "octógono regular",
+      "recorte",
+      "polígonos"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Obtén un octógono regular inscrito en un cuadrado de lado 72 mm. Recorta las cuatro esquinas con triángulos rectángulos isósceles iguales."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          36
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          36
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          -36
+        ],
+        "label": "C"
+      },
+      "d": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          -36
+        ],
+        "label": "D"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "cd": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "d"
+      },
+      "da": {
+        "type": "segment",
+        "role": "data",
+        "from": "d",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Calcular y marcar el primer recorte"
+          },
+          "instruction": {
+            "es": "Si x es el cateto recortado desde cada vértice, impón 72 − 2x = x√2. Resulta x = 36(2 − √2), aproximadamente 21,09 mm. Marca dos puntos en el lado superior."
+          },
+          "hints": [
+            {
+              "es": "El tramo conservado del lado del cuadrado y la hipotenusa del recorte deben medir lo mismo."
+            }
+          ],
+          "highlight": [
+            "p1",
+            "p2",
+            "medida"
+          ],
+          "operations": [
+            {
+              "id": "op-p1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14.911688245431424,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₁"
+                }
+              ]
+            },
+            {
+              "id": "op-p2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14.911688245431424,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₂"
+                }
+              ]
+            },
+            {
+              "id": "op-medida",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "p1"
+              ],
+              "outputs": [
+                {
+                  "id": "medida",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Repetir y cerrar el contorno"
+          },
+          "instruction": {
+            "es": "Repite el recorte en las otras tres esquinas y une los ocho puntos en orden."
+          },
+          "hints": [
+            {
+              "es": "Los nuevos lados alternan direcciones horizontales o verticales con direcciones de 45°."
+            }
+          ],
+          "highlight": [
+            "p3",
+            "p4",
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "lado-p1",
+            "lado-p2",
+            "lado-p3",
+            "lado-p4",
+            "lado-p5",
+            "lado-p6",
+            "lado-p7",
+            "lado-p8"
+          ],
+          "operations": [
+            {
+              "id": "op-p3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  36,
+                  14.911688245431424
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₃"
+                }
+              ]
+            },
+            {
+              "id": "op-p4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  36,
+                  -14.911688245431424
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p4",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₄"
+                }
+              ]
+            },
+            {
+              "id": "op-p5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14.911688245431424,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p5",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₅"
+                }
+              ]
+            },
+            {
+              "id": "op-p6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14.911688245431424,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p6",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₆"
+                }
+              ]
+            },
+            {
+              "id": "op-p7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -36,
+                  -14.911688245431424
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p7",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₇"
+                }
+              ]
+            },
+            {
+              "id": "op-p8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -36,
+                  14.911688245431424
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p8",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₈"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p1",
+              "type": "segment",
+              "inputs": [
+                "p1",
+                "p2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p2",
+              "type": "segment",
+              "inputs": [
+                "p2",
+                "p3"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p3",
+              "type": "segment",
+              "inputs": [
+                "p3",
+                "p4"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p4",
+              "type": "segment",
+              "inputs": [
+                "p4",
+                "p5"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p5",
+              "type": "segment",
+              "inputs": [
+                "p5",
+                "p6"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p6",
+              "type": "segment",
+              "inputs": [
+                "p6",
+                "p7"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p7",
+              "type": "segment",
+              "inputs": [
+                "p7",
+                "p8"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-p8",
+              "type": "segment",
+              "inputs": [
+                "p8",
+                "p1"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-p8",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

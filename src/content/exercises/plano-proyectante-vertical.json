@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "plano-proyectante-vertical",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Plano proyectante vertical visto de canto"
+    },
+    "category": "diedrico",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "plano proyectante vertical",
+      "alzado",
+      "trazas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa A(−34, −26, 14), B(−34, 28, 14) y C(32, 12, 48). Construye el plano β y determina en qué vista se reduce a una recta."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reconocer una proyectante"
+          },
+          "instruction": {
+            "es": "Dibuja A y B. Alterna Alzado y Planta para ver dónde coinciden."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -34,
+                  -26,
+                  14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -34,
+                  28,
+                  14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "A y B tienen el mismo alzado. La dirección AB es perpendicular al plano vertical."
+          },
+          "highlight": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Completar β"
+          },
+          "instruction": {
+            "es": "Añade C y selecciona los tres puntos para definir β. Observa el plano en Isométrica y en Alzado."
+          },
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  32,
+                  12,
+                  48
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-beta",
+              "type": "d-plane",
+              "inputs": [
+                "a",
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "beta",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "β"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Alzado es la vista de canto. En ella los alzados de A, B y C pertenecen a la traza vertical de β."
+          },
+          "highlight": [
+            "c",
+            "beta"
+          ]
+        }
+      ]
+    }
+  ]
+}

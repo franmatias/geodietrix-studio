@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { computed, effectScope, onMounted, onUnmounted, ref, watch } from 'vue'
 
 export function usePreference<T extends string | number>(key: string, fallback: T, isValid: (value: unknown) => value is T) {
   const storageKey = `geodietrix-studio:preference:${key}`
@@ -11,4 +11,36 @@ export function usePreference<T extends string | number>(key: string, fallback: 
     try { localStorage.setItem(storageKey, JSON.stringify(value)) } catch { /* The preference still applies in this tab. */ }
   })
   return preference
+}
+
+const choice = <T extends string>(key: string, fallback: T, values: readonly T[]) =>
+  usePreference(key, fallback, (value): value is T => values.includes(value as T))
+const settingsScope = effectScope(true)
+const createSettings = () => ({
+  language: choice('language', 'es', ['es', 'en']),
+  density: choice('density', 'normal', ['normal', 'large']),
+  motion: choice('motion', 'system', ['system', 'reduced', 'full']),
+  units: choice('units', 'mm', ['mm', 'cm', 'in']),
+  keyboard: choice('keyboard', 'on', ['on', 'off']),
+  grid: choice('default-grid', 'exercise', ['exercise', 'on', 'off']),
+  axes: choice('default-axes', 'exercise', ['exercise', 'none', 'x', 'y', 'positive', 'full']),
+  snap: choice('default-snap', 'exercise', ['exercise', 'on', 'off']),
+})
+let settings: ReturnType<typeof createSettings> | undefined
+export function useStudioSettings() {
+  return settings ??= settingsScope.run(createSettings)!
+}
+
+export function useReducedMotion() {
+  const { motion } = useStudioSettings()
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const system = ref(query.matches)
+  const update = (event: MediaQueryListEvent) => { system.value = event.matches }
+  onMounted(() => query.addEventListener?.('change', update))
+  onUnmounted(() => query.removeEventListener?.('change', update))
+  return computed(() => motion.value === 'reduced' || (motion.value === 'system' && system.value))
+}
+
+export function displayLength(mm: number, unit: 'mm' | 'cm' | 'in') {
+  return mm / (unit === 'cm' ? 10 : unit === 'in' ? 25.4 : 1)
 }

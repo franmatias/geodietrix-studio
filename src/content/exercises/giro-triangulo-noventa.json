@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "giro-triangulo-noventa",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Giro de 90° de un triángulo"
+    },
+    "category": "transformaciones",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "giro",
+      "rotación",
+      "ángulo recto"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Gira ABC 90° en sentido antihorario alrededor de O y construye A′B′C′."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          12,
+          8
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          12
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          24,
+          34
+        ],
+        "label": "C"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "ca": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Girar el primer radio"
+          },
+          "instruction": {
+            "es": "Traza OA y su perpendicular por O. Lleva la longitud OA al semieje girado en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "En coordenadas, el giro transforma (x, y) en (−y, x)."
+            }
+          ],
+          "highlight": [
+            "radio-a",
+            "ap",
+            "giro-a"
+          ],
+          "operations": [
+            {
+              "id": "op-radio-a",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-a",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-ap",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -8,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ap",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A′"
+                }
+              ]
+            },
+            {
+              "id": "op-giro-a",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "a",
+                "ap"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "giro-a",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Girar los otros radios"
+          },
+          "instruction": {
+            "es": "Aplica el mismo giro a B y C alrededor de O y une los tres puntos transformados."
+          },
+          "hints": [
+            {
+              "es": "El giro conserva las longitudes y el sentido de recorrido de los vértices."
+            }
+          ],
+          "highlight": [
+            "bp",
+            "giro-b",
+            "cp",
+            "giro-c",
+            "lado-ap",
+            "lado-bp",
+            "lado-cp"
+          ],
+          "operations": [
+            {
+              "id": "op-bp",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "bp",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B′"
+                }
+              ]
+            },
+            {
+              "id": "op-giro-b",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "b",
+                "bp"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "giro-b",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-cp",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -34,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "cp",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C′"
+                }
+              ]
+            },
+            {
+              "id": "op-giro-c",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "c",
+                "cp"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "giro-c",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-ap",
+              "type": "segment",
+              "inputs": [
+                "ap",
+                "bp"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-ap",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-bp",
+              "type": "segment",
+              "inputs": [
+                "bp",
+                "cp"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-bp",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-cp",
+              "type": "segment",
+              "inputs": [
+                "cp",
+                "ap"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-cp",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,10 @@ import { defineStore } from 'pinia'
 import { circularArc, midpoint } from '../domain/geometry'
 import { circleIntersection, resolveDerivedPoints } from '../domain/construction'
 import { paintDefaults, type DrawingRole, type LineStyle } from '../domain/line-style'
+import { spatialPlane } from '../domain/dihedral-plane'
+import { ConicSchema } from '../domain/conic'
+import { ClosedCurveSchema, directedUnit, enclosesArea, type DimensionMark, type DirectionMode } from '../domain/annotations'
+import { translatedProject } from '../domain/translation'
 import {
   createCircleEntity,
   createLineEntity,
@@ -30,7 +34,8 @@ import {
 
 const STORAGE_KEY = 'geodietrix-studio:project:v1'
 export const FREE_DRAFT_ID = 'draft-editor'
-type Tool = 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'arc' | 'intersect' | 'pan' | 'd-point'
+export type Tool = 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'arc' | 'intersect' | 'pan' | 'd-point' | 'd-plane' | 'conic'
+  | 'erase' | 'move' | 'label' | DirectionMode | 'closed-curve' | 'fill' | 'measure'
 
 function projectStorageKey(project: Pick<Project, 'exerciseId'>): string {
   return project.exerciseId ? `${STORAGE_KEY}:${project.exerciseId}` : STORAGE_KEY
@@ -125,6 +130,57 @@ export const useEditorStore = defineStore('editor', {
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
+    addLabel(text: string, at: Coordinates) {
+      const clean = text.trim().slice(0, 120)
+      if (!clean || !at.every(Number.isFinite)) return null
+      const id = `label-${crypto.randomUUID()}`
+      const position: [number, number] = [...at]
+      const operation = { ...createOperation('label', [], id, 'label', clean), params: { text: clean, at: position } }
+      return this.addStroke(id, { type: 'label', role: 'result', text: clean, at: position }, operation)
+    },
+    addClosedCurve(points: Coordinates[]) {
+      const parsed = ClosedCurveSchema.safeParse(points)
+      if (!parsed.success || !enclosesArea(parsed.data)) return null
+      const id = `curve-${crypto.randomUUID()}`
+      const vertices = parsed.data
+      const operation = { ...createOperation('closed-curve', [], id, 'closed-curve'), params: { vertices } }
+      return this.addStroke(id, { type: 'closed-curve', role: 'result', vertices }, operation)
+    },
+    addDirectedSegment(mode: DirectionMode, from: string, to: string, anchor: string, length: number) {
+      const [a, b, start] = [from, to, anchor].map((id) => this.project.scene.entities[id])
+      if (a?.type !== 'point' || b?.type !== 'point' || start?.type !== 'point' || a.available === false || b.available === false ||
+        start.available === false || !directedUnit(a.at, b.at, mode) || !Number.isFinite(length) || Math.abs(length) <= 1e-8) return null
+      const id = `segment-${crypto.randomUUID()}`
+      const tip = `point-${crypto.randomUUID()}`
+      const { role, style } = this.strokePaint
+      const operation: Operation = {
+        id: `op-${crypto.randomUUID()}`, type: mode, inputs: [from, to, anchor], params: { length },
+        outputs: [{ id: tip, type: 'point', role: 'aux', visible: false }, { id, type: 'segment', role, style }],
+      }
+      const segment = { ...createSegmentEntity(anchor, tip, role), style }
+      const project = {
+        ...this.project,
+        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: segment } },
+        operations: [...this.project.operations, operation],
+      }
+      this.commit({ ...project, scene: { ...project.scene, entities: resolveDerivedPoints(project) } })
+      return id
+    },
+    setSegmentMarks(id: string, side: 'from' | 'to' | 'both', mark?: DimensionMark) {
+      const entity = this.project.scene.entities[id]
+      if (entity?.type !== 'segment' || !canDeleteEntity(this.project, id)) return false
+      const marks = { ...entity.marks }
+      for (const end of side === 'both' ? ['from', 'to'] as const : [side]) {
+        if (mark) marks[end] = mark
+        else delete marks[end]
+      }
+      this.updatePresentation(id, { marks })
+      return true
+    },
+    translateEntity(id: string, delta: Coordinates) {
+      const result = translatedProject(this.project, id, delta)
+      if (result) this.commit(result)
+    },
     hasFreeDraftOperations() {
       if (this.project.exerciseId === FREE_DRAFT_ID) return this.project.operations.length > 0
       const saved = localStorage.getItem(projectStorageKey({ exerciseId: FREE_DRAFT_ID }))
@@ -209,9 +265,9 @@ export const useEditorStore = defineStore('editor', {
       this.selectedId = null
       this.segmentStartId = null
     },
-    addPoint(at: Coordinates): string {
+    addPoint(at: Coordinates, named = true): string {
       const id = `point-${crypto.randomUUID()}`
-      const label = String.fromCharCode(65 + (this.points.length % 26))
+      const label = named ? String.fromCharCode(65 + (this.points.filter(([, point]) => point.label).length % 26)) : ''
       const entities = {
         ...this.project.scene.entities,
         [id]: createPointEntity(id, label, at, 'result'),
@@ -333,6 +389,29 @@ export const useEditorStore = defineStore('editor', {
         operations: [...this.project.operations, operation],
       })
       return id
+    },
+    addDihedralPlane(points: [string, string, string]) {
+      const [a, b, c] = points.map((id) => this.project.scene.entities[id])
+      if (a?.type !== 'd-point' || b?.type !== 'd-point' || c?.type !== 'd-point' || !spatialPlane([a.coords, b.coords, c.coords])) return null
+      const id = `plane-${crypto.randomUUID()}`
+      const used = new Set(Object.values(this.project.scene.entities).flatMap((entity) => entity.type === 'd-plane' ? [entity.label] : []))
+      let index = 1
+      while (used.has(`α${index}`)) index++
+      const label = `α${index}`
+      const operation = createOperation('d-plane', points, id, 'd-plane', label)
+      this.commit({
+        ...this.project,
+        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: { type: 'd-plane', role: 'result', label, by: { points } } } },
+        operations: [...this.project.operations, operation],
+      })
+      return id
+    },
+    addConic(input: unknown) {
+      const curve = ConicSchema.safeParse(input)
+      if (!curve.success) return null
+      const id = `conic-${crypto.randomUUID()}`
+      const operation = { ...createOperation('conic', [], id, 'conic'), params: curve.data }
+      return this.addStroke(id, { type: 'conic', role: 'result', curve: curve.data }, operation)
     },
     moveDihedralPoint(id: string, coords: SpatialCoordinates) {
       const point = this.project.scene.entities[id]

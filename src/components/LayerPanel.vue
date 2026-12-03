@@ -7,6 +7,7 @@ const emit = defineEmits<{ select: [id: string]; change: [id: string, changes: P
 const roleNames: Record<Role, string> = { data: 'Datos', aux: 'Auxiliares', solution: 'Solución', result: 'Resultado' }
 const entityNames: Record<Entity['type'], string> = {
   point: 'Punto', segment: 'Segmento', line: 'Recta', ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', 'd-point': 'Punto diédrico',
+  'd-plane': 'Plano', conic: 'Cónica', 'closed-curve': 'Curva cerrada', label: 'Etiqueta',
 }
 const groups = computed(() => {
   const grouped = new Map<string, [string, Entity, string][]>()
@@ -15,7 +16,7 @@ const groups = computed(() => {
     const entries = grouped.get(name) ?? []
     const from = typeof entity.from === 'string' ? props.entities[entity.from]?.label : undefined
     const to = typeof entity.to === 'string' ? props.entities[entity.to]?.label : undefined
-    const label = entity.label || (from && to ? `${from}–${to}` : '')
+    const label = entity.type === 'label' ? entity.text : entity.label || (from && to ? `${from}-${to}` : '')
     entries.push([id, entity, `${entityNames[entity.type]}${label ? ` ${label}` : ` ${entries.length + 1}`}`])
     grouped.set(name, entries)
   }
@@ -25,8 +26,9 @@ const selected = computed(() => props.selectedId ? props.entities[props.selected
 </script>
 
 <template>
-  <details v-if="groups.length" class="layer-panel">
+  <details class="layer-panel">
     <summary>Capas y elementos</summary>
+    <p v-if="!groups.length">Aún no hay elementos.</p>
     <label v-if="selected && selectedId && selected.role !== 'data' && !selected.locked">
       Capa del elemento seleccionado
       <input :value="selected.layer ?? ''" maxlength="60" placeholder="General"

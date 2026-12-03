@@ -5,6 +5,9 @@ import { isInstrument, type Instrument } from './timeline'
 export const operationLabels: Record<Operation['type'], string> = {
   'create-point': 'Punto', midpoint: 'Punto medio', segment: 'Segmento', line: 'Recta',
   ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', intersect: 'Intersección', 'd-point': 'Punto diédrico',
+  'd-plane': 'Plano por tres puntos', conic: 'Cónica',
+  label: 'Etiqueta', 'closed-curve': 'Curva cerrada',
+  'parallel-segment': 'Segmento paralelo', 'perpendicular-segment': 'Segmento perpendicular',
 }
 export type OperationNotes = { instruction?: string; join?: boolean; instrument?: Instrument | ''; durationMs?: number }
 

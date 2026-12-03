@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "id": "tangentes-comunes-interiores-iguales",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Tangentes comunes interiores a dos circunferencias iguales"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "tangentes comunes",
+      "interiores",
+      "centro de homotecia",
+      "Tales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza las dos tangentes comunes interiores a dos circunferencias de radio 16 mm con centros O₁(−40, 0) y O₂(40, 0)."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o1": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -40,
+          0
+        ]
+      },
+      "o2": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          40,
+          0
+        ]
+      },
+      "c1": {
+        "type": "circle",
+        "role": "data",
+        "center": "o1",
+        "radius": 16
+      },
+      "c2": {
+        "type": "circle",
+        "role": "data",
+        "center": "o2",
+        "radius": 16
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Localizar el cruce de las tangentes"
+          },
+          "instruction": {
+            "es": "Halla M, punto medio de O₁O₂. Construye las circunferencias de diámetros O₁M y O₂M."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "o1",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-k1",
+              "type": "midpoint",
+              "inputs": [
+                "o1",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "k1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "K₁"
+                }
+              ]
+            },
+            {
+              "id": "op-k2",
+              "type": "midpoint",
+              "inputs": [
+                "m",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "k2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "K₂"
+                }
+              ]
+            },
+            {
+              "id": "op-aux1",
+              "type": "circle",
+              "inputs": [
+                "k1",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "aux1",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-aux2",
+              "type": "circle",
+              "inputs": [
+                "k2",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "aux2",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los radios son iguales, así que el centro de homotecia interior está en M."
+          },
+          "highlight": [
+            "m",
+            "k1",
+            "k2",
+            "aux1",
+            "aux2"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Emparejar contactos opuestos"
+          },
+          "instruction": {
+            "es": "Interseca cada circunferencia de partida con su auxiliar. Une A con B, y C con D, emparejando un contacto superior con uno inferior."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "aux1"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "intersect",
+              "inputs": [
+                "c2",
+                "aux2"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "intersect",
+              "inputs": [
+                "c1",
+                "aux1"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "intersect",
+              "inputs": [
+                "c2",
+                "aux2"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-s1",
+              "type": "line",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "s1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-s2",
+              "type": "line",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "s2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Ambas rectas pasan por M. Los radios de contacto son perpendiculares por construcción al usar los diámetros de Tales."
+          },
+          "highlight": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    }
+  ]
+}

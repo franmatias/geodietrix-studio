@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { getExerciseSolutionState, localizeText } from '../domain/exercise'
+import { getExerciseSolutionState, localizeText, normalizeExerciseSearch } from '../domain/exercise'
 import { locateOperation, solutionTimeline } from '../domain/timeline'
 import { initialCamera } from '../domain/viewport'
 import { usePlayerStore } from '../stores/player'
 import SolutionCanvas from '../components/SolutionCanvas.vue'
 import ExercisePreview from '../components/ExercisePreview.vue'
+import { useReducedMotion } from '../preferences'
 
 const player = usePlayerStore()
 const route = useRoute()
@@ -18,18 +19,17 @@ const categoryNames: Record<string, string> = {
   'construcciones-fundamentales': 'Construcciones fundamentales',
   'geometria-plana': 'Geometría plana',
   poligonos: 'Polígonos', transformaciones: 'Transformaciones', tangencias: 'Tangencias',
-  curvas: 'Curvas y arcos', diedrico: 'Sistema diédrico',
+  curvas: 'Curvas y arcos', conicas: 'Curvas cónicas', diedrico: 'Sistema diédrico',
 }
 const difficultyNames = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' }
 const categories = computed(() => [...new Set(player.exercises.map(({ meta }) => meta.category))])
 function categoryName(id: string) { return categoryNames[id] ?? id }
-const normalize = (text: string) => text.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
 const exercises = computed(() => {
-  const search = normalize(query.value.trim())
+  const search = normalizeExerciseSearch(query.value.trim())
   return player.exercises.filter((exercise) =>
     (!difficulty.value || exercise.meta.difficulty === difficulty.value) &&
     (!category.value || exercise.meta.category === category.value) &&
-    normalize([localizeText(exercise.meta.title, 'es'), ...exercise.meta.tags].join(' ')).includes(search))
+    normalizeExerciseSearch([localizeText(exercise.meta.title, 'es'), ...exercise.meta.tags].join(' ')).includes(search))
 })
 const featured = player.exercises.find(({ id }) => id === 'construcciones-mediatriz-01')
 const steps = featured?.solutions[0].steps ?? []
@@ -41,7 +41,7 @@ const operations = computed(() => position.value.operations)
 const project = computed(() => featured ? getExerciseSolutionState(featured, completed.value, undefined, operations.value) : null)
 const animated = computed(() => steps[completed.value]?.operations[operations.value - 1]?.outputs.map(({ id }) => id) ?? [])
 const camera = ref(featured ? initialCamera(featured.canvas) : { center: [0, 0] as const, zoom: 1 })
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const motion = useReducedMotion()
 const playing = ref(false)
 const end = marks.at(-1) ?? 0
 let frame = 0
@@ -63,9 +63,13 @@ function tick(now: number) {
   if (time.value >= end) pause()
   else frame = requestAnimationFrame(tick)
 }
-onMounted(() => { if (!motion.matches) play(); else time.value = end })
+onMounted(() => { if (!motion.value) play(); else time.value = end })
 onUnmounted(pause)
-watch(gallery, (value) => { pause(); if (!value && !motion.matches) play() })
+watch([gallery, motion], ([showGallery, reduce]) => {
+  pause()
+  if (reduce) time.value = end
+  else if (!showGallery) play()
+})
 </script>
 
 <template>
@@ -103,6 +107,7 @@ watch(gallery, (value) => { pause(); if (!value && !motion.matches) play() })
           <h1 v-if="gallery" id="gallery-title">Banco de ejercicios</h1>
           <h2 v-else id="gallery-title">Ejercicios interactivos</h2>
           <p>Abre una construcción para practicar y ver su solución paso a paso.</p>
+          <RouterLink class="site-button" to="/piezas/escalon">Ejercicios de piezas y cortes</RouterLink>
         </div>
         <div class="gallery-filters">
           <label class="gallery-search"><span class="sr-only">Buscar ejercicios</span><input v-model="query" type="search" placeholder="Buscar ejercicios…" /></label>

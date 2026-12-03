@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "id": "hiperbola-focos-asintotas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Hipérbola con focos y asíntotas"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "hipérbola",
+      "asíntotas",
+      "diferencia focal"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la hipérbola de centro O, eje focal horizontal, semieje real a = 24 mm y semieje conjugado b = 18 mm. Sitúa focos y asíntotas y comprueba la diferencia de distancias en un punto."
+    }
+  },
+  "canvas": {
+    "base": "cartesian",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Construir los elementos de referencia"
+          },
+          "instruction": {
+            "es": "Determina c = 30 mm. Marca los focos y traza las rectas por O de pendiente ±18/24."
+          },
+          "operations": [
+            {
+              "id": "op-f1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₁"
+                }
+              ]
+            },
+            {
+              "id": "op-f2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₂"
+                }
+              ]
+            },
+            {
+              "id": "op-r",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "r",
+                  "type": "point",
+                  "role": "result",
+                  "label": "R"
+                }
+              ]
+            },
+            {
+              "id": "op-s",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  -18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "s",
+                  "type": "point",
+                  "role": "result",
+                  "label": "S"
+                }
+              ]
+            },
+            {
+              "id": "op-as1",
+              "type": "line",
+              "inputs": [
+                "o",
+                "r"
+              ],
+              "outputs": [
+                {
+                  "id": "as1",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-as2",
+              "type": "line",
+              "inputs": [
+                "o",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "as2",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las asíntotas siguen las diagonales del rectángulo de semilados a y b."
+          },
+          "highlight": [
+            "f1",
+            "f2",
+            "r",
+            "s",
+            "as1",
+            "as2"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Representar las dos ramas"
+          },
+          "instruction": {
+            "es": "Dibuja la hipérbola centrada en (0, 0), giro 0°, a = 24, b = 18 e intervalo t = 1,4. Comprueba P(30; 13,5)."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "hyperbola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 24,
+                "b": 18,
+                "extent": 1.4
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  13.5
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las distancias focales de P son 61,5 y 13,5 mm. Su diferencia es 48 mm, igual a 2a. Las asíntotas guían las ramas."
+          },
+          "highlight": [
+            "curva",
+            "p"
+          ]
+        }
+      ]
+    }
+  ]
+}

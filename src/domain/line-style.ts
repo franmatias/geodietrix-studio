@@ -8,6 +8,7 @@ export const LineStyleSchema = z.object({
   opacity: z.number().min(0).max(1).optional(),
   fill: z.boolean().optional(),
   color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  fillColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   widthMm: z.number().min(0.1).max(2).optional(),
 }).passthrough()
 
@@ -36,8 +37,8 @@ export function strokePaint(style?: LineStyle) {
     strokeWidth: style.weight || style.widthMm !== undefined ? `${width}px` : undefined,
     strokeDasharray: style.dash === 'dashed' ? `${6 * unit} ${4 * unit}`
       : style.dash === 'dash-dot' ? `${9 * unit} ${3 * unit} ${1 * unit} ${3 * unit}` : style.dash === 'solid' ? 'none' : undefined,
-    fill: style.fill ? stroke ?? 'currentColor' : undefined,
-    fillOpacity: style.fill ? .15 : undefined,
+    fill: style.fill ? style.fillColor ?? stroke ?? 'currentColor' : undefined,
+    fillOpacity: style.fill ? (style.fillColor ? .46 : .15) : undefined,
     opacity: style.opacity,
   }
 }

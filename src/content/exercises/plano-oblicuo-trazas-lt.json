@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "id": "plano-oblicuo-trazas-lt",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazas de un plano oblicuo y su punto común"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "plano oblicuo",
+      "trazas horizontal y vertical",
+      "línea de tierra"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye α por A(−25, 25, 12), B(30, 12, −30) y C(5, −30, 37). Determina el punto común de las trazas horizontal y vertical sobre la línea de tierra."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Definir el plano oblicuo"
+          },
+          "instruction": {
+            "es": "Representa A, B y C y construye α. Selecciona el plano en el visor para ver sus trazas."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -25,
+                  25,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  30,
+                  12,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  5,
+                  -30,
+                  37
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-alpha",
+              "type": "d-plane",
+              "inputs": [
+                "a",
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "alpha",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "α"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las tres coordenadas de cada punto suman 12. La ecuación de α es x + y + z = 12."
+          },
+          "highlight": [
+            "a",
+            "b",
+            "c",
+            "alpha"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Comprobar el corte en LT"
+          },
+          "instruction": {
+            "es": "Sobre LT se cumple y = 0 y z = 0. Sitúa T con la abscisa resultante y verifica que pertenece a ambas trazas."
+          },
+          "operations": [
+            {
+              "id": "op-t",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  12,
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "T"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "T(12, 0, 0) es el punto común. En planta la traza usa el signo invertido del alejamiento, pero conserva la abscisa de T."
+          },
+          "highlight": [
+            "t"
+          ]
+        }
+      ]
+    }
+  ]
+}

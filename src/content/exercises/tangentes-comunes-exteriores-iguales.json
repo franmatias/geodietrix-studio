@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "id": "tangentes-comunes-exteriores-iguales",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Tangentes comunes exteriores a dos circunferencias iguales"
+    },
+    "category": "tangencias",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "tangentes comunes",
+      "exteriores",
+      "radios iguales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye las dos tangentes comunes exteriores a las circunferencias de radio 18 mm con centros O₁(−38, 0) y O₂(38, 0)."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o1": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -38,
+          0
+        ]
+      },
+      "o2": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          38,
+          0
+        ]
+      },
+      "c1": {
+        "type": "circle",
+        "role": "data",
+        "center": "o1",
+        "radius": 18
+      },
+      "c2": {
+        "type": "circle",
+        "role": "data",
+        "center": "o2",
+        "radius": 18
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar radios hacia el mismo lado"
+          },
+          "instruction": {
+            "es": "Sitúa los contactos superiores e inferiores a 18 mm de cada centro, sobre sus normales a la línea de centros."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -38,
+                  18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  38,
+                  18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -38,
+                  -18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  38,
+                  -18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Los radios de contacto son perpendiculares a O₁O₂ y, para cada tangente, apuntan al mismo lado."
+          },
+          "highlight": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Unir contactos correspondientes"
+          },
+          "instruction": {
+            "es": "Dibuja AB y CD como rectas y comprueba que ambas son paralelas a O₁O₂."
+          },
+          "operations": [
+            {
+              "id": "op-s1",
+              "type": "line",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "s1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-s2",
+              "type": "line",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "s2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Cada recta es perpendicular a ambos radios de contacto. No atraviesa el segmento de centros."
+          },
+          "highlight": [
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    }
+  ]
+}

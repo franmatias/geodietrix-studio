@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "parabola-foco-directriz",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Parábola a partir del foco y la directriz"
+    },
+    "category": "conicas",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "parábola",
+      "foco",
+      "directriz"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye la parábola de foco F(10, 0) y directriz x = −10. Comprueba que dos puntos de la curva equidistan del foco y de la directriz."
+    }
+  },
+  "canvas": {
+    "base": "cartesian",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "f": {
+        "type": "point",
+        "role": "data",
+        "label": "F",
+        "at": [
+          10,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -10,
+          -40
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          -10,
+          40
+        ]
+      },
+      "directriz": {
+        "type": "line",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Determinar el vértice"
+          },
+          "instruction": {
+            "es": "Marca V en el punto medio entre F y la recta directriz, sobre la perpendicular a la directriz por F."
+          },
+          "operations": [
+            {
+              "id": "op-v",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "v",
+                  "type": "point",
+                  "role": "result",
+                  "label": "V"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La distancia vértice–foco es 10 mm."
+          },
+          "highlight": [
+            "v"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir y medir"
+          },
+          "instruction": {
+            "es": "Dibuja la parábola con vértice (0, 0), giro 0°, V–F = 10 mm y semiancho 38 mm. Marca P(10, 20) y Q(22,5; −30)."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "parabola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "p": 10,
+                "extent": 38
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22.5,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Las distancias al foco y a la directriz coinciden en cada punto. Valen 20 mm en P y 32,5 mm en Q."
+          },
+          "highlight": [
+            "curva",
+            "p",
+            "q"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "id": "tangente-exterior-radios-distintos",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Tangente exterior común a dos circunferencias desiguales"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "tangente común exterior",
+      "radios desiguales",
+      "reducción"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza la tangente exterior común superior a las circunferencias de centros O₁ y O₂ y radios de 24 mm y 12 mm, separados 60 mm."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o1": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -30,
+          0
+        ],
+        "label": "O₁"
+      },
+      "o2": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          30,
+          0
+        ],
+        "label": "O₂"
+      },
+      "c1": {
+        "type": "circle",
+        "role": "data",
+        "center": "o1",
+        "radius": 24
+      },
+      "c2": {
+        "type": "circle",
+        "role": "data",
+        "center": "o2",
+        "radius": 12
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reducir el radio mayor"
+          },
+          "instruction": {
+            "es": "Dibuja una circunferencia auxiliar de radio 24 − 12 = 12 mm con centro O₁."
+          },
+          "hints": [
+            {
+              "es": "Al desplazar la futura tangente 12 mm hacia los centros, la tangente reducida pasará por O₂."
+            }
+          ],
+          "highlight": [
+            "r",
+            "reducida",
+            "centros"
+          ],
+          "operations": [
+            {
+              "id": "op-r",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "r",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R"
+                }
+              ]
+            },
+            {
+              "id": "op-reducida",
+              "type": "circle",
+              "inputs": [
+                "o1",
+                "r"
+              ],
+              "outputs": [
+                {
+                  "id": "reducida",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-centros",
+              "type": "segment",
+              "inputs": [
+                "o1",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "centros",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir la normal de tangencia"
+          },
+          "instruction": {
+            "es": "Construye la circunferencia de diámetro O₁O₂ y toma la intersección superior K con la reducida. Une O₁ con K."
+          },
+          "hints": [
+            {
+              "es": "El ángulo O₁KO₂ mide 90° por estar inscrito en una semicircunferencia."
+            }
+          ],
+          "highlight": [
+            "m",
+            "diametro",
+            "k",
+            "normal"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "o1",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-diametro",
+              "type": "circle",
+              "inputs": [
+                "m",
+                "o2"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-k",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -27.6,
+                  11.757550765359255
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "k",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K"
+                }
+              ]
+            },
+            {
+              "id": "op-normal",
+              "type": "segment",
+              "inputs": [
+                "o1",
+                "k"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Recuperar los dos puntos de contacto"
+          },
+          "instruction": {
+            "es": "Sobre O₁K lleva el radio 24 hasta T₁. Desde O₂ lleva el radio 12 paralelo a O₁K y en el mismo sentido hasta T₂. Traza la recta T₁T₂."
+          },
+          "hints": [
+            {
+              "es": "T₁T₂ es perpendicular a los dos radios y ambos centros quedan del mismo lado."
+            }
+          ],
+          "highlight": [
+            "t1",
+            "t2",
+            "radio-1",
+            "radio-2",
+            "tangente"
+          ],
+          "operations": [
+            {
+              "id": "op-t1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.2,
+                  23.51510153071851
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-t2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32.4,
+                  11.757550765359255
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "o1",
+                "t1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "o2",
+                "t2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "t1",
+                "t2"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

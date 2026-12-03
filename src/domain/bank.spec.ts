@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ExerciseSchema, getExerciseSolutionState } from './exercise'
 import { dihedralQuadrant, projectDihedralPoint } from './dihedral'
+import { resolvePlane } from './dihedral-plane'
 import { circularArc } from './geometry'
 import type { Coordinates, Entity, SpatialCoordinates } from './project'
 
@@ -21,6 +22,33 @@ const viewerIds = [
   'diedrico-simetria-vertical', 'diedrico-giro-media-vuelta-lt', 'diedrico-mismo-perfil-distinta-abscisa',
   'diedrico-proyectante-vertical-tres-alturas', 'diedrico-emparejar-proyecciones-ambiguas',
   'diedrico-rectangulo-paralelo-horizontal', 'diedrico-verdadera-magnitud-entre-puntos',
+]
+const expansionIds = [
+  'division-tercios-tales',
+  'bisectriz-angulo-oblicuo',
+  'paralela-por-punto-exterior',
+  'pie-perpendicular-oblicua',
+  'cuarta-proporcional-cuatro-longitudes',
+  'circuncentro-triangulo-acutangulo',
+  'cuadrado-desde-diagonal',
+  'trapecio-isosceles-bases-altura',
+  'octogono-regular-recortado',
+  'giro-triangulo-noventa',
+  'homotecia-negativa-triangulo',
+  'enlace-arco-angulo-recto',
+  'circunferencia-entre-paralelas',
+  'tangente-exterior-radios-distintos',
+  'arco-por-tres-puntos',
+  'elipse-circunferencias-concentricas',
+  'elipse-desde-excentricidad',
+  'parabola-por-vertice-y-punto',
+  'hiperbola-equilatera-asintotas-perpendiculares',
+  'diedrico-planta-desde-alzado-perfil',
+  'diedrico-punto-medio-en-lt',
+  'diedrico-verdadera-magnitud-segmento-horizontal',
+  'diedrico-dos-trazas-recta-oblicua',
+  'diedrico-plano-paralelo-linea-tierra',
+  'diedrico-recta-interseccion-planos-oblicuos',
 ]
 const exerciseFiles = import.meta.glob('../content/exercises/*.json', { eager: true, import: 'default' })
 function exercise(id: string) { return ExerciseSchema.parse(exerciseFiles[`../content/exercises/${id}.json`]) }
@@ -44,7 +72,10 @@ describe('construcciones del banco', () => {
   it('cubre los tres niveles de dificultad y reproduce cada paso sin perder intersecciones', () => {
     const difficulties = new Set()
     expect(nextIds).toHaveLength(15)
-    for (const id of [...addedIds, ...nextIds, ...viewerIds]) {
+    expect(new Set(expansionIds).size).toBe(25)
+    expect(new Set(expansionIds.map(id => exercise(id).meta.category)).size).toBe(8)
+    expect(new Set(expansionIds.map(id => exercise(id).meta.difficulty)).size).toBe(3)
+    for (const id of [...addedIds, ...nextIds, ...viewerIds, ...expansionIds]) {
       const item = exercise(id)
       expect(item.id).toBe(id)
       difficulties.add(item.meta.difficulty)
@@ -54,12 +85,50 @@ describe('construcciones del banco', () => {
         const entities = getExerciseSolutionState(item, index).scene.entities
         const outputIds = steps[index - 1].operations.flatMap(({ outputs }) => outputs.map(({ id }) => id))
         for (const id of outputIds) {
-          expect(entities[id]).toBeDefined()
-          expect(entities[id]).not.toMatchObject({ available: false })
+          const entity = entities[id]
+          expect(entity).toBeDefined()
+          expect(entity).not.toMatchObject({ available: false })
+          if (entity.type === 'arc') {
+            expect(circularArc(point(entities, entity.center), point(entities, entity.from), point(entities, entity.to), entity.ccw)).toBeTruthy()
+          }
+          if (entity.type === 'd-plane') expect(resolvePlane(entity, entities)).toBeTruthy()
         }
       }
     }
     expect(difficulties).toEqual(new Set(['basico', 'intermedio', 'avanzado']))
+  })
+
+  it('conserva la regularidad del octógono y sitúa los radios de la tangente sobre la normal', () => {
+    const trimmed = solution('octogono-regular-recortado')
+    const vertices = Array.from({ length: 8 }, (_, index) => point(trimmed, `p${index + 1}`))
+    for (const [index, corner] of vertices.entries()) {
+      expect(distance(corner, vertices[(index + 1) % 8])).toBeCloseTo(72 * (Math.SQRT2 - 1))
+    }
+
+    const tangent = solution('tangente-exterior-radios-distintos')
+    const [o1, o2, t1, t2] = ['o1', 'o2', 't1', 't2'].map(id => point(tangent, id))
+    expect(distance(o1, t1)).toBeCloseTo(24)
+    expect(distance(o2, t2)).toBeCloseTo(12)
+    const [dx, dy] = [t2[0] - t1[0], t2[1] - t1[1]]
+    for (const [center, contact] of [[o1, t1], [o2, t2]]) {
+      expect(dx * (contact[0] - center[0]) + dy * (contact[1] - center[1])).toBeCloseTo(0)
+    }
+  })
+
+  it('encuentra dos puntos comunes en la intersección de los planos oblicuos', () => {
+    const entities = solution('diedrico-recta-interseccion-planos-oblicuos')
+    for (const id of ['alfa', 'beta']) {
+      const entity = entities[id]
+      if (entity.type !== 'd-plane') throw new Error('Falta el plano')
+      const plane = resolvePlane(entity, entities)!
+      const horizontal = spatialPoint(entities, 'h')
+      const vertical = spatialPoint(entities, 'v')
+      expect(horizontal[2]).toBe(0)
+      expect(vertical[1]).toBe(0)
+      for (const coords of [horizontal, vertical]) {
+        expect(plane.normal.reduce((sum, component, index) => sum + component * coords[index], 0)).toBeCloseTo(plane.offset)
+      }
+    }
   })
 
   it('mantiene las longitudes del triángulo escaleno y del segmento reflejado', () => {

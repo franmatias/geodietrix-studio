@@ -1,23 +1,54 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { profileOrigin, projectDihedralPoint } from '../domain/dihedral'
+import { planeTrace, resolvePlane } from '../domain/dihedral-plane'
+import type { GeometryBounds } from '../domain/geometry'
 import type { Coordinates, Entity } from '../domain/project'
+import DrawingLabels from './DrawingLabels.vue'
 
 const props = defineProps<{
   entities: Record<string, Entity>; scale: number; selected?: string | null; excluded?: string[]
   highlighted?: string[]; display?: 'all' | 'result' | 'focus'; overlay?: boolean
-  draft?: { elevation: Coordinates; plan: Coordinates } | null; profile?: boolean; pickable?: boolean
+  draft?: { elevation: Coordinates; plan: Coordinates } | null; profile?: boolean; pickable?: boolean; bounds: GeometryBounds
 }>()
 const points = computed(() => Object.entries(props.entities).flatMap(([id, entity]) =>
   entity.type === 'd-point' && entity.visible !== false && !props.excluded?.includes(id)
     && (!props.overlay || entity.role !== 'data') && (props.display !== 'result' || entity.role !== 'aux')
     ? [{ id, entity, ...projectDihedralPoint(entity.coords) }] : [],
 ))
+const planes = computed(() => Object.entries(props.entities).flatMap(([id, entity]) => {
+  if (entity.type !== 'd-plane' || entity.visible === false || props.excluded?.includes(id) ||
+    (props.overlay && entity.role === 'data') || (props.display === 'result' && entity.role === 'aux')) return []
+  const plane = resolvePlane(entity, props.entities)
+  if (!plane) return []
+  const views = props.profile ? ['elevation', 'plan', 'profile'] as const : ['elevation', 'plan'] as const
+  const traces = views.flatMap((view) => {
+    const bounds = view === 'profile'
+      ? { ...props.bounds, minX: Math.max(props.bounds.minX, profileOrigin - 62), maxX: Math.min(props.bounds.maxX, profileOrigin + 62) }
+      : { ...props.bounds, maxX: props.profile ? Math.min(props.bounds.maxX, profileOrigin - 63) : props.bounds.maxX }
+    if (bounds.maxX <= bounds.minX) return []
+    const trace = planeTrace(plane, view, bounds)
+    if (!trace) return []
+    const [a, b] = trace
+    const label = `${view === 'elevation' ? 'v' : view === 'plan' ? 'h' : 'p'}${entity.label ?? 'α'}`
+    return [{ view, a, b, label }]
+  })
+  return [{ id, traces }]
+}))
 </script>
 
 <template>
   <g class="dihedral-geometry" pointer-events="none">
+    <DrawingLabels :entities="entities" :scale="scale" :selected="selected" :excluded="excluded"
+      :highlighted="highlighted" :display="display" :overlay="overlay" :pickable="pickable" />
     <path v-if="profile" :d="`M${profileOrigin} -68v136`" class="projection-guide" />
+    <g v-for="({ id, traces }) in planes" :key="id" :data-projection-id="id"
+      :class="{ 'projection-active': selected === id, 'projection-muted': display === 'focus' && selected !== id && !highlighted?.includes(id) }">
+      <g v-for="trace in traces" :key="trace.view" :class="`plane-trace trace-${trace.view}`">
+        <line :x1="trace.a[0]" :y1="trace.a[1]" :x2="trace.b[0]" :y2="trace.b[1]" :pointer-events="pickable ? 'stroke' : undefined" />
+        <text :x="trace.a[0] * .24 + trace.b[0] * .76" :y="-(trace.a[1] * .24 + trace.b[1] * .76) - 6 * scale" :font-size="11 * scale" transform="scale(1 -1)">{{ trace.label }}</text>
+      </g>
+    </g>
     <g v-for="({ id, entity, elevation, plan, profile: side }, index) in points" :key="id" :data-projection-id="id"
       :class="{ 'projection-selected': selected === id || highlighted?.includes(id), 'projection-active': selected === id, 'projection-muted': display === 'focus' && selected !== id && !highlighted?.includes(id) }">
       <line :x1="elevation[0]" :x2="plan[0]" :y1="elevation[1]" :y2="plan[1]" class="projection-guide" />

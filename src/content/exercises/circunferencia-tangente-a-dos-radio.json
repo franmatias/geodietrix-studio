@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "circunferencia-tangente-a-dos-radio",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Circunferencia tangente exterior a dos de igual radio"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "enlace",
+      "circunferencia tangente",
+      "radio dado"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye una circunferencia de radio 20 mm, tangente exteriormente a las de centros O₁ y O₂ y radio 20 mm. Elige la solución con centro por encima de la línea de centros. Usa las marcas A y B de 40 mm de abertura."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o1": {
+        "type": "point",
+        "role": "data",
+        "label": "O₁",
+        "at": [
+          -28,
+          0
+        ]
+      },
+      "o2": {
+        "type": "point",
+        "role": "data",
+        "label": "O₂",
+        "at": [
+          28,
+          0
+        ]
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -28,
+          40
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          28,
+          40
+        ]
+      },
+      "c1": {
+        "type": "circle",
+        "role": "data",
+        "center": "o1",
+        "radius": 20
+      },
+      "c2": {
+        "type": "circle",
+        "role": "data",
+        "center": "o2",
+        "radius": 20
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar el lugar de los centros"
+          },
+          "instruction": {
+            "es": "Desde O₁ y O₂ traza auxiliares de radio 40 mm. Elige su cruce superior S."
+          },
+          "operations": [
+            {
+              "id": "op-a1",
+              "type": "circle",
+              "inputs": [
+                "o1",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "a1",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-a2",
+              "type": "circle",
+              "inputs": [
+                "o2",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "a2",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-s",
+              "type": "intersect",
+              "inputs": [
+                "a1",
+                "a2"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "s",
+                  "type": "point",
+                  "role": "result",
+                  "label": "S"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La separación entre centros de dos circunferencias tangentes exteriormente es la suma de radios."
+          },
+          "highlight": [
+            "a1",
+            "a2",
+            "s"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir por uno de sus contactos"
+          },
+          "instruction": {
+            "es": "Halla T₁, punto medio de O₁S, y T₂, punto medio de O₂S. Traza la circunferencia centrada en S que pasa por T₁."
+          },
+          "operations": [
+            {
+              "id": "op-t1",
+              "type": "midpoint",
+              "inputs": [
+                "o1",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "t1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-t2",
+              "type": "midpoint",
+              "inputs": [
+                "o2",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "t2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-resultado",
+              "type": "circle",
+              "inputs": [
+                "s",
+                "t1"
+              ],
+              "outputs": [
+                {
+                  "id": "resultado",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "ST₁ = ST₂ = 20 mm. Cada contacto está alineado con los dos centros correspondientes."
+          },
+          "highlight": [
+            "t1",
+            "t2",
+            "resultado"
+          ]
+        }
+      ]
+    }
+  ]
+}

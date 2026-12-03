@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "id": "tangente-radio-en-punto",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Tangente a una circunferencia en uno de sus puntos"
+    },
+    "category": "tangencias",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "tangente",
+      "radio",
+      "perpendicular"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la tangente a la circunferencia de centro O en T. Usa B, que completa OT = TB sobre la prolongación del radio."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          -30,
+          0
+        ]
+      },
+      "t": {
+        "type": "point",
+        "role": "data",
+        "label": "T",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          30,
+          0
+        ]
+      },
+      "c": {
+        "type": "circle",
+        "role": "data",
+        "center": "o",
+        "radius": 30
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Construir la perpendicular al radio"
+          },
+          "instruction": {
+            "es": "Traza dos circunferencias auxiliares de centros O y B con abertura OB. Marca su intersección superior J."
+          },
+          "operations": [
+            {
+              "id": "op-radio",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "t"
+              ],
+              "outputs": [
+                {
+                  "id": "radio",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-co",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "co",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-cb",
+              "type": "circle",
+              "inputs": [
+                "b",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "cb",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-j",
+              "type": "intersect",
+              "inputs": [
+                "co",
+                "cb"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "j",
+                  "type": "point",
+                  "role": "result",
+                  "label": "J"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "J equidista de O y B, y T es el punto medio de OB."
+          },
+          "highlight": [
+            "radio",
+            "co",
+            "cb",
+            "j"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Completar la tangente"
+          },
+          "instruction": {
+            "es": "Dibuja la recta TJ y comprueba que es perpendicular a OT."
+          },
+          "operations": [
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "t",
+                "j"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Una recta perpendicular al radio por su extremo T toca la circunferencia en ese punto."
+          },
+          "highlight": [
+            "tangente"
+          ]
+        }
+      ]
+    }
+  ]
+}

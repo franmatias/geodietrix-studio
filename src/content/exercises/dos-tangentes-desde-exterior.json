@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "id": "dos-tangentes-desde-exterior",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dos tangentes desde un punto exterior"
+    },
+    "category": "tangencias",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "tangentes",
+      "punto exterior",
+      "Tales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza desde P las dos tangentes a la circunferencia de centro O y radio 24 mm."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          -26,
+          0
+        ]
+      },
+      "p": {
+        "type": "point",
+        "role": "data",
+        "label": "P",
+        "at": [
+          34,
+          0
+        ]
+      },
+      "c": {
+        "type": "circle",
+        "role": "data",
+        "center": "o",
+        "radius": 24
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Construir el diámetro de Tales"
+          },
+          "instruction": {
+            "es": "Halla M, punto medio de OP, y traza la circunferencia con centro M y radio MO."
+          },
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "o",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-tales",
+              "type": "circle",
+              "inputs": [
+                "m",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "tales",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "OP es el diámetro de la circunferencia auxiliar."
+          },
+          "highlight": [
+            "m",
+            "tales"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Encontrar ambos contactos"
+          },
+          "instruction": {
+            "es": "Marca los cruces T₁ y T₂ entre las dos circunferencias. Dibuja las rectas PT₁ y PT₂."
+          },
+          "operations": [
+            {
+              "id": "op-t1",
+              "type": "intersect",
+              "inputs": [
+                "c",
+                "tales"
+              ],
+              "branch": 0,
+              "outputs": [
+                {
+                  "id": "t1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-t2",
+              "type": "intersect",
+              "inputs": [
+                "c",
+                "tales"
+              ],
+              "branch": 1,
+              "outputs": [
+                {
+                  "id": "t2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-s1",
+              "type": "line",
+              "inputs": [
+                "p",
+                "t1"
+              ],
+              "outputs": [
+                {
+                  "id": "s1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-s2",
+              "type": "line",
+              "inputs": [
+                "p",
+                "t2"
+              ],
+              "outputs": [
+                {
+                  "id": "s2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "OT₁ y OT₂ son perpendiculares a sus respectivas tangentes, por el teorema de Tales."
+          },
+          "highlight": [
+            "t1",
+            "t2",
+            "s1",
+            "s2"
+          ]
+        }
+      ]
+    }
+  ]
+}

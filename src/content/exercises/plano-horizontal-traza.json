@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "plano-horizontal-traza",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Plano horizontal y su traza vertical"
+    },
+    "category": "diedrico",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "plano horizontal",
+      "traza vertical",
+      "cota"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye el plano α por A(−36, −18, 24), B(34, −10, 24) y C(8, 34, 24). Comprueba cómo se ve en planta y en alzado y localiza su traza vertical."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar tres puntos a la misma cota"
+          },
+          "instruction": {
+            "es": "Introduce A, B y C. Selecciona cada punto en el visor y comprueba su cota."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -36,
+                  -18,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  34,
+                  -10,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  8,
+                  34,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Todos tienen cota 24 mm."
+          },
+          "highlight": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Crear el plano y buscar su traza"
+          },
+          "instruction": {
+            "es": "Usa Plano por tres puntos sobre A, B y C. Selecciona α en el visor, activa Proyectantes y alterna Planta y Alzado."
+          },
+          "operations": [
+            {
+              "id": "op-alpha",
+              "type": "d-plane",
+              "inputs": [
+                "a",
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "alpha",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "α"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "En alzado el plano se ve de canto. Su traza vertical es paralela a LT, a cota 24 mm. No tiene traza horizontal porque no corta PH."
+          },
+          "highlight": [
+            "alpha"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -42,6 +42,31 @@ describe('portada, lienzo y autoría', () => {
     vi.unstubAllGlobals()
   })
 
+  it('abre el buscador global con el botón y Ctrl+K y navega al ejercicio filtrado', async () => {
+    running = await mountApp('/')
+    const { host, router } = running
+    const trigger = host.querySelector<HTMLButtonElement>('.exercise-search-trigger')!
+    const dialog = host.querySelector<HTMLDialogElement>('.exercise-search-dialog')!
+    const input = dialog.querySelector('input')!
+    dialog.showModal = () => { dialog.open = true }
+    dialog.close = () => { dialog.open = false }
+    trigger.click()
+    expect(dialog.open).toBe(true)
+    dialog.querySelector('button')!.click()
+    expect(dialog.open).toBe(false)
+    const shortcut = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true })
+    window.dispatchEvent(shortcut)
+    expect(shortcut.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(input)
+    input.value = 'corte transversal rebaje'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(dialog.querySelectorAll('li')).toHaveLength(1)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/piezas/corte-perfil'))
+    expect(dialog.open).toBe(false)
+  })
+
   it('muestra la demostración y el catálogo, y guarda el tema elegido', async () => {
     running = await mountApp('/')
     const { host, router } = running
@@ -62,7 +87,7 @@ describe('portada, lienzo y autoría', () => {
   it('filtra el banco y conserva el patrón al ocultar auxiliares en la solución', async () => {
     running = await mountApp('/ejercicios')
     const { host, router } = running
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(40)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(79)
     const [theme, difficulty] = host.querySelectorAll<HTMLSelectElement>('.gallery-filters select')
     theme.value = 'diedrico'
     theme.dispatchEvent(new Event('change'))
@@ -70,7 +95,7 @@ describe('portada, lienzo y autoría', () => {
     difficulty.dispatchEvent(new Event('change'))
     await nextTick()
     const cards = [...host.querySelectorAll('.exercise-card h3')].map((card) => card.textContent)
-    expect(cards).toHaveLength(5)
+    expect(cards).toHaveLength(9)
     expect(cards).toContain('Resolver la ambigüedad de dos pares de proyecciones')
     await router.push('/ejercicio/rombo-diagonal/paso/3')
     await nextTick()
@@ -129,7 +154,7 @@ describe('portada, lienzo y autoría', () => {
       manage().find(({ textContent }) => textContent === 'Eliminar')?.click()
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/editor'))
       expect(player.exercises.some(({ id }) => id === savedId)).toBe(false)
-      expect(player.exercises).toHaveLength(40)
+      expect(player.exercises).toHaveLength(79)
     } finally { confirm.mockRestore() }
   })
 
@@ -152,6 +177,205 @@ describe('portada, lienzo y autoría', () => {
     expect(host.querySelectorAll('.spatial-point')).toHaveLength(1)
     expect(host.querySelector('.spatial-coords')?.textContent).toContain('(18, -24, 35)')
     expect(host.querySelector('.drawing-canvas .projection-active')?.getAttribute('data-projection-id')).toBe(id)
+  })
+
+  it('representa un plano de ejercicio y sincroniza su selección con las trazas', async () => {
+    running = await mountApp('/ejercicio/plano-oblicuo-trazas-lt/paso/2')
+    const { host } = running
+    await vi.waitFor(() => expect(host.querySelectorAll('.spatial-study-plane')).toHaveLength(1))
+    const alpha = [...host.querySelectorAll<HTMLButtonElement>('.spatial-points button')].find((button) => button.textContent === 'α')
+    alpha?.click()
+    await nextTick()
+    expect(host.querySelector('.spatial-study-plane.is-selected')).toBeTruthy()
+    expect(host.querySelector('.solution-canvas [data-projection-id="alpha"]')?.classList.contains('projection-active')).toBe(true)
+    expect(host.querySelectorAll('.dihedral-orbit .spatial-guides line')).toHaveLength(3)
+  })
+
+  it('representa una cónica en el ejercicio y permite dibujarla desde el editor', async () => {
+    running = await mountApp('/ejercicio/hiperbola-focos-asintotas/paso/2')
+    const { host, router, editor } = running
+    const curve = host.querySelector('.solution-canvas .role-result path')?.getAttribute('d') ?? ''
+    expect(curve.match(/M/g)).toHaveLength(2)
+    await router.push('/editor')
+    await nextTick()
+    host.querySelector<HTMLButtonElement>('[aria-label="Cónica"]')?.click()
+    await nextTick()
+    const form = host.querySelector<HTMLFormElement>('[aria-label="Parámetros de la cónica"]')
+    form?.requestSubmit()
+    await nextTick()
+    expect(editor.project.operations.at(-1)?.type).toBe('conic')
+    expect(host.querySelector('.drawing-canvas .entity-conic')?.getAttribute('d')).toMatch(/Z$/)
+  })
+
+  it('permite manipular curvas y acotar los extremos desde las propiedades', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    const tool = (label: string) => host.querySelector<HTMLButtonElement>(`.tool-rail [aria-label="${label}"]`)?.click()
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    Object.defineProperty(canvas, 'setPointerCapture', { value: vi.fn() })
+    const pointer = (kind: string, x: number, y: number, target: Element = canvas) => {
+      const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+      const scale = width / 900
+      target.dispatchEvent(new MouseEvent(kind, { bubbles: true, button: 0, clientX: (x - left) / scale, clientY: (-y - top) / scale }))
+    }
+    tool('Curva cerrada')
+    pointer('pointerdown', -20, -10)
+    pointer('pointerdown', 20, -10)
+    pointer('pointerdown', 0, 25)
+    await nextTick()
+    const close = [...host.querySelectorAll<HTMLButtonElement>('button')].find((item) => item.textContent === 'Cerrar curva')
+    close?.click()
+    await nextTick()
+    const path = canvas.querySelector<SVGPathElement>('.fillable-shape')!
+    const curveId = path.getAttribute('data-path-id')!
+    expect(path.getAttribute('d')).toMatch(/C.*Z$/)
+    tool('Relleno')
+    pointer('pointerdown', 0, 0)
+    await nextTick()
+    expect(editor.project.scene.entities[curveId].style?.fill).toBe(true)
+    tool('Mover')
+    pointer('pointerdown', 0, 0, path)
+    pointer('pointermove', 8, 9)
+    pointer('pointerup', 8, 9)
+    expect(editor.project.scene.entities[curveId]).toMatchObject({ vertices: [[-12, -1], [28, -1], [8, 34]] })
+    tool('Borrar')
+    pointer('pointerdown', 8, 9, path)
+    await nextTick()
+    expect(editor.project.scene.entities[curveId]).toBeUndefined()
+    const id = editor.addSegment(editor.addPoint([-12, 0]), editor.addPoint([12, 0]))
+    await nextTick()
+    tool('Seleccionar')
+    pointer('pointerdown', 0, 0)
+    await nextTick()
+    const [initial, final, both] = host.querySelectorAll<HTMLSelectElement>('.segment-properties select')
+    function choose(field: HTMLSelectElement, value: string) {
+      field.value = value
+      field.dispatchEvent(new Event('change'))
+    }
+    choose(initial, 'dimension')
+    choose(final, 'open-arrow')
+    await nextTick()
+    expect(editor.project.scene.entities[id].marks).toEqual({ from: 'dimension', to: 'open-arrow' })
+    expect(canvas.querySelector('.segment-dimensions text')?.textContent).toBe('24 mm')
+    expect(canvas.querySelectorAll('[data-dimension-end]')).toHaveLength(2)
+    choose(both, 'diamond')
+    await nextTick()
+    expect(editor.project.scene.entities[id].marks).toEqual({ from: 'diamond', to: 'diamond' })
+    expect(canvas.querySelectorAll('[data-dimension-end] polygon')).toHaveLength(2)
+  })
+
+  it('termina segmentos relativos y confirma una cónica con clics en el lienzo', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+    const scale = width / 900
+    const clickAt = (x: number, y: number) => canvas.dispatchEvent(new MouseEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: (x - left) / scale, clientY: (-y - top) / scale,
+    }))
+    const choose = (label: string) => host.querySelector<HTMLButtonElement>(`.tool-rail [aria-label="${label}"]`)?.click()
+    editor.addSegment(editor.addPoint([-30, 0]), editor.addPoint([30, 0]))
+    await nextTick()
+    for (const [label, mode, start, end] of [
+      ['Segmento paralelo', 'parallel-segment', [-20, 20], [20, 25]],
+      ['Segmento perpendicular', 'perpendicular-segment', [40, 10], [50, 50]],
+    ] as const) {
+      choose(label)
+      clickAt(0, 0)
+      clickAt(start[0], start[1])
+      clickAt(end[0], end[1])
+      await nextTick()
+      const operation = editor.project.operations.at(-1)!
+      expect(operation.type).toBe(mode)
+      expect(operation.params?.length).toBeCloseTo(40)
+      expect(editor.tool).toBe('select')
+    }
+    choose('Cónica')
+    clickAt(3, 10)
+    await nextTick()
+    expect(canvas.querySelector('.arc-preview')).toBeTruthy()
+    clickAt(20, 20)
+    await nextTick()
+    expect(editor.project.operations.at(-1)).toMatchObject({ type: 'conic', params: { origin: [3, 10] } })
+    expect(canvas.querySelector('.entity-conic')?.getAttribute('d')).toMatch(/Z$/)
+  })
+
+  it('mide sin añadir operaciones, pliega el panel derecho y abre el lienzo en pantalla completa', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+    const scale = width / 900
+    host.querySelector<HTMLButtonElement>('[aria-label="Regla para medir"]')?.click()
+    for (const [x, y] of [[0, 0], [30, 40]]) {
+      canvas.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: (x - left) / scale, clientY: (-y - top) / scale }))
+    }
+    await nextTick()
+    expect(host.querySelector('.measurement-info')?.textContent).toContain('50 mm')
+    expect(editor.project.operations).toHaveLength(0)
+    expect(canvas.querySelector('.measurement-ruler')).toBeTruthy()
+    const toggle = host.querySelector<HTMLButtonElement>('.inspector-toggle')!
+    expect(host.querySelector('#panel-inspector .layer-panel')).toBeTruthy()
+    expect(host.querySelector('#panel-inspector .construction-log')).toBeTruthy()
+    toggle.click()
+    await nextTick()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    host.querySelector<HTMLButtonElement>('[aria-label="Pantalla completa del dibujo"]')?.click()
+    await nextTick()
+    expect(host.querySelector('.canvas-fullscreen-fallback .floating-tools')).toBeTruthy()
+    host.querySelector<HTMLButtonElement>('[aria-label="Salir de pantalla completa"]')?.click()
+    await nextTick()
+    expect(host.querySelector('.canvas-fullscreen-fallback')).toBeNull()
+  })
+
+  it('activa herramientas por tecla, mantiene los extremos limpios y redimensiona el panel', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 's' }))
+    await nextTick()
+    expect(editor.tool).toBe('segment')
+    expect(host.querySelector('.floating-tools [aria-keyshortcuts="S"]')?.getAttribute('aria-pressed')).toBe('true')
+    const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+    for (const [x, y] of [[0, 0], [30, 40]]) {
+      canvas.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: (x - left) * 900 / width, clientY: (-y - top) * 900 / width }))
+    }
+    await nextTick()
+    expect(editor.segments).toHaveLength(1)
+    expect(canvas.querySelector('.point-dot-shape')).toBeNull()
+    editor.setSegmentMarks(editor.segments[0][0], 'both', 'open-arrow')
+    await nextTick()
+    expect(canvas.querySelectorAll('.segment-dimensions polyline')).toHaveLength(2)
+    expect(canvas.querySelector('.point-dot-shape')).toBeNull()
+    const separator = host.querySelector('[aria-label="Anchura del panel derecho"]')!
+    const widthBefore = Number(separator.getAttribute('aria-valuenow'))
+    separator.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' }))
+    await nextTick()
+    expect(Number(separator.getAttribute('aria-valuenow'))).toBe(widthBefore + 2)
+  })
+
+  it('sincroniza las cuatro vistas y permite verificar un corte', async () => {
+    running = await mountApp('/piezas')
+    const { host, router } = running
+    expect(host.querySelectorAll('.solid-projection')).toHaveLength(4)
+    const front = host.querySelector('.solid-front [aria-label="Añadir bloque 1, 0, 0"]')!
+    front.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await nextTick()
+    for (const view of ['front', 'left', 'top', 'iso']) expect(host.querySelector(`.solid-${view} .solid-edge`)).toBeTruthy()
+    expect(stored.get('geodietrix-studio:solid:draft')).toBe('[[1,0,0]]')
+    await router.push('/piezas/corte-horizontal')
+    await nextTick()
+    const button = (label: string) => [...host.querySelectorAll<HTMLButtonElement>('.solid-actions button')]
+      .find(control => control.textContent === label)!
+    button('Comprobar').click()
+    await nextTick()
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('Revisa el eje')
+    button('Corte').click()
+    await nextTick()
+    expect(host.querySelector('.solid-iso .iso-cap')).toBeTruthy()
+    button('Comprobar').click()
+    await nextTick()
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('Ejercicio resuelto.')
   })
 
   it('abre el ejercicio de verdadera distancia con el visor activo y oculta H en Resultado', async () => {

@@ -2,10 +2,38 @@ import { z } from 'zod'
 import { CanvasSchema, EntitySchema, PresentationSchema, presentationOf, type Entity, type Project } from './project'
 import { LineStyleSchema } from './line-style'
 import { resolveDerivedPoints } from './construction'
+import { ConicSchema } from './conic'
+import { ClosedCurveSchema, CoordinateSchema } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
+const outputBase = z.object({ ...PresentationSchema.shape, id: z.string(), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })
+const directionalShape = {
+  id: z.string().min(1), inputs: z.tuple([z.string(), z.string(), z.string()]),
+  params: z.object({ length: z.number().refine((length) => Math.abs(length) > 1e-8) }),
+  outputs: z.tuple([outputBase.extend({ type: z.literal('point') }), outputBase.extend({ type: z.literal('segment') })]),
+}
 
 const GeometryOperationSchema = z.discriminatedUnion('type', [
+  z.object({ ...directionalShape, type: z.literal('parallel-segment') }).passthrough(),
+  z.object({ ...directionalShape, type: z.literal('perpendicular-segment') }).passthrough(),
+  z.object({
+    id: z.string().min(1), type: z.literal('label'), inputs: z.tuple([]),
+    params: z.object({ at: CoordinateSchema, text: z.string().trim().min(1).max(120) }),
+    outputs: z.tuple([outputBase.extend({ type: z.literal('label') })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1), type: z.literal('closed-curve'), inputs: z.tuple([]),
+    params: z.object({ vertices: ClosedCurveSchema }),
+    outputs: z.tuple([outputBase.extend({ type: z.literal('closed-curve') })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1), type: z.literal('d-plane'), inputs: z.tuple([z.string(), z.string(), z.string()]),
+    outputs: z.tuple([z.object({ ...PresentationSchema.shape, id: z.string(), type: z.literal('d-plane'), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1), type: z.literal('conic'), inputs: z.tuple([]), params: ConicSchema,
+    outputs: z.tuple([z.object({ ...PresentationSchema.shape, id: z.string(), type: z.literal('conic'), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })]),
+  }).passthrough(),
   z.object({
     id: z.string().min(1), type: z.literal('arc'),
     inputs: z.tuple([z.string(), z.string(), z.string()]), params: z.object({ ccw: z.boolean() }),
@@ -188,6 +216,10 @@ export const ExerciseSchema = z.object({
   }
 
   for (const [id, entity] of Object.entries(exercise.scene.entities)) {
+    if (entity.type === 'd-plane' && (new Set(entity.by.points).size !== 3 ||
+      entity.by.points.some((point) => exercise.scene.entities[point]?.type !== 'd-point'))) {
+      context.addIssue({ code: 'custom', message: `Plane "${id}" requires three distinct dihedral points`, path: ['scene', 'entities', id] })
+    }
     if (
       entity.type === 'segment' ||
       entity.type === 'line' ||
@@ -232,6 +264,9 @@ export const ExerciseSchema = z.object({
       }
 
       for (const [operationIndex, operation] of step.operations.entries()) {
+        if (operation.type === 'd-plane' && new Set(operation.inputs).size !== 3) {
+          context.addIssue({ code: 'custom', message: 'A plane requires three distinct dihedral points', path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex] })
+        }
         if (operationIds.has(operation.id)) {
           context.addIssue({
             code: 'custom',
@@ -249,6 +284,8 @@ export const ExerciseSchema = z.object({
               message: `Operation "${operation.id}" references unavailable entity "${input}"`,
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
+          } else if (operation.type === 'd-plane' && inputType !== 'd-point') {
+            context.addIssue({ code: 'custom', message: `Plane "${operation.id}" requires dihedral points`, path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex] })
           } else if (operation.type === 'intersect' && inputType !== 'circle') {
             context.addIssue({
               code: 'custom',
@@ -260,7 +297,8 @@ export const ExerciseSchema = z.object({
               operation.type === 'segment' ||
               operation.type === 'line' ||
               operation.type === 'ray' ||
-              operation.type === 'circle' || operation.type === 'arc') &&
+              operation.type === 'circle' || operation.type === 'arc' ||
+              operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') &&
             inputType !== 'point'
           ) {
             context.addIssue({
@@ -301,6 +339,10 @@ export type ExerciseStep = z.infer<typeof ExerciseStepSchema>
 export type Exercise = z.infer<typeof ExerciseSchema>
 export type LocalizedText = Record<string, string>
 
+export function normalizeExerciseSearch(text: string): string {
+  return text.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+}
+
 export function localizeText(text: LocalizedText, locale: string): string {
   return text[locale] ?? text.es ?? Object.values(text)[0] ?? ''
 }
@@ -326,9 +368,22 @@ export function getExerciseSolutionState(
 
   for (const operation of operations) {
     if (operation.type === 'midpoint' || operation.type === 'intersect') continue
+    if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') {
+      const [end, segment] = operation.outputs
+      entities[segment.id] = { ...presentationOf(segment), style: segment.style ?? operation.style, type: 'segment', role: segment.role, from: operation.inputs[2], to: end.id }
+      continue
+    }
     for (const output of operation.outputs) {
       const presentation = { ...presentationOf(output), style: output.style ?? operation.style }
-      if (operation.type === 'd-point') {
+      if (operation.type === 'label') {
+        entities[output.id] = { ...presentation, type: 'label', role: output.role, ...operation.params }
+      } else if (operation.type === 'closed-curve') {
+        entities[output.id] = { ...presentation, type: 'closed-curve', role: output.role, vertices: operation.params.vertices }
+      } else if (operation.type === 'd-plane') {
+        entities[output.id] = { ...presentation, type: 'd-plane', role: output.role, label: output.label, by: { points: operation.inputs } }
+      } else if (operation.type === 'conic') {
+        entities[output.id] = { ...presentation, type: 'conic', role: output.role, label: output.label, curve: operation.params }
+      } else if (operation.type === 'd-point') {
         entities[output.id] = { ...presentation, type: 'd-point', role: output.role, label: output.label, coords: [...operation.params.coords] }
       } else if (operation.type === 'create-point') {
         entities[output.id] = {

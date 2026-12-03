@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-planta-desde-alzado-perfil",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reconstruir la planta desde alzado y perfil"
+    },
+    "category": "diedrico",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "planta",
+      "alzado",
+      "perfil",
+      "coordenadas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "A tiene alzado (x, z) = (−24, 30) y en perfil un alejamiento de 18 mm. B tiene alzado (28, −22) y en perfil un alejamiento de −14 mm. Reconstruye sus plantas e indica el cuadrante de cada punto."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Combinar los datos de A"
+          },
+          "instruction": {
+            "es": "Toma x y cota del alzado y el alejamiento del perfil. Introduce A(−24, 18, 30). La planta queda 18 mm por debajo de la LT."
+          },
+          "hints": [
+            {
+              "es": "El perfil añade la coordenada que falta en el alzado."
+            }
+          ],
+          "highlight": [
+            "a"
+          ],
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -24,
+                  18,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trasladar los signos de B"
+          },
+          "instruction": {
+            "es": "Introduce B(28, −14, −22). Su planta queda 14 mm por encima de la LT y su alzado, por debajo. A está en el primer cuadrante y B, en el tercero."
+          },
+          "hints": [
+            {
+              "es": "En el tercer cuadrante el alejamiento y la cota son negativos."
+            }
+          ],
+          "highlight": [
+            "b"
+          ],
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  28,
+                  -14,
+                  -22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-plano-paralelo-linea-tierra",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazas de un plano paralelo a la línea de tierra"
+    },
+    "category": "diedrico",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "plano paralelo a LT",
+      "trazas",
+      "perfil"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye el plano α definido por A(−30, 0, 30), B(28, 0, 30) y C(−8, 30, 0). Identifica la dirección y separación de sus trazas respecto de la LT."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -30,
+          0,
+          30
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          28,
+          0,
+          30
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -8,
+          30,
+          0
+        ],
+        "label": "C"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Definir el plano"
+          },
+          "instruction": {
+            "es": "Selecciona A, B y C con la herramienta de plano por tres puntos. A y B pertenecen al plano vertical y definen su traza vertical."
+          },
+          "hints": [
+            {
+              "es": "La recta AB tiene cota fija y alejamiento cero."
+            }
+          ],
+          "highlight": [
+            "alfa"
+          ],
+          "operations": [
+            {
+              "id": "op-alfa",
+              "type": "d-plane",
+              "inputs": [
+                "a",
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "alfa",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "α"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Contrastar con la traza horizontal"
+          },
+          "instruction": {
+            "es": "Introduce D(18, 30, 0). La recta CD marca la traza horizontal. Las dos trazas son paralelas a la LT y distan 30 mm de ella en sus respectivas proyecciones."
+          },
+          "hints": [
+            {
+              "es": "La ecuación del plano es alejamiento + cota = 30, independiente de x."
+            }
+          ],
+          "highlight": [
+            "d"
+          ],
+          "operations": [
+            {
+              "id": "op-d",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  18,
+                  30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

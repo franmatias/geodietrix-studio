@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "id": "circuncentro-triangulo-acutangulo",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Circuncentro de un triángulo acutángulo"
+    },
+    "category": "geometria-plana",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "circuncentro",
+      "mediatrices",
+      "circunferencia circunscrita"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye la circunferencia que pasa por los tres vértices del triángulo ABC. Justifica por qué su centro queda dentro de este triángulo."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -30,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          30,
+          0
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          40
+        ],
+        "label": "C"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "ca": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Preparar dos mediatrices"
+          },
+          "instruction": {
+            "es": "Halla M, punto medio de AB, y N, punto medio de BC."
+          },
+          "hints": [
+            {
+              "es": "Basta construir las mediatrices de dos lados."
+            }
+          ],
+          "highlight": [
+            "m",
+            "n"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-n",
+              "type": "midpoint",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "n",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "N"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar el circuncentro"
+          },
+          "instruction": {
+            "es": "Levanta las perpendiculares por M y N a sus lados. Se cortan en O, a 8,75 mm por encima de AB."
+          },
+          "hints": [
+            {
+              "es": "La mediatriz de AB es vertical. Los tres ángulos de ABC son agudos y el centro queda dentro."
+            }
+          ],
+          "highlight": [
+            "o",
+            "mediatriz-ab",
+            "mediatriz-bc"
+          ],
+          "operations": [
+            {
+              "id": "op-o",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  8.75
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-ab",
+              "type": "line",
+              "inputs": [
+                "m",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-ab",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-bc",
+              "type": "line",
+              "inputs": [
+                "n",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-bc",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la circunferencia"
+          },
+          "instruction": {
+            "es": "Con centro O abre el compás hasta A y dibuja la circunferencia. Debe pasar también por B y C."
+          },
+          "hints": [
+            {
+              "es": "Cada mediatriz garantiza la igualdad de dos radios."
+            }
+          ],
+          "highlight": [
+            "circunferencia"
+          ],
+          "operations": [
+            {
+              "id": "op-circunferencia",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

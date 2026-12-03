@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "id": "cuadrado-desde-diagonal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Construir un cuadrado a partir de su diagonal"
+    },
+    "category": "poligonos",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "cuadrado",
+      "diagonales",
+      "mediatriz"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Completa el cuadrado de diagonal AC = 60 mm. Sitúa B por encima de AC."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -30,
+          0
+        ],
+        "label": "A"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          30,
+          0
+        ],
+        "label": "C"
+      },
+      "ac": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "c"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar el centro"
+          },
+          "instruction": {
+            "es": "Marca el punto medio O y levanta la perpendicular a AC por O."
+          },
+          "hints": [
+            {
+              "es": "Las diagonales del cuadrado tienen el mismo punto medio."
+            }
+          ],
+          "highlight": [
+            "o",
+            "b",
+            "eje"
+          ],
+          "operations": [
+            {
+              "id": "op-o",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Completar la segunda diagonal"
+          },
+          "instruction": {
+            "es": "Marca D por debajo de AC con OD = OB = 30 mm y une A, B, C y D."
+          },
+          "hints": [
+            {
+              "es": "Las diagonales son perpendiculares y tienen la misma longitud."
+            }
+          ],
+          "highlight": [
+            "d",
+            "lado-a",
+            "lado-b",
+            "lado-c",
+            "lado-d"
+          ],
+          "operations": [
+            {
+              "id": "op-d",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-a",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-a",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-b",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-b",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-c",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-c",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-d",
+              "type": "segment",
+              "inputs": [
+                "d",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-d",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

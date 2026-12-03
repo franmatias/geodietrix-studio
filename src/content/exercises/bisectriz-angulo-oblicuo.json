@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "bisectriz-angulo-oblicuo",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazar la bisectriz de un ángulo oblicuo"
+    },
+    "category": "construcciones-fundamentales",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "bisectriz",
+      "ángulo",
+      "equidistancia"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Halla la bisectriz interior de AOB. Los puntos A y B indican la dirección de sus lados."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          40,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          18,
+          24
+        ],
+        "label": "B"
+      },
+      "oa": {
+        "type": "ray",
+        "role": "data",
+        "from": "o",
+        "to": "a"
+      },
+      "ob": {
+        "type": "ray",
+        "role": "data",
+        "from": "o",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Igualar distancias a O"
+          },
+          "instruction": {
+            "es": "Dibuja la circunferencia de centro O que pasa por A. Corta el lado OB en C, a 40 mm de O."
+          },
+          "hints": [
+            {
+              "es": "Un punto a la misma distancia de O en el otro lado permite formar un triángulo isósceles."
+            }
+          ],
+          "highlight": [
+            "radio",
+            "c",
+            "cuerda"
+          ],
+          "operations": [
+            {
+              "id": "op-radio",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "radio",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar la bisectriz"
+          },
+          "instruction": {
+            "es": "Halla el punto medio M de AC y dibuja la semirrecta OM."
+          },
+          "hints": [
+            {
+              "es": "En el triángulo isósceles OAC, la mediana desde O divide el ángulo en dos partes iguales."
+            }
+          ],
+          "highlight": [
+            "m",
+            "bisectriz"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-bisectriz",
+              "type": "ray",
+              "inputs": [
+                "o",
+                "m"
+              ],
+              "outputs": [
+                {
+                  "id": "bisectriz",
+                  "type": "ray",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

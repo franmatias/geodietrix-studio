@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "id": "trapecio-isosceles-bases-altura",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trapecio isósceles dadas sus bases y altura"
+    },
+    "category": "poligonos",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "trapecio isósceles",
+      "bases",
+      "altura"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye un trapecio isósceles de bases de 72 mm y 40 mm y altura de 24 mm. Usa AB como base mayor."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          0
+        ],
+        "label": "B"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Colocar el eje y la altura"
+          },
+          "instruction": {
+            "es": "Marca el punto medio O de AB. Sobre la perpendicular por O sitúa O′ a 24 mm."
+          },
+          "hints": [
+            {
+              "es": "Los puntos medios de las bases están en el eje de simetría."
+            }
+          ],
+          "highlight": [
+            "o",
+            "h",
+            "altura"
+          ],
+          "operations": [
+            {
+              "id": "op-o",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O′"
+                }
+              ]
+            },
+            {
+              "id": "op-altura",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "h"
+              ],
+              "outputs": [
+                {
+                  "id": "altura",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Repartir la base menor"
+          },
+          "instruction": {
+            "es": "Sobre la paralela a AB por O′ lleva 20 mm a cada lado. Une los extremos con A y B."
+          },
+          "hints": [
+            {
+              "es": "Cada lado oblicuo tiene un avance horizontal de 16 mm desde la base mayor."
+            }
+          ],
+          "highlight": [
+            "c",
+            "d",
+            "bc",
+            "cd",
+            "da"
+          ],
+          "operations": [
+            {
+              "id": "op-c",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  20,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -20,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-bc",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "bc",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-cd",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "cd",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-da",
+              "type": "segment",
+              "inputs": [
+                "d",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "da",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

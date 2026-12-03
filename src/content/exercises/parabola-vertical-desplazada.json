@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "id": "parabola-vertical-desplazada",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Parábola vertical con vértice desplazado"
+    },
+    "category": "conicas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "parábola",
+      "traslación",
+      "eje vertical",
+      "foco"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza una parábola de eje vertical que abre hacia arriba, con vértice V(0, −28) y foco F(0, −20). Determina la directriz y dos puntos simétricos de la curva."
+    }
+  },
+  "canvas": {
+    "base": "cartesian",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "v": {
+        "type": "point",
+        "role": "data",
+        "label": "V",
+        "at": [
+          0,
+          -28
+        ]
+      },
+      "f": {
+        "type": "point",
+        "role": "data",
+        "label": "F",
+        "at": [
+          0,
+          -20
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Localizar la directriz"
+          },
+          "instruction": {
+            "es": "Marca la recta y = −36. Está 8 mm bajo V, a la misma distancia que F en sentido opuesto."
+          },
+          "operations": [
+            {
+              "id": "op-d1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -45,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D₁"
+                }
+              ]
+            },
+            {
+              "id": "op-d2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  45,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D₂"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz",
+              "type": "line",
+              "inputs": [
+                "d1",
+                "d2"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La parábola abre desde V hacia F."
+          },
+          "highlight": [
+            "d1",
+            "d2",
+            "directriz"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Girar el eje y comprobar la simetría"
+          },
+          "instruction": {
+            "es": "Con Cónica, indica vértice (0, −28), giro 90°, V–F = 8 mm y semiancho 42 mm. Marca P y Q con x = ±24 y la altura correspondiente."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "parabola",
+                "origin": [
+                  0,
+                  -28
+                ],
+                "p": 8,
+                "extent": 42,
+                "angle": 1.5707963267948966
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  -10
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  -10
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Ambos puntos quedan a 26 mm del foco y también a 26 mm de la directriz."
+          },
+          "highlight": [
+            "curva",
+            "p",
+            "q"
+          ]
+        }
+      ]
+    }
+  ]
+}

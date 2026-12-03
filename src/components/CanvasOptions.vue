@@ -23,5 +23,6 @@ const modes = [
     <div class="button-segments" role="group" aria-label="Ejes de coordenadas">
       <button v-for="mode in modes" :key="mode.value" type="button" :aria-pressed="axes === mode.value" @click="axes = mode.value">{{ mode.text }}</button>
     </div>
+    <slot />
   </div>
 </template>

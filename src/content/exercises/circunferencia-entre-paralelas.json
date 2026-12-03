@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "id": "circunferencia-entre-paralelas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Circunferencia tangente a dos paralelas"
+    },
+    "category": "tangencias",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "tangencia",
+      "rectas paralelas",
+      "radio"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Inscríbela entre dos rectas paralelas separadas 30 mm. La circunferencia debe tocar la recta superior exactamente en T."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          15
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          40,
+          15
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          -15
+        ],
+        "label": "C"
+      },
+      "d": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          40,
+          -15
+        ],
+        "label": "D"
+      },
+      "t": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          12,
+          15
+        ],
+        "label": "T"
+      },
+      "r": {
+        "type": "line",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "q": {
+        "type": "line",
+        "role": "data",
+        "from": "c",
+        "to": "d"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Levantar la normal común"
+          },
+          "instruction": {
+            "es": "Por T traza la perpendicular a ambas rectas y localiza su corte U con la inferior."
+          },
+          "hints": [
+            {
+              "es": "Los dos puntos de tangencia se alinean con el centro."
+            }
+          ],
+          "highlight": [
+            "u",
+            "normal"
+          ],
+          "operations": [
+            {
+              "id": "op-u",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  -15
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "u",
+                  "type": "point",
+                  "role": "result",
+                  "label": "U"
+                }
+              ]
+            },
+            {
+              "id": "op-normal",
+              "type": "segment",
+              "inputs": [
+                "t",
+                "u"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dividir el diámetro y dibujar"
+          },
+          "instruction": {
+            "es": "El punto medio O del segmento TU es el centro. Abre el compás hasta T y dibuja con radio 15 mm."
+          },
+          "hints": [
+            {
+              "es": "El diámetro coincide con la separación de las rectas."
+            }
+          ],
+          "highlight": [
+            "o",
+            "circunferencia"
+          ],
+          "operations": [
+            {
+              "id": "op-o",
+              "type": "midpoint",
+              "inputs": [
+                "t",
+                "u"
+              ],
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-circunferencia",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "t"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

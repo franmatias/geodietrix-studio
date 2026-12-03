@@ -48,6 +48,56 @@ describe('editor store', () => {
     expect(editor.segments).toHaveLength(1)
   })
 
+  it('recalcula segmentos paralelos y perpendiculares y conserva sus acotaciones al reproducir', () => {
+    const editor = useEditorStore()
+    const a = editor.addPoint([0, 0])
+    const b = editor.addPoint([20, 0])
+    const anchor = editor.addPoint([10, 10])
+    const parallel = editor.addDirectedSegment('parallel-segment', a, b, anchor, -12)!
+    const perpendicular = editor.addDirectedSegment('perpendicular-segment', a, b, anchor, 18)!
+    const endpoint = (id: string) => {
+      const segment = editor.project.scene.entities[id]
+      if (segment.type !== 'segment') throw new Error('Falta el segmento')
+      return editor.project.scene.entities[segment.to]
+    }
+    expect(endpoint(parallel)).toMatchObject({ at: [-2, 10], visible: false })
+    expect(endpoint(perpendicular)).toMatchObject({ at: [10, 28] })
+    editor.setSegmentMarks(parallel, 'to', 'dimension')
+    editor.setSegmentMarks(parallel, 'from', 'arrow')
+    expect(editor.project.scene.entities[parallel].marks).toEqual({ to: 'dimension', from: 'arrow' })
+    editor.movePoint(b, [0, 20])
+    expect(endpoint(parallel)).toMatchObject({ at: [10, -2] })
+    expect(endpoint(perpendicular)).toMatchObject({ at: [-8, 10] })
+    const exercise = recordExercise(editor.project, {}, 'Direcciones', 'Dibuja los dos segmentos.', {})
+    const solved = getExerciseSolutionState(exercise, exercise.solutions[0].steps.length)
+    expect(solved.scene.entities).toEqual(editor.project.scene.entities)
+    editor.deleteEntity(a)
+    expect(editor.project.scene.entities[parallel]).toBeUndefined()
+    expect(editor.project.scene.entities[perpendicular]).toBeUndefined()
+    editor.undo()
+    expect(editor.project.scene.entities[parallel].marks?.to).toBe('dimension')
+  })
+
+  it('mueve curvas, etiquetas y segmentos en una operación sin perder el estilo', () => {
+    const editor = useEditorStore()
+    const a = editor.addPoint([0, 0])
+    const b = editor.addPoint([15, 0])
+    const line = editor.addSegment(a, b)
+    const label = editor.addLabel('Detalle A', [0, 10])!
+    const curve = editor.addClosedCurve([[0, 0], [20, 0], [10, 20]])!
+    editor.updatePresentation(curve, { style: { color: '#0369a1', widthMm: .8, fill: true, fillColor: '#dc2626' } })
+    editor.translateEntity(curve, [2, 3])
+    editor.translateEntity(label, [2, 3])
+    editor.translateEntity(line, [2, 3])
+    expect(editor.project.scene.entities[a]).toMatchObject({ at: [2, 3] })
+    expect(editor.project.scene.entities[b]).toMatchObject({ at: [17, 3] })
+    expect(editor.project.scene.entities[curve]).toMatchObject({ vertices: [[2, 3], [22, 3], [12, 23]], style: { fillColor: '#dc2626', widthMm: .8 } })
+    const saved = recordExercise(editor.project, {}, 'Detalle', 'Completa el detalle A.', {})
+    const scene = getExerciseSolutionState(saved, saved.solutions[0].steps.length).scene.entities
+    expect(scene[label]).toMatchObject({ text: 'Detalle A', at: [2, 13] })
+    expect(scene[curve]).toMatchObject({ vertices: [[2, 3], [22, 3], [12, 23]], style: { fillColor: '#dc2626', widthMm: .8 } })
+  })
+
   it('aplica al trazo seleccionado, conserva su apariencia al reproducirlo y permite deshacer', () => {
     const editor = useEditorStore()
     const a = editor.addPoint([-12, 0])

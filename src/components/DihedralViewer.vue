@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { dihedralQuadrant } from '../domain/dihedral'
 import { spatialProjector, spatialViews, type Orbit } from '../domain/dihedral-camera'
 import type { Entity, SpatialCoordinates } from '../domain/project'
+import { planeTrace, resolvePlane } from '../domain/dihedral-plane'
 
 const props = defineProps<{ entities: Record<string, Entity>; selected: string | null }>()
 const emit = defineEmits<{ select: [id: string] }>()
@@ -29,6 +30,16 @@ function projected(point: SpatialCoordinates) {
 }
 const markers = computed(() => points.value.map((point) => ({ ...point, ...projected(point.coords) }))
   .sort((a, b) => a.depth - b.depth))
+const studyPlanes = computed(() => Object.entries(props.entities).flatMap(([id, entity]) => {
+  if (entity.type !== 'd-plane' || entity.visible === false) return []
+  const plane = resolvePlane(entity, props.entities)
+  if (!plane) return []
+  const corners = plane.points.map(projected)
+  return [{ id, label: entity.label ?? 'Plano', plane,
+    polygon: corners.map(({ x, y }) => `${x},${y}`).join(' '),
+    x: corners.reduce((sum, p) => sum + p.x / 3, 0), y: corners.reduce((sum, p) => sum + p.y / 3, 0),
+    depth: corners.reduce((sum, p) => sum + p.depth / 3, 0) }]
+}).sort((a, b) => a.depth - b.depth))
 const planes = computed(() => {
   const n = limit.value
   const items: { id: string; coords: SpatialCoordinates[]; anchor: SpatialCoordinates }[] = [
@@ -54,6 +65,19 @@ function line(a: SpatialCoordinates, b: SpatialCoordinates) {
 }
 const ground = computed(() => line([-limit.value, 0, 0], [limit.value, 0, 0]))
 const selectedPoint = computed(() => points.value.find(({ id }) => id === props.selected))
+const selectedPlane = computed(() => studyPlanes.value.find(({ id }) => id === props.selected))
+const spatialTraces = computed(() => {
+  if (!selectedPlane.value) return []
+  const n = limit.value
+  const { plane } = selectedPlane.value
+  const bounds = { minX: -n, maxX: n, minY: -n, maxY: n }
+  const traces = [
+    { id: 'PH', segment: planeTrace(plane, 'plan', bounds)?.map(([x, y]) => [x, -y, 0] as const) },
+    { id: 'PV', segment: planeTrace(plane, 'elevation', bounds)?.map(([x, z]) => [x, 0, z] as const) },
+    { id: 'PP', segment: planeTrace(plane, 'profile', bounds, 0)?.map(([y, z]) => [0, y, z] as const) },
+  ]
+  return traces.flatMap(({ id, segment }) => segment ? [{ id, ...line(segment[0], segment[1]) }] : [])
+})
 const guides = computed(() => {
   if (!selectedPoint.value) return []
   const { coords } = selectedPoint.value
@@ -135,6 +159,12 @@ function centerView() {
           <circle :cx="guide.end.x" :cy="guide.end.y" r="3" />
           <text :x="guide.end.x + 5" :y="guide.end.y + 11">{{ guide.label }}</text>
         </g>
+        <line v-for="trace in spatialTraces" :key="trace.id" :class="`guide-${trace.id}`"
+          :x1="trace.x1" :y1="trace.y1" :x2="trace.x2" :y2="trace.y2" />
+      </g>
+      <g v-for="face in studyPlanes" :key="face.id" :class="['spatial-study-plane', { 'is-selected': selected === face.id }]">
+        <polygon :points="face.polygon" @pointerdown.stop @click="emit('select', face.id)" />
+        <text :x="face.x" :y="face.y">{{ face.label }}</text>
       </g>
       <g v-for="marker in markers" :key="marker.id" :class="['spatial-point', { 'is-selected': selected === marker.id }]"
         @pointerdown.stop @click="emit('select', marker.id)">
@@ -143,9 +173,12 @@ function centerView() {
         <text :x="marker.x + 8" :y="marker.y - 7">{{ marker.label }}</text>
       </g>
     </svg>
-    <div v-if="points.length" class="spatial-points" role="group" aria-label="Seleccionar punto en el visor">
+    <div v-if="points.length || studyPlanes.length" class="spatial-points" role="group" aria-label="Seleccionar elemento en el visor">
       <button v-for="point in points" :key="point.id" class="studio-button" type="button" :aria-pressed="selected === point.id"
         @click="emit('select', point.id)">{{ point.label }}</button>
+      <button v-for="face in studyPlanes" :key="face.id" class="studio-button" type="button" :aria-pressed="selected === face.id"
+        @click="emit('select', face.id)">{{ face.label }}</button>
+      <span v-if="selectedPlane" class="spatial-coords">{{ selectedPlane.label }} · Trazas del plano</span>
       <span v-if="selectedPoint" class="spatial-coords">{{ selectedPoint.label }} ({{ selectedPoint.coords.map((value) => Number(value.toFixed(2))).join(', ') }}) mm
         · {{ dihedralQuadrant(selectedPoint.coords) ? `Cuadrante ${dihedralQuadrant(selectedPoint.coords)}` : 'En un plano de proyección' }}</span>
     </div>

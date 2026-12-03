@@ -33,7 +33,7 @@ function noteFor(id: string) { return notes[id] ??= {} }
 const straight = instrumentOptions.filter(({ id }) => id !== 'compass')
 function options(type: Operation['type']) {
   if (type === 'circle' || type === 'arc') return instrumentOptions.filter(({ id }) => id === 'compass')
-  if (type === 'segment' || type === 'line' || type === 'ray') return straight
+  if (type === 'segment' || type === 'line' || type === 'ray' || type === 'parallel-segment' || type === 'perpendicular-segment') return straight
   return instrumentOptions.filter(({ id }) => id === 'pencil')
 }
 </script>
@@ -49,7 +49,7 @@ function options(type: Operation['type']) {
         <li v-for="(operation, index) in operations" :key="operation.id">
           <strong>{{ operationLabels[operation.type] }} {{ operation.outputs[0]?.label }}</strong>
           <label>Instrucción <input v-model.trim="noteFor(operation.id).instruction" maxlength="300" /></label>
-          <label>Instrumento
+          <label v-if="operation.type !== 'conic' && operation.type !== 'd-plane'">Instrumento
             <select v-model="noteFor(operation.id).instrument"><option :value="undefined">Automático</option>
               <option v-for="item in options(operation.type)" :key="item.id" :value="item.id">{{ item.label }}</option>
             </select>

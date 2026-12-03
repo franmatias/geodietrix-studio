@@ -1,11 +1,13 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
-import EditorView from './views/EditorView.vue'
 import HomeView from './views/HomeView.vue'
+
+const EditorView = () => import('./views/EditorView.vue')
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/ejercicios', name: 'exercises', component: HomeView },
   { path: '/editor/:id?', name: 'editor', component: EditorView },
+  { path: '/piezas/:id?', name: 'pieces', component: () => import('./views/SolidStudioView.vue') },
   { path: '/ejercicio/:id/paso/:step(\\d+)?', component: EditorView },
   { path: '/ejercicio/:id', component: EditorView },
 ]

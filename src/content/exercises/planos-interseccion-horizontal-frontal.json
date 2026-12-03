@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "id": "planos-interseccion-horizontal-frontal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Intersección de un plano horizontal y uno frontal"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "intersección de planos",
+      "plano frontal",
+      "plano horizontal",
+      "recta paralela a LT"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye α de cota 20 mm y β de alejamiento 10 mm. Usa P(−34, 10, 20) y Q(34, 10, 20) como puntos comunes. Añade A(−10, −30, 20) para α y B(0, 10, −32) para β. Describe su recta de intersección."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "axes": {
+      "show": true,
+      "labels": true
+    },
+    "view": {
+      "center": [
+        35,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el plano horizontal"
+          },
+          "instruction": {
+            "es": "Marca P, Q y A. Define α por los tres puntos."
+          },
+          "operations": [
+            {
+              "id": "op-p",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -34,
+                  10,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  34,
+                  10,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            },
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -10,
+                  -30,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-alpha",
+              "type": "d-plane",
+              "inputs": [
+                "p",
+                "q",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "alpha",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "α"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Todos los puntos de α tienen cota 20 mm."
+          },
+          "highlight": [
+            "p",
+            "q",
+            "a",
+            "alpha"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el plano frontal y comparar"
+          },
+          "instruction": {
+            "es": "Añade B y define β por P, Q y B. Gira la escena y alterna la selección de los dos planos. Localiza la recta común que pasa por P y Q."
+          },
+          "operations": [
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  0,
+                  10,
+                  -32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-beta",
+              "type": "d-plane",
+              "inputs": [
+                "p",
+                "q",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "beta",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "β"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "La intersección conserva y = 10 y z = 20 para cualquier x. Por eso es paralela a LT. El perfil reduce toda esa recta a un punto."
+          },
+          "highlight": [
+            "b",
+            "beta"
+          ]
+        }
+      ]
+    }
+  ]
+}

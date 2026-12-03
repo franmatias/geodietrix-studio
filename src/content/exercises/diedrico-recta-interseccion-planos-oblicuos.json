@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-recta-interseccion-planos-oblicuos",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Recta de intersección por trazas de dos planos"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "planos oblicuos",
+      "recta de intersección",
+      "trazas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye α con A(−30, 0, 30), B(28, 0, 30) y C(−8, 30, 0), y β con D(−10, −16, 0), E(−10, 38, 0) y F(25, 0, 35). Localiza dos puntos comunes que definan su recta de intersección."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -30,
+          0,
+          30
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          28,
+          0,
+          30
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -8,
+          30,
+          0
+        ],
+        "label": "C"
+      },
+      "d": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -10,
+          -16,
+          0
+        ],
+        "label": "D"
+      },
+      "e": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -10,
+          38,
+          0
+        ],
+        "label": "E"
+      },
+      "f": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          25,
+          0,
+          35
+        ],
+        "label": "F"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Construir los dos planos"
+          },
+          "instruction": {
+            "es": "Define α y β por sus tres puntos y activa las trazas en el visor. Sus ecuaciones son y + z = 30 y z = x + 10, respectivamente."
+          },
+          "hints": [
+            {
+              "es": "Usa y para el alejamiento y z para la cota."
+            }
+          ],
+          "highlight": [
+            "alfa",
+            "beta"
+          ],
+          "operations": [
+            {
+              "id": "op-alfa",
+              "type": "d-plane",
+              "inputs": [
+                "a",
+                "b",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "alfa",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "α"
+                }
+              ]
+            },
+            {
+              "id": "op-beta",
+              "type": "d-plane",
+              "inputs": [
+                "d",
+                "e",
+                "f"
+              ],
+              "outputs": [
+                {
+                  "id": "beta",
+                  "type": "d-plane",
+                  "role": "result",
+                  "label": "β"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Cruzar las trazas horizontales"
+          },
+          "instruction": {
+            "es": "En el plano horizontal z = 0. Por tanto y = 30 en α y x = −10 en β. Sitúa H(−10, 30, 0)."
+          },
+          "hints": [
+            {
+              "es": "H pertenece simultáneamente al plano horizontal, a α y a β."
+            }
+          ],
+          "highlight": [
+            "h"
+          ],
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -10,
+                  30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "H"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Cruzar las trazas verticales"
+          },
+          "instruction": {
+            "es": "En el plano vertical y = 0, así que z = 30 y x = 20. Sitúa V(20, 0, 30). Une o alinea sus proyecciones con las de H para identificar la recta en cada vista."
+          },
+          "hints": [
+            {
+              "es": "Dos puntos comunes distintos determinan la recta de intersección."
+            }
+          ],
+          "highlight": [
+            "v"
+          ],
+          "operations": [
+            {
+              "id": "op-v",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  20,
+                  0,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "v",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "V"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

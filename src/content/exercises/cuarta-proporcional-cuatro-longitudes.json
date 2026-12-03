@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "id": "cuarta-proporcional-cuatro-longitudes",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Construir la cuarta proporcional"
+    },
+    "category": "geometria-plana",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "proporcionalidad",
+      "semejanza",
+      "Tales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Dados OA = 24 mm, OB = 36 mm y OC = 32 mm, construye OD de modo que OA/OB = OC/OD. A y B están en un lado del ángulo y C en el otro."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        15,
+        16
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          24,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          0
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          32
+        ],
+        "label": "C"
+      },
+      "ob": {
+        "type": "ray",
+        "role": "data",
+        "from": "o",
+        "to": "b"
+      },
+      "oc": {
+        "type": "ray",
+        "role": "data",
+        "from": "o",
+        "to": "c"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Preparar el triángulo de referencia"
+          },
+          "instruction": {
+            "es": "Une A con C para formar el triángulo OAC."
+          },
+          "hints": [
+            {
+              "es": "Los dos triángulos deben compartir el ángulo en O."
+            }
+          ],
+          "highlight": [
+            "referencia"
+          ],
+          "operations": [
+            {
+              "id": "op-referencia",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "referencia",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir el triángulo semejante"
+          },
+          "instruction": {
+            "es": "Traza por B la paralela a AC. Su intersección con el otro lado es D. Verifica que OD = 36 × 32 / 24 = 48 mm."
+          },
+          "hints": [
+            {
+              "es": "La razón de ampliación es OB/OA = 1,5."
+            }
+          ],
+          "highlight": [
+            "d",
+            "paralela",
+            "cuarta"
+          ],
+          "operations": [
+            {
+              "id": "op-d",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  48
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela",
+              "type": "segment",
+              "inputs": [
+                "b",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-cuarta",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "d"
+              ],
+              "outputs": [
+                {
+                  "id": "cuarta",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

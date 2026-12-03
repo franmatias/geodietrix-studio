@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "id": "enlace-arco-angulo-recto",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Redondear una esquina con un arco de radio dado"
+    },
+    "category": "tangencias",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "enlace",
+      "redondeo",
+      "tangencia",
+      "arco"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Enlaza los lados del ángulo recto BAC con un arco interior de radio 16 mm. Marca sus dos puntos de tangencia."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          48,
+          0
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          48
+        ],
+        "label": "C"
+      },
+      "ab": {
+        "type": "ray",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "ac": {
+        "type": "ray",
+        "role": "data",
+        "from": "a",
+        "to": "c"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar las tangencias y el centro"
+          },
+          "instruction": {
+            "es": "Marca T₁ a 16 mm de A sobre AB y T₂ a 16 mm sobre AC. Las perpendiculares por T₁ y T₂ se cruzan en O."
+          },
+          "hints": [
+            {
+              "es": "Cada radio de tangencia es perpendicular a su lado."
+            }
+          ],
+          "highlight": [
+            "t1",
+            "t2",
+            "o",
+            "radio-1",
+            "radio-2"
+          ],
+          "operations": [
+            {
+              "id": "op-t1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-t2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-o",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "t1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "t2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el enlace"
+          },
+          "instruction": {
+            "es": "Con centro O, traza el arco menor de T₁ a T₂ en sentido horario."
+          },
+          "hints": [
+            {
+              "es": "Los dos radios delimitan un cuarto de circunferencia."
+            }
+          ],
+          "highlight": [
+            "enlace"
+          ],
+          "operations": [
+            {
+              "id": "op-enlace",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "t1",
+                "t2"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "enlace",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

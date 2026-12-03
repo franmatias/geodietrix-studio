@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "id": "elipse-circunferencias-concentricas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse por circunferencias concéntricas"
+    },
+    "category": "conicas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "elipse",
+      "círculos auxiliares",
+      "ejes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza una elipse de semiejes 36 mm y 20 mm con el método de las circunferencias concéntricas. Obtén al menos cuatro puntos fuera de los ejes."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          20
+        ],
+        "label": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Preparar los círculos auxiliares"
+          },
+          "instruction": {
+            "es": "Dibuja dos circunferencias de centro O y radios OA y OB. Sobre el radio de 45° marca C en la exterior y D en la interior."
+          },
+          "hints": [
+            {
+              "es": "Toma ambas intersecciones sobre el mismo radio."
+            }
+          ],
+          "highlight": [
+            "mayor",
+            "menor",
+            "c",
+            "d",
+            "radio"
+          ],
+          "operations": [
+            {
+              "id": "op-mayor",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "mayor",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-menor",
+              "type": "circle",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "menor",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-c",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.45584412271571,
+                  25.45584412271571
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "c",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-d",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14.14213562373095,
+                  14.14213562373095
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "d",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-radio",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "radio",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Combinar la abscisa con la ordenada"
+          },
+          "instruction": {
+            "es": "Cruza la vertical por C y la horizontal por D para obtener P₁. Refleja ese punto respecto de los ejes para obtener tres más."
+          },
+          "hints": [
+            {
+              "es": "Usa la componente horizontal del círculo mayor y la vertical del menor."
+            }
+          ],
+          "highlight": [
+            "p1",
+            "vertical",
+            "horizontal",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "operations": [
+            {
+              "id": "op-p1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.45584412271571,
+                  14.14213562373095
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₁"
+                }
+              ]
+            },
+            {
+              "id": "op-vertical",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "p1"
+              ],
+              "outputs": [
+                {
+                  "id": "vertical",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-horizontal",
+              "type": "segment",
+              "inputs": [
+                "d",
+                "p1"
+              ],
+              "outputs": [
+                {
+                  "id": "horizontal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-p2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.45584412271571,
+                  14.14213562373095
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₂"
+                }
+              ]
+            },
+            {
+              "id": "op-p3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.45584412271571,
+                  -14.14213562373095
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₃"
+                }
+              ]
+            },
+            {
+              "id": "op-p4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.45584412271571,
+                  -14.14213562373095
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p4",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P₄"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Completar la elipse"
+          },
+          "instruction": {
+            "es": "Repite el cruce con más radios o usa la herramienta Cónica con a = 36 y b = 20 para trazar el contorno."
+          },
+          "hints": [
+            {
+              "es": "El contorno debe atravesar los puntos y los extremos de ambos semiejes."
+            }
+          ],
+          "highlight": [
+            "elipse"
+          ],
+          "operations": [
+            {
+              "id": "op-elipse",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 36,
+                "b": 20
+              },
+              "outputs": [
+                {
+                  "id": "elipse",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

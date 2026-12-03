@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-punto-medio-en-lt",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Punto medio de un segmento sobre la línea de tierra"
+    },
+    "category": "diedrico",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "punto medio",
+      "línea de tierra",
+      "segmento espacial"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "A(−36, −20, 12) y B(28, 20, −12) son los extremos de un segmento. Halla su punto medio M en planta y alzado e indica dónde queda en el espacio."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar los extremos en las vistas"
+          },
+          "instruction": {
+            "es": "Introduce A(−36, −20, 12) y B(28, 20, −12). Observa que los dos extremos tienen alejamientos opuestos y cotas opuestas."
+          },
+          "hints": [
+            {
+              "es": "En alzado se compara la cota. En planta se compara el alejamiento."
+            }
+          ],
+          "highlight": [
+            "a",
+            "b"
+          ],
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -36,
+                  -20,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  28,
+                  20,
+                  -12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Hallar el punto medio"
+          },
+          "instruction": {
+            "es": "Promedia las tres coordenadas para obtener M(−4, 0, 0). Su planta y su alzado coinciden sobre la LT en x = −4. En perfil cae en el origen."
+          },
+          "hints": [
+            {
+              "es": "Si cota y alejamiento son cero, el punto pertenece a ambos planos principales."
+            }
+          ],
+          "highlight": [
+            "m"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -4,
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

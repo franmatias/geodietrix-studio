@@ -16,7 +16,7 @@ const frame = computed(() => viewport(initialCamera(project.value.canvas), { wid
   <svg :viewBox="frame.viewBox" class="exercise-preview" aria-hidden="true">
     <g transform="scale(1 -1)">
       <DrawingPaper :setup="project.canvas" :bounds="frame.bounds" :scale="frame.scale" :grid="!!project.canvas.grid" />
-      <DihedralGeometry v-if="project.canvas.base === 'ground-line'" :entities="project.scene.entities" :scale="frame.scale" />
+      <DihedralGeometry v-if="project.canvas.base === 'ground-line'" :entities="project.scene.entities" :scale="frame.scale" :bounds="frame.bounds" />
       <SolutionGeometry v-else :project="project" :bounds="frame.bounds" :scale="frame.scale" />
     </g>
   </svg>

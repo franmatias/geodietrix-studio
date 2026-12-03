@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "id": "homotecia-negativa-triangulo",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Homotecia de razón negativa"
+    },
+    "category": "transformaciones",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "homotecia",
+      "semejanza",
+      "razón negativa"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Transforma ABC por homotecia de centro O y razón −3/2. Construye el triángulo imagen y compara sus lados con los del original."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          12,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          32,
+          8
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          16,
+          24
+        ],
+        "label": "C"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      },
+      "bc": {
+        "type": "segment",
+        "role": "data",
+        "from": "b",
+        "to": "c"
+      },
+      "ca": {
+        "type": "segment",
+        "role": "data",
+        "from": "c",
+        "to": "a"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar las rectas de transformación"
+          },
+          "instruction": {
+            "es": "Traza las rectas OA, OB y OC. Las imágenes quedan al otro lado de O."
+          },
+          "hints": [
+            {
+              "es": "El signo negativo cambia el sentido del vector respecto de O."
+            }
+          ],
+          "highlight": [
+            "trayectoria-a",
+            "trayectoria-b",
+            "trayectoria-c"
+          ],
+          "operations": [
+            {
+              "id": "op-trayectoria-a",
+              "type": "line",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "trayectoria-a",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-trayectoria-b",
+              "type": "line",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "trayectoria-b",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-trayectoria-c",
+              "type": "line",
+              "inputs": [
+                "o",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "trayectoria-c",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Aplicar la razón a cada vértice"
+          },
+          "instruction": {
+            "es": "Multiplica cada distancia al centro por 3/2 en el sentido contrario y une A′, B′ y C′."
+          },
+          "hints": [
+            {
+              "es": "Los lados correspondientes son paralelos y cada lado imagen mide 1,5 veces el original."
+            }
+          ],
+          "highlight": [
+            "ap",
+            "bp",
+            "cp",
+            "lado-ap",
+            "lado-bp",
+            "lado-cp"
+          ],
+          "operations": [
+            {
+              "id": "op-ap",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ap",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A′"
+                }
+              ]
+            },
+            {
+              "id": "op-bp",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -48,
+                  -12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "bp",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B′"
+                }
+              ]
+            },
+            {
+              "id": "op-cp",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "cp",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C′"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-ap",
+              "type": "segment",
+              "inputs": [
+                "ap",
+                "bp"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-ap",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-bp",
+              "type": "segment",
+              "inputs": [
+                "bp",
+                "cp"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-bp",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-cp",
+              "type": "segment",
+              "inputs": [
+                "cp",
+                "ap"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-cp",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

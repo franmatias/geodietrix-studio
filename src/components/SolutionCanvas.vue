@@ -79,6 +79,7 @@ function wheel(event: WheelEvent) {
     <g transform="scale(1 -1)">
       <DrawingPaper :setup="project.canvas" :bounds="frame.bounds" :scale="frame.scale" :grid="grid" :axes="axes" />
       <DihedralGeometry v-if="project.canvas.base === 'ground-line'" :entities="project.scene.entities"
+        :bounds="frame.bounds"
         :scale="frame.scale" :profile="profile" :highlighted="highlighted" :display="display"
         :selected="selected" :pickable="interactive"
         :excluded="progress <= 0 ? animatedIds : []" />

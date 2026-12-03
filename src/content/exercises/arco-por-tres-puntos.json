@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "arco-por-tres-puntos",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Arco circular que pasa por tres puntos"
+    },
+    "category": "curvas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "arco de tres puntos",
+      "mediatriz",
+      "cuerda"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja un arco circular desde A hasta C que pase por B. Los tres puntos se dan en el dibujo."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -35,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          25
+        ],
+        "label": "B"
+      },
+      "c": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          35,
+          0
+        ],
+        "label": "C"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar el centro"
+          },
+          "instruction": {
+            "es": "Construye las mediatrices de AC y AB. Se cortan en O, 12 mm por debajo de AC."
+          },
+          "hints": [
+            {
+              "es": "El centro equidista de los extremos de cualquier cuerda."
+            }
+          ],
+          "highlight": [
+            "m",
+            "n",
+            "o",
+            "mediatriz-ac",
+            "mediatriz-ab"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "c"
+              ],
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-n",
+              "type": "midpoint",
+              "inputs": [
+                "a",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "n",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "N"
+                }
+              ]
+            },
+            {
+              "id": "op-o",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "o",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-ac",
+              "type": "line",
+              "inputs": [
+                "m",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-ac",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-ab",
+              "type": "line",
+              "inputs": [
+                "n",
+                "o"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-ab",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Elegir el arco por B"
+          },
+          "instruction": {
+            "es": "Con centro O, abre el compás hasta A y gira en sentido horario hasta C pasando por B. El radio es 37 mm."
+          },
+          "hints": [
+            {
+              "es": "Comprueba el sentido mirando desde A hacia B alrededor de O."
+            }
+          ],
+          "highlight": [
+            "arco"
+          ],
+          "operations": [
+            {
+              "id": "op-arco",
+              "type": "arc",
+              "inputs": [
+                "o",
+                "a",
+                "c"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

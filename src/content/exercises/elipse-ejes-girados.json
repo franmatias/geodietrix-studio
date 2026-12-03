@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "elipse-ejes-girados",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse con ejes girados 45°"
+    },
+    "category": "conicas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "elipse girada",
+      "semiejes",
+      "focos"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja una elipse centrada en O con semiejes 40 y 24 mm. Su eje mayor forma 45° con el eje X. Sitúa los focos y verifica que la suma focal se mantiene."
+    }
+  },
+  "canvas": {
+    "base": "cartesian",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar los ejes y los focos"
+          },
+          "instruction": {
+            "es": "Calcula c = 32 mm. Sobre la dirección de 45°, marca los extremos del semieje mayor y los focos."
+          },
+          "operations": [
+            {
+              "id": "op-a",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  28.2842712474619,
+                  28.2842712474619
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-a2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -28.2842712474619,
+                  -28.2842712474619
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A₂"
+                }
+              ]
+            },
+            {
+              "id": "op-f1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22.62741699796952,
+                  22.62741699796952
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₁"
+                }
+              ]
+            },
+            {
+              "id": "op-f2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22.62741699796952,
+                  -22.62741699796952
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "f2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F₂"
+                }
+              ]
+            },
+            {
+              "id": "op-eje",
+              "type": "segment",
+              "inputs": [
+                "a",
+                "a2"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "Girar la figura cambia las coordenadas, pero conserva las distancias."
+          },
+          "highlight": [
+            "a",
+            "a2",
+            "f1",
+            "f2",
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dibujar la elipse girada"
+          },
+          "instruction": {
+            "es": "Con Cónica, indica centro (0, 0), giro 45° y semiejes 40 y 24. Comprueba B, en el extremo del semieje menor."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 40,
+                "b": 24,
+                "angle": 0.7853981633974483
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -16.97056274847714,
+                  16.97056274847714
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "B equidista de los focos. Cada distancia vale 40 mm, así que la suma es 80 mm."
+          },
+          "highlight": [
+            "curva",
+            "b"
+          ]
+        }
+      ]
+    }
+  ]
+}

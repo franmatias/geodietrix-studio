@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "id": "elipse-suma-focal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse por focos y suma constante"
+    },
+    "category": "conicas",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "elipse",
+      "focos",
+      "suma de distancias"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la elipse con focos F₁(−40, 0) y F₂(40, 0) cuya suma de distancias focales sea 100 mm. Comprueba la propiedad en dos puntos."
+    }
+  },
+  "canvas": {
+    "base": "cartesian",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.91
+    }
+  },
+  "scene": {
+    "entities": {
+      "f1": {
+        "type": "point",
+        "role": "data",
+        "label": "F₁",
+        "at": [
+          -40,
+          0
+        ]
+      },
+      "f2": {
+        "type": "point",
+        "role": "data",
+        "label": "F₂",
+        "at": [
+          40,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Deducir los semiejes"
+          },
+          "instruction": {
+            "es": "Determina a = 50 mm y c = 40 mm. Calcula b y marca los vértices A₁, A₂ y B."
+          },
+          "operations": [
+            {
+              "id": "op-a1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -50,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A₁"
+                }
+              ]
+            },
+            {
+              "id": "op-a2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  50,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "a2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A₂"
+                }
+              ]
+            },
+            {
+              "id": "op-b",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "b",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "b = √(a² − c²) = 30 mm."
+          },
+          "highlight": [
+            "a1",
+            "a2",
+            "b"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dibujar y comprobar la elipse"
+          },
+          "instruction": {
+            "es": "Con Cónica, usa centro (0, 0), giro 0° y semiejes 50 y 30. Comprueba B y P(30, 24)."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 50,
+                "b": 30
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "explanation": {
+            "es": "En B cada distancia focal vale 50 mm. En P las distancias son 74 y 26 mm."
+          },
+          "highlight": [
+            "curva",
+            "p"
+          ]
+        }
+      ]
+    }
+  ]
+}

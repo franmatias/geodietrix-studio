@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { LineStyleSchema } from './line-style'
+import { ConicSchema } from './conic'
+import { ClosedCurveSchema, CoordinateSchema, SegmentMarksSchema } from './annotations'
 
 const RoleSchema = z.enum(['data', 'aux', 'solution', 'result'])
 export const PresentationSchema = z.object({
@@ -7,6 +9,7 @@ export const PresentationSchema = z.object({
   visible: z.boolean().optional(),
   locked: z.boolean().optional(),
   layer: z.string().optional(),
+  marks: SegmentMarksSchema.optional(),
 })
 const presentation = PresentationSchema.shape
 
@@ -67,6 +70,24 @@ export const DihedralPointSchema = z.object({
   coords: z.tuple([z.number(), z.number(), z.number()]),
 }).passthrough()
 
+const DihedralPlaneSchema = z.object({
+  ...presentation, type: z.literal('d-plane'), role: RoleSchema, label: z.string().optional(),
+  by: z.object({ points: z.tuple([z.string(), z.string(), z.string()]) }),
+}).passthrough()
+
+const ConicEntitySchema = z.object({
+  ...presentation, type: z.literal('conic'), role: RoleSchema, label: z.string().optional(), curve: ConicSchema,
+}).passthrough()
+
+const LabelSchema = z.object({
+  ...presentation, type: z.literal('label'), role: RoleSchema, at: CoordinateSchema,
+  text: z.string().trim().min(1).max(120),
+}).passthrough()
+
+const ClosedCurveEntitySchema = z.object({
+  ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema,
+}).passthrough()
+
 export const EntitySchema = z.discriminatedUnion('type', [
   PointSchema,
   SegmentSchema,
@@ -75,11 +96,15 @@ export const EntitySchema = z.discriminatedUnion('type', [
   CircleSchema,
   ArcSchema,
   DihedralPointSchema,
+  DihedralPlaneSchema,
+  ConicEntitySchema,
+  LabelSchema,
+  ClosedCurveEntitySchema,
 ])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'label', 'closed-curve', 'parallel-segment', 'perpendicular-segment']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   branch: z.number().int().nonnegative().optional(),
@@ -88,7 +113,7 @@ export const OperationSchema = z.object({
     z.object({
       ...presentation,
       id: z.string(),
-      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'label', 'closed-curve']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
@@ -130,6 +155,7 @@ export type Project = z.infer<typeof ProjectSchema>
 export type Coordinates = readonly [x: number, y: number]
 export type SpatialCoordinates = readonly [x: number, distance: number, elevation: number]
 export type DihedralPoint = z.infer<typeof DihedralPointSchema>
+export type DihedralPlane = z.infer<typeof DihedralPlaneSchema>
 export type Role = z.infer<typeof RoleSchema>
 export type Presentation = z.infer<typeof PresentationSchema>
 export function presentationOf(entity: Presentation): Presentation {
@@ -138,9 +164,12 @@ export function presentationOf(entity: Presentation): Presentation {
     ...(entity.visible !== undefined ? { visible: entity.visible } : {}),
     ...(entity.locked !== undefined ? { locked: entity.locked } : {}),
     ...(entity.layer !== undefined ? { layer: entity.layer } : {}),
+    ...(entity.marks ? { marks: entity.marks } : {}),
   }
 }
-export function isStroke(entity: Entity) { return entity.type !== 'point' && entity.type !== 'd-point' }
+export function isStroke(entity: Entity) {
+  return entity.type !== 'point' && entity.type !== 'd-point' && entity.type !== 'd-plane' && entity.type !== 'label'
+}
 
 export function createPointEntity(
   id: string,
@@ -232,7 +261,11 @@ export function canDeleteEntity(project: Project, id: string): boolean {
 export function projectHasValidReferences(project: Project): boolean {
   const entities = project.scene.entities
   for (const entity of Object.values(entities)) {
-    if (entity.type === 'point' || entity.type === 'd-point') continue
+    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'label' || entity.type === 'closed-curve') continue
+    if (entity.type === 'd-plane') {
+      if (new Set(entity.by.points).size !== 3 || entity.by.points.some((id) => !Object.hasOwn(entities, id) || entities[id].type !== 'd-point')) return false
+      continue
+    }
     const ids = entity.type === 'circle'
       ? [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])]
       : entity.type === 'arc' ? [entity.center, entity.from, entity.to] : [entity.from, entity.to]

@@ -1,4 +1,5 @@
 import { intersectCircles, midpoint } from './geometry'
+import { directedUnit } from './annotations'
 import { getCircleRadius, presentationOf, type Coordinates, type Entity, type Operation, type Project } from './project'
 
 export function circleIntersection(project: Project, firstId: string, secondId: string, branch: number) {
@@ -23,6 +24,13 @@ export function derivedPoint(project: Project, operation: Operation): Coordinate
   const first = project.scene.entities[firstId]
   const second = project.scene.entities[secondId]
   if (first?.type !== 'point' || second?.type !== 'point' || first.available === false || second.available === false) return null
+  if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') {
+    const anchor = project.scene.entities[operation.inputs[2]]
+    const direction = directedUnit(first.at, second.at, operation.type)
+    const length = operation.params?.length
+    if (!direction || anchor?.type !== 'point' || anchor.available === false || typeof length !== 'number' || !Number.isFinite(length)) return null
+    return [anchor.at[0] + direction[0] * length, anchor.at[1] + direction[1] * length]
+  }
   return midpoint(first.at, second.at)
 }
 
@@ -30,9 +38,10 @@ export function resolveDerivedPoints(project: Project): Record<string, Entity> {
   const entities = { ...project.scene.entities }
   const working = { ...project, scene: { entities } }
   for (const operation of project.operations) {
-    if (operation.type !== 'midpoint' && operation.type !== 'intersect') continue
+    if (operation.type !== 'midpoint' && operation.type !== 'intersect' && operation.type !== 'parallel-segment' && operation.type !== 'perpendicular-segment') continue
     const position = derivedPoint(working, operation)
     for (const output of operation.outputs) {
+      if (output.type !== 'point') continue
       const previous = entities[output.id]
       entities[output.id] = {
         ...presentationOf(previous ?? {}),

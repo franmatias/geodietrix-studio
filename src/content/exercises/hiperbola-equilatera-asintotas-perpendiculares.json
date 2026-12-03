@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "hiperbola-equilatera-asintotas-perpendiculares",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Hipérbola equilátera con asíntotas a 45°"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "hipérbola equilátera",
+      "asíntotas",
+      "semiejes"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la hipérbola horizontal de centro O y vértices A(−18, 0) y A′(18, 0), sabiendo que sus asíntotas forman un ángulo recto."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -18,
+          0
+        ],
+        "label": "A"
+      },
+      "ap": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          18,
+          0
+        ],
+        "label": "A′"
+      },
+      "eje": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "ap"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Construir el cuadrado de referencia"
+          },
+          "instruction": {
+            "es": "Como las asíntotas son perpendiculares, b = a = 18 mm. Marca dos vértices contiguos del cuadrado de semilado 18 mm. Dibuja las dos diagonales que pasan por O."
+          },
+          "hints": [
+            {
+              "es": "Las asíntotas de la hipérbola horizontal son y = ±(b/a)x."
+            }
+          ],
+          "highlight": [
+            "s",
+            "t",
+            "lado",
+            "asintota-1",
+            "asintota-2"
+          ],
+          "operations": [
+            {
+              "id": "op-s",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "s",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "S"
+                }
+              ]
+            },
+            {
+              "id": "op-t",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  -18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "t",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T"
+                }
+              ]
+            },
+            {
+              "id": "op-lado",
+              "type": "segment",
+              "inputs": [
+                "s",
+                "t"
+              ],
+              "outputs": [
+                {
+                  "id": "lado",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-asintota-1",
+              "type": "line",
+              "inputs": [
+                "o",
+                "s"
+              ],
+              "outputs": [
+                {
+                  "id": "asintota-1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-asintota-2",
+              "type": "line",
+              "inputs": [
+                "o",
+                "t"
+              ],
+              "outputs": [
+                {
+                  "id": "asintota-2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Dibujar las dos ramas"
+          },
+          "instruction": {
+            "es": "Usa semiejes de 18 mm y comprueba que las ramas pasan por A y A′ y se acercan a las asíntotas al alejarse del centro."
+          },
+          "hints": [
+            {
+              "es": "Los focos quedarían a 18√2 mm de O sobre el eje X."
+            }
+          ],
+          "highlight": [
+            "hiperbola"
+          ],
+          "operations": [
+            {
+              "id": "op-hiperbola",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "hyperbola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 18,
+                "b": 18,
+                "extent": 1.55
+              },
+              "outputs": [
+                {
+                  "id": "hiperbola",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

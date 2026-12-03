@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-dos-trazas-recta-oblicua",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trazas horizontal y vertical de una recta oblicua"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "recta oblicua",
+      "traza horizontal",
+      "traza vertical"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Determina las trazas de la recta que pasa por A(−30, 30, 10) y B(30, 10, 30). Prolonga sus proyecciones si es necesario."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -30,
+          30,
+          10
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          30,
+          10,
+          30
+        ],
+        "label": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Encontrar la traza horizontal"
+          },
+          "instruction": {
+            "es": "Prolonga el alzado hasta cota cero y baja la proyectante a la planta de la recta. Obtienes H(−60, 40, 0)."
+          },
+          "hints": [
+            {
+              "es": "En A + t(B − A), la cota 10 + 20t se anula para t = −1/2."
+            }
+          ],
+          "highlight": [
+            "h"
+          ],
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -60,
+                  40,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "H"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Encontrar la traza vertical"
+          },
+          "instruction": {
+            "es": "Prolonga la planta hasta alejamiento cero y lleva la proyectante al alzado de la recta. Obtienes V(60, 0, 40)."
+          },
+          "hints": [
+            {
+              "es": "El alejamiento 30 − 20t se anula para t = 3/2. En el visor H queda en PH y V en PV."
+            }
+          ],
+          "highlight": [
+            "v"
+          ],
+          "operations": [
+            {
+              "id": "op-v",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  60,
+                  0,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "v",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "V"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-verdadera-magnitud-segmento-horizontal",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Verdadera magnitud de un segmento horizontal"
+    },
+    "category": "diedrico",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "recta horizontal",
+      "verdadera magnitud",
+      "planta"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "A(−28, −12, 24) y B(20, 24, 24) definen un segmento horizontal. Localiza su punto medio y determina su longitud real a partir de las vistas."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -28,
+          -12,
+          24
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          20,
+          24,
+          24
+        ],
+        "label": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reconocer la horizontalidad"
+          },
+          "instruction": {
+            "es": "Identifica que ambos alzados están a cota 24 y que AB es paralelo al plano horizontal. Marca M a mitad de camino."
+          },
+          "hints": [
+            {
+              "es": "La cota de M sigue siendo 24. Su alejamiento es 6."
+            }
+          ],
+          "highlight": [
+            "m"
+          ],
+          "operations": [
+            {
+              "id": "op-m",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -4,
+                  6,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "m",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Leer el triángulo en planta"
+          },
+          "instruction": {
+            "es": "Introduce H con la abscisa de B y el alejamiento de A, a la misma cota. En planta, AH = 48 mm y HB = 36 mm. El segmento real AB mide 60 mm."
+          },
+          "hints": [
+            {
+              "es": "La planta conserva la longitud porque entre los extremos no hay diferencia de cota."
+            }
+          ],
+          "highlight": [
+            "h"
+          ],
+          "operations": [
+            {
+              "id": "op-h",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  20,
+                  -12,
+                  24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "h",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

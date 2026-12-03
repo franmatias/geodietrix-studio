@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "division-tercios-tales",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dividir un segmento en tercios por Tales"
+    },
+    "category": "construcciones-fundamentales",
+    "difficulty": "basico",
+    "levels": [
+      "eso",
+      "bachillerato"
+    ],
+    "tags": [
+      "Tales",
+      "proporcionalidad",
+      "paralelas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Divide AB, de longitud 72 mm, en tres partes iguales usando una semirrecta auxiliar y paralelas."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        30,
+        20
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "a": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "A"
+      },
+      "b": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          72,
+          0
+        ],
+        "label": "B"
+      },
+      "ab": {
+        "type": "segment",
+        "role": "data",
+        "from": "a",
+        "to": "b"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar tres intervalos iguales"
+          },
+          "instruction": {
+            "es": "Levanta una semirrecta por A y marca X₁, X₂ y X₃ a 20, 40 y 60 mm de A."
+          },
+          "hints": [
+            {
+              "es": "Los intervalos auxiliares pueden tener cualquier longitud común."
+            }
+          ],
+          "highlight": [
+            "x1",
+            "x2",
+            "x3",
+            "auxiliar"
+          ],
+          "operations": [
+            {
+              "id": "op-x1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "x1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "X₁"
+                }
+              ]
+            },
+            {
+              "id": "op-x2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "x2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "X₂"
+                }
+              ]
+            },
+            {
+              "id": "op-x3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  60
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "x3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "X₃"
+                }
+              ]
+            },
+            {
+              "id": "op-auxiliar",
+              "type": "ray",
+              "inputs": [
+                "a",
+                "x3"
+              ],
+              "outputs": [
+                {
+                  "id": "auxiliar",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trasladar la razón a AB"
+          },
+          "instruction": {
+            "es": "Une X₃ con B y traza por X₁ y X₂ las paralelas a X₃B hasta cortar AB en P y Q."
+          },
+          "hints": [
+            {
+              "es": "P y Q quedan a 24 y 48 mm de A."
+            }
+          ],
+          "highlight": [
+            "modelo",
+            "p",
+            "q",
+            "proyectante-1",
+            "proyectante-2"
+          ],
+          "operations": [
+            {
+              "id": "op-modelo",
+              "type": "segment",
+              "inputs": [
+                "x3",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "modelo",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-p",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "p",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-q",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  48,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "q",
+                  "type": "point",
+                  "role": "result",
+                  "label": "Q"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante-1",
+              "type": "segment",
+              "inputs": [
+                "x1",
+                "p"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante-2",
+              "type": "segment",
+              "inputs": [
+                "x2",
+                "q"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
