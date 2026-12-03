@@ -26,3 +26,5 @@ La primera entrega incluye el esqueleto Vue 3 + TypeScript, un lienzo cartesiano
 El proyecto guarda los trazos en `localStorage`; no hay cuentas, backend ni analítica. Los datos se pueden perder al borrar el almacenamiento del navegador. Evita guardar información sensible.
 
 El código se distribuye bajo MIT. Los ejercicios y recursos didácticos futuros se publicarán bajo CC BY-SA 4.0, según la especificación.
+
+GitHub Actions ejecuta tests y build en `main` y en cada pull request. El despliegue a GitHub Pages queda pendiente de activar **Settings → Pages → Build and deployment → GitHub Actions** en el repositorio.
