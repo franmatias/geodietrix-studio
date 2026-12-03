@@ -41,4 +41,4 @@ El proyecto guarda los trazos en `localStorage`; no hay cuentas, backend ni anal
 
 El código se distribuye bajo MIT y los ejercicios, bajo CC BY-SA 4.0.
 
-GitHub Actions ejecuta tests y build en `main` y en cada pull request. Cada push a `main` también publica el sitio en GitHub Pages. Para la primera publicación, selecciona **Settings → Pages → Build and deployment → GitHub Actions** en el repositorio.
+GitHub Actions ejecuta tests y build en `main` y en cada pull request. Cada push a `main` también publica el sitio en GitHub Pages y el workflow intenta habilitar Pages automáticamente. Si la política del repositorio no permite la habilitación automática, selecciona **Settings → Pages → Build and deployment → GitHub Actions**.
