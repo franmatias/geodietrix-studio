@@ -76,3 +76,21 @@ export function getSegmentEntities(project: Project): [string, SegmentEntity][] 
     (entry): entry is [string, SegmentEntity] => entry[1].type === 'segment',
   )
 }
+
+export function canMoveFreePoint(project: Project, id: string): boolean {
+  const point = project.scene.entities[id]
+  return (
+    point?.type === 'point' &&
+    point.role !== 'data' &&
+    project.operations.some(
+      (operation) =>
+        operation.type === 'create-point' &&
+        operation.outputs.some((output) => output.id === id),
+    )
+  )
+}
+
+export function canDeleteEntity(project: Project, id: string): boolean {
+  const entity = project.scene.entities[id]
+  return entity !== undefined && entity.role !== 'data'
+}

@@ -6,6 +6,8 @@ import {
   getPointEntities,
   getSegmentEntities,
   ProjectSchema,
+  canDeleteEntity,
+  canMoveFreePoint,
   type Coordinates,
   type Entity,
   type Operation,
@@ -99,6 +101,8 @@ export const useEditorStore = defineStore('editor', {
     segments: (state) => getSegmentEntities(state.project),
     canUndo: (state) => state.undoStack.length > 0,
     canRedo: (state) => state.redoStack.length > 0,
+    canMoveFreePoint: (state) => (id: string) => canMoveFreePoint(state.project, id),
+    canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
     setTool(tool: 'select' | 'point' | 'segment' | 'pan') {
@@ -147,6 +151,74 @@ export const useEditorStore = defineStore('editor', {
         scene: { entities },
         operations: [...this.project.operations, operation],
       })
+    },
+    movePoint(id: string, at: Coordinates) {
+      if (!canMoveFreePoint(this.project, id)) {
+        throw new Error(`Entity "${id}" is not a free point and cannot be moved`)
+      }
+
+      const current = this.project.scene.entities[id]
+      if (current?.type !== 'point') {
+        throw new Error(`Entity "${id}" is not a point`)
+      }
+      if (current.at[0] === at[0] && current.at[1] === at[1]) return
+
+      const entities = {
+        ...this.project.scene.entities,
+        [id]: { ...current, at: [at[0], at[1]] as [number, number] },
+      }
+      const operations = this.project.operations.map((operation) =>
+        operation.type === 'create-point' &&
+        operation.outputs.some((output) => output.id === id)
+          ? {
+              ...operation,
+              params: { ...operation.params, at: [at[0], at[1]] },
+            }
+          : operation,
+      )
+      this.commit({
+        ...this.project,
+        scene: { entities },
+        operations,
+      })
+    },
+    deleteEntity(id: string) {
+      if (!canDeleteEntity(this.project, id)) {
+        throw new Error(`Entity "${id}" is fixed exercise data or does not exist`)
+      }
+
+      const removedIds = new Set([id])
+      let changed = true
+      while (changed) {
+        changed = false
+        for (const operation of this.project.operations) {
+          if (
+            operation.inputs.some((input) => removedIds.has(input)) ||
+            operation.outputs.some((output) => removedIds.has(output.id))
+          ) {
+            for (const output of operation.outputs) {
+              if (!removedIds.has(output.id)) {
+                removedIds.add(output.id)
+                changed = true
+              }
+            }
+          }
+        }
+      }
+
+      const entities = Object.fromEntries(
+        Object.entries(this.project.scene.entities).filter(([entityId]) => !removedIds.has(entityId)),
+      )
+      const operations = this.project.operations.filter(
+        (operation) => !operation.outputs.some((output) => removedIds.has(output.id)),
+      )
+      this.commit({
+        ...this.project,
+        scene: { entities },
+        operations,
+      })
+      if (this.selectedId === id) this.selectedId = null
+      this.segmentStartId = null
     },
     clearProject() {
       this.commit({

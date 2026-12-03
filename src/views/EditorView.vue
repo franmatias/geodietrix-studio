@@ -17,6 +17,10 @@ const center = ref<Coordinates>([0, 0])
 const zoom = ref(1)
 const pointer = ref<Coordinates>([0, 0])
 const panStart = ref<{ clientX: number; clientY: number; center: Coordinates } | null>(null)
+const draggingPoint = ref<string | null>(null)
+const dragPosition = ref<Coordinates | null>(null)
+const dragOrigin = ref<{ clientX: number; clientY: number } | null>(null)
+const dragMoved = ref(false)
 const hintIndex = ref(-1)
 const playbackSpeed = ref(1200)
 const isPlaying = ref(false)
@@ -29,6 +33,10 @@ const viewBox = computed(
 )
 const pointCount = computed(() => editor.points.length)
 const segmentCount = computed(() => editor.segments.length)
+const selectedPoint = computed(() => {
+  const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
+  return entity?.type === 'point' ? entity : null
+})
 const pointCountLabel = computed(() =>
   pointCount.value === 1 ? t('app.onePoint') : t('app.points', { count: pointCount.value }),
 )
@@ -135,7 +143,16 @@ function onPointerDown(event: PointerEvent) {
     return
   }
   if (editor.tool === 'select') {
-    editor.setSelection(nearestPoint(screenToWorld(event))?.[0] ?? null)
+    if (event.button !== 0) return
+    const candidate = nearestPoint(screenToWorld(event))
+    editor.setSelection(candidate?.[0] ?? null)
+    if (candidate && editor.canMoveFreePoint(candidate[0])) {
+      draggingPoint.value = candidate[0]
+      dragPosition.value = candidate[1].at
+      dragOrigin.value = { clientX: event.clientX, clientY: event.clientY }
+      dragMoved.value = false
+      canvas.value?.setPointerCapture(event.pointerId)
+    }
     return
   }
 
@@ -159,6 +176,17 @@ function onPointerDown(event: PointerEvent) {
 
 function onPointerMove(event: PointerEvent) {
   pointer.value = screenToWorld(event)
+  if (draggingPoint.value) {
+    if (!dragOrigin.value) return
+    const distance = Math.hypot(
+      event.clientX - dragOrigin.value.clientX,
+      event.clientY - dragOrigin.value.clientY,
+    )
+    if (distance < 3) return
+    dragMoved.value = true
+    dragPosition.value = snap(pointer.value)
+    return
+  }
   if (!panStart.value) return
   const deltaX = (event.clientX - panStart.value.clientX) * unitPerPixel.value
   const deltaY = (event.clientY - panStart.value.clientY) * unitPerPixel.value
@@ -166,6 +194,21 @@ function onPointerMove(event: PointerEvent) {
 }
 
 function onPointerUp() {
+  if (dragMoved.value && draggingPoint.value && dragPosition.value) {
+    editor.movePoint(draggingPoint.value, dragPosition.value)
+  }
+  draggingPoint.value = null
+  dragPosition.value = null
+  dragOrigin.value = null
+  dragMoved.value = false
+  panStart.value = null
+}
+
+function onPointerCancel() {
+  draggingPoint.value = null
+  dragPosition.value = null
+  dragOrigin.value = null
+  dragMoved.value = false
   panStart.value = null
 }
 
@@ -196,13 +239,25 @@ function onKeydown(event: KeyboardEvent) {
     togglePlayback()
   }
 
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+  if (
+    !isEditingText &&
+    (event.key === 'Delete' || event.key === 'Backspace') &&
+    editor.selectedId &&
+    editor.canDeleteEntity(editor.selectedId)
+  ) {
+    event.preventDefault()
+    editor.deleteEntity(editor.selectedId)
+  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
     event.preventDefault()
     event.shiftKey ? editor.redo() : editor.undo()
   } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
     event.preventDefault()
     editor.redo()
   } else if (event.key === 'Escape') {
+    draggingPoint.value = null
+    dragPosition.value = null
+    dragOrigin.value = null
+    dragMoved.value = false
     editor.segmentStartId = null
     editor.setSelection(null)
     editor.setTool('select')
@@ -219,7 +274,12 @@ function pointLabelOffset(index: number) {
 
 function pointPosition(id: string): Coordinates | null {
   const entity = editor.project.scene.entities[id]
-  return entity?.type === 'point' ? entity.at : null
+  if (entity?.type !== 'point') return null
+  return draggingPoint.value === id && dragPosition.value ? dragPosition.value : entity.at
+}
+
+function renderedPointPosition(id: string, point: PointEntity): Coordinates {
+  return draggingPoint.value === id && dragPosition.value ? dragPosition.value : point.at
 }
 
 function localize(text: Record<string, string>) {
@@ -489,7 +549,7 @@ onUnmounted(() => {
               </button>
             </div>
             <div class="tool-rail-bottom">
-              <span class="keyboard-hint">ESC</span>
+              <span class="keyboard-hint">ESC · DEL</span>
             </div>
           </aside>
 
@@ -498,7 +558,7 @@ onUnmounted(() => {
               <svg
                 ref="canvas"
                 class="drawing-canvas"
-                :class="[`tool-${editor.tool}`, { panning: panStart }]"
+                :class="[`tool-${editor.tool}`, { panning: panStart, dragging: draggingPoint }]"
                 :viewBox="viewBox"
                 role="application"
                 tabindex="0"
@@ -506,7 +566,7 @@ onUnmounted(() => {
                 @pointerdown="onPointerDown"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
-                @pointercancel="onPointerUp"
+                @pointercancel="onPointerCancel"
                 @wheel="onWheel"
               >
                 <rect
@@ -568,14 +628,18 @@ onUnmounted(() => {
                       v-for="[id, point], index in editor.points"
                       :key="id"
                       class="entity-point"
-                      :class="{ selected: editor.selectedId === id, 'segment-start': editor.segmentStartId === id }"
+                      :class="{
+                        selected: editor.selectedId === id,
+                        'segment-start': editor.segmentStartId === id,
+                        draggable: editor.canMoveFreePoint(id),
+                      }"
                     >
-                      <circle :cx="point.at[0]" :cy="point.at[1]" r="2.1" class="point-hit-area" />
-                      <circle :cx="point.at[0]" :cy="point.at[1]" r="1.55" class="point-dot-shape" />
+                      <circle :cx="renderedPointPosition(id, point)[0]" :cy="renderedPointPosition(id, point)[1]" r="2.1" class="point-hit-area" />
+                      <circle :cx="renderedPointPosition(id, point)[0]" :cy="renderedPointPosition(id, point)[1]" r="1.55" class="point-dot-shape" />
                       <text
-                        :x="point.at[0] + 4"
-                        :y="point.at[1] + pointLabelOffset(index)"
-                        :transform="`translate(${point.at[0] + 4} ${point.at[1] + pointLabelOffset(index)}) scale(1 -1) translate(${-point.at[0] - 4} ${-point.at[1] - pointLabelOffset(index)})`"
+                        :x="renderedPointPosition(id, point)[0] + 4"
+                        :y="renderedPointPosition(id, point)[1] + pointLabelOffset(index)"
+                        :transform="`translate(${renderedPointPosition(id, point)[0] + 4} ${renderedPointPosition(id, point)[1] + pointLabelOffset(index)}) scale(1 -1) translate(${-renderedPointPosition(id, point)[0] - 4} ${-renderedPointPosition(id, point)[1] - pointLabelOffset(index)})`"
                         class="point-label"
                       >{{ point.label }}</text>
                     </g>
@@ -637,6 +701,10 @@ onUnmounted(() => {
                 <span v-if="editor.tool === 'segment'">
                   {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
+                <span v-else-if="editor.tool === 'select' && selectedPoint?.role === 'data'">
+                  {{ t('app.fixedPoint') }}
+                </span>
+                <span v-else-if="editor.tool === 'select' && selectedPoint">{{ t('app.dragPoint') }}</span>
                 <span v-else-if="editor.tool === 'select'">{{ t('app.selectHint') }}</span>
                 <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>
                 <span v-else>{{ t('app.pan') }}</span>

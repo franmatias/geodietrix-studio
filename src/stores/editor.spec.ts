@@ -60,6 +60,45 @@ describe('editor store', () => {
     editor.clearProject()
     expect(editor.points).toHaveLength(3)
     expect(editor.segments).toHaveLength(0)
+    expect(() => editor.movePoint('a', [0, 0])).toThrow('cannot be moved')
+    expect(() => editor.deleteEntity('a')).toThrow('fixed exercise data')
+  })
+
+  it('moves a free point and records its final position for reproducible constructions', () => {
+    const editor = useEditorStore()
+    const pointA = editor.addPoint([0, 0])
+    const pointB = editor.addPoint([40, 0])
+    editor.addSegment(pointA, pointB)
+
+    editor.movePoint(pointA, [10, 20])
+    const movedPoint = editor.project.scene.entities[pointA]
+
+    expect(movedPoint).toMatchObject({ type: 'point', at: [10, 20] })
+    expect(editor.project.operations[0]?.params).toMatchObject({ at: [10, 20] })
+    expect(editor.segments).toHaveLength(1)
+
+    editor.undo()
+    expect(editor.project.scene.entities[pointA]).toMatchObject({ at: [0, 0] })
+    editor.redo()
+    expect(editor.project.scene.entities[pointA]).toMatchObject({ at: [10, 20] })
+  })
+
+  it('deletes dependent results with a free point and restores them on undo', () => {
+    const editor = useEditorStore()
+    const pointA = editor.addPoint([0, 0])
+    const pointB = editor.addPoint([40, 0])
+    editor.addSegment(pointA, pointB)
+
+    editor.deleteEntity(pointA)
+
+    expect(editor.project.scene.entities[pointA]).toBeUndefined()
+    expect(editor.project.scene.entities[pointB]).toBeDefined()
+    expect(editor.segments).toHaveLength(0)
+    expect(editor.project.operations).toHaveLength(1)
+
+    editor.undo()
+    expect(editor.project.scene.entities[pointA]).toBeDefined()
+    expect(editor.segments).toHaveLength(1)
   })
 
   it('restores a separate saved construction after changing exercises', () => {
