@@ -1,0 +1,842 @@
+# GeoDietrix Studio: especificación del editor de dibujo técnico y sistema diédrico
+
+Versión 0.4 (dos paneles, lienzo diédrico unificado, herramientas y formato JSON detallado) · Documento de requisitos, arquitectura y hoja de ruta
+
+## 1. Visión y alcance
+
+Aplicación web **pública, gratuita y 100 % cliente** (sin backend) para que alumnado y profesorado vean y aprendan cómo se resuelve, paso a paso, un problema de dibujo técnico: geometría plana, normalización, perspectiva y sistema diédrico. Es una herramienta de estudio, no de evaluación. Combina:
+
+- Un **editor de construcciones tipo regla y compás** que registra cada operación (como Mongge) para poder reproducirla como animación.
+- Un **visor diédrico 3D sincronizado** con alzado, planta y perfil (como Diédrico Studio).
+- Un **reproductor de soluciones guiado** con la solución animada paso a paso (en modo trazos o con regla, escuadra, cartabón y compás), pistas y explicaciones; no evalúa ni corrige.
+- Un **banco de ejercicios** en JSON versionado, importable y exportable.
+
+### Principios de diseño
+
+1. **Didáctico antes que CAD.** Cada decisión prioriza que el alumno entienda la construcción, no la precisión industrial.
+2. **Local-first.** Todo funciona en el navegador; los datos del usuario no salen de su dispositivo.
+3. **La construcción es el modelo.** Un dibujo no es un conjunto de formas, sino un grafo de operaciones reproducible. Esto permite animar, deshacer, arrastrar puntos y recalcular.
+4. **Una sola fuente de verdad.** En diédrico, el modelo 3D es la verdad y las proyecciones 2D son derivadas.
+5. **Accesible y multiidioma desde el diseño**, no como añadido posterior.
+
+### Decisiones ya adoptadas
+
+| Tema | Decisión |
+| --- | --- |
+| Nombre | GeoDietrix Studio (nombre de trabajo; dominio por decidir) |
+| Propósito | Ver y aprender cómo se resuelve un ejercicio paso a paso; no evalúa |
+| Alcance inicial | Todo incluido: geometría plana, normalización, perspectiva, acotación, sólidos y diédrico |
+| Modelo de negocio | Pública y gratuita |
+| Licencia del código | MIT para el código; CC BY-SA 4.0 para el contenido |
+| Persistencia | Solo IndexedDB y localStorage; actualizaciones por despliegue estático |
+| Presentación de la solución | Como en Mongge: dos paneles, uno para dibujar y otro que reproduce la solución paso a paso (modo trazos o con instrumentos), sobre un lienzo inicial con ejes cartesianos o una recta |
+| Validación | Ninguna: ni automática ni autoevaluación |
+| Formato de ejercicios | JSON propio y versionado; no se importa de Mongge |
+| Niveles | Todos (ESO, Bachillerato, ciclos, universidad), con un campo de nivel en cada ejercicio |
+| Sistema diédrico | Europeo; lienzo 2D unificado con la línea de tierra en el centro (cuatro cuadrantes) y vista 3D auxiliar; notación A, A′, A″ y trazas α1, α2 (sección 6.7) |
+| Normalización | Didáctica, con parámetros de las normas UNE-EN ISO de la sección 6.8 |
+| Colaboración y autoría | Editor individual; por ahora sin aportes externos |
+| Dispositivos | Portátiles e iPad: completo; móvil: solo reproductor de soluciones |
+| Idiomas | Español, con i18n preparado |
+| Privacidad y analítica | Sin cuentas, sin datos personales y sin analítica |
+| Accesibilidad | Sin requisitos específicos conocidos; zoom y desplazamiento como ayudas |
+| Contenido inicial | Se genera con IA (Claude), con verificación automática y revisión humana |
+
+## 2. Qué cambia en la versión 0.4
+
+Esta versión fija la interfaz y el modelo de datos: **dos paneles como en Mongge, un lienzo diédrico unificado y un formato JSON detallado**. Cambios principales:
+
+- **Interfaz de dos paneles:** panel de dibujo (editor libre) y panel de solución (reproductor), con vista enlazada y disposición adaptada a cada dispositivo (4.10). El editor libre vuelve a ser parte central del producto para el alumnado.
+- **Diédrico unificado:** un único lienzo 2D con la línea de tierra en el centro, que representa los cuatro cuadrantes, y una vista 3D auxiliar con los cuatro cuadrantes (RF-23 y RF-24).
+- **Herramientas, ocultación y visualización definidas:** catálogo de herramientas con su id de operación (4.11) y sistemas de capas, aristas ocultas y visualización (4.12).
+- **Formato JSON detallado:** entidades, operaciones, pasos, estilos por tokens, proyección unificada del diédrico, colecciones y proyectos del alumno, con un ejemplo completo (6.3).
+- **Cerrado:** licencia del contenido CC BY-SA 4.0.
+
+## 3. Usuarios y casos de uso
+
+**Alumno/a.** Abre un ejercicio, lee el enunciado y reproduce la solución paso a paso (con pausa, retroceso y avance), pide pistas, dibuja su intento en el panel de dibujo y lo compara con la solución y exporta el resultado como PNG o PDF.
+
+**Docente.** Elige ejercicios y colecciones del banco, los proyecta en clase con el modo presentación y comparte enlaces o incrustaciones (iframe) en el aula virtual; también puede exportar hojas de práctica imprimibles.
+
+**Mantenedor de contenidos.** Por ahora no hay aportes externos: el banco inicial se genera como ficheros JSON, se verifica automáticamente y se revisa antes de publicarse en el repositorio.
+
+Casos de uso clave: ver una solución animada; practicar con pistas; intentar un ejercicio sobre el lienzo inicial y compararlo con la solución; proyectar un ejercicio en clase; imprimir una hoja de práctica; trabajar sin conexión; recuperar el trabajo tras un fallo; exportar todo el trabajo propio.
+
+## 4. Requisitos funcionales
+
+**Prioridad de implementación:** la pantalla de ejercicio tiene dos paneles que comparten motor: el panel de dibujo (4.1 a 4.3 y el catálogo de 4.11) y el panel de solución (4.4). La disposición está en 4.10 y la visualización en 4.12. Los requisitos RF-67 a RF-96 son nuevos en las versiones 0.3 y 0.4, y RF-40 queda retirado.
+
+### 4.1 Lienzo de dibujo técnico 2D
+
+- **RF-01.** Lienzo vectorial con zoom, paneo, cuadrícula configurable, rejilla isométrica, ajuste a rejilla y unidades mm/cm.
+- **RF-02.** Herramientas de dibujo: puntos, segmentos, rectas, semirrectas, arcos, circunferencias, polígonos, curvas y cotas.
+- **RF-03.** Regla y compás digitales: mediatriz, bisectriz, paralelas, perpendiculares, traslación, giro, simetría, homotecia, afinidad y semejanza. El **compás** debe permitir fijar abertura y trazar arcos parciales con animación del trazo.
+- **RF-04.** Construcciones: polígonos regulares, tangencias, enlaces, rectificaciones, sección áurea, cónicas (elipse, parábola, hipérbola) y curvas técnicas (óvalos, ovoides, espirales, cicloides, evolventes).
+- **RF-05.** Selección, movimiento, copia, borrado, deshacer/rehacer ilimitado en sesión, agrupar, bloquear y ordenar.
+- **RF-06.** **Construcción dependiente:** al mover un punto libre, todos los elementos derivados se recalculan. Los elementos pueden ser *libres*, *derivados* o *fijos*.
+- **RF-07.** Restricciones geométricas opcionales: paralelismo, perpendicularidad, tangencia, coincidencia, igualdad de longitudes, ángulos fijos y simetría.
+- **RF-08.** Ayudas visuales: intersecciones, puntos medios, centros, ángulos, longitudes, guías, trazos auxiliares y resaltado. Imán configurable a puntos notables.
+- **RF-09.** Estilos: tipo de línea (continua, trazos, punto-raya), grosor, color, relleno, transparencia, capas y visibilidad. **Estilos predefinidos didácticos**: dato, auxiliar, solución, solución final.
+- **RF-10.** Acotación básica: distancias, ángulos, radios, diámetros y cotas lineales.
+- **RF-11.** **Introducción numérica:** entrada de coordenadas, longitudes y ángulos exactos por teclado, como alternativa al ratón.
+- **RF-12.** Plantillas de hoja: A4/A3, orientación, márgenes, cajetín editable y escala.
+- **RF-13.** Entrada por ratón, trackpad, lápiz y táctil con gestos básicos (pellizco, dos dedos); **rechazo de palma** y lupa de precisión al colocar puntos con el dedo.
+- **RF-14.** Historial de operaciones visible (panel de «construcción») con nombre legible por operación.
+- **RF-15.** Regla y transportador de **medición** como herramientas de consulta (no crean entidades).
+
+**Visualización, navegación y recursos del lienzo**
+
+- **RF-67.** **Zoom y desplazamiento:** zoom con rueda, pellizco y botones (de 25 % a 3 200 %), «ajustar a la hoja», «ajustar al elemento o al paso», desplazamiento con arrastre (herramienta mano, barra espaciadora o dos dedos) y minimapa de la hoja.
+- **RF-68.** **Ayudas de visualización:** lupa circular movible, enfoque que atenúa lo que no pertenece al paso actual, grosor mínimo de trazo en pantalla con cualquier zoom y modo de alto contraste.
+- **RF-76.** **Macros:** guardar una secuencia de operaciones como herramienta reutilizable en el dispositivo.
+- **RF-77.** **Imagen de fondo:** importar una imagen (por ejemplo un enunciado fotografiado) para trazar sobre ella, con escala calibrable midiendo una distancia conocida.
+
+### 4.2 Normalización, vistas, perspectiva y axonometría
+
+Al estar todo incluido, estos bloques son requisitos de primera versión:
+
+- **RF-16.** Vistas normalizadas: generación de alzado, planta y perfil de piezas sencillas (sistema europeo, primer diedro ISO E; el sistema americano queda fuera de alcance), con disposición y líneas ocultas.
+- **RF-17.** Cortes y secciones: corte total, medio corte y sección abatida, con rayado normalizado básico.
+- **RF-18.** Acotación normalizada didáctica: flechas, líneas de cota y línea de referencia, sin biblioteca de elementos industriales; los parámetros siguen las normas de la sección 6.8.
+- **RF-19.** Perspectiva axonométrica: isométrica, dimétrica, trimétrica, con coeficientes de reducción y trazado de circunferencias (óvalo isométrico).
+- **RF-20.** Perspectiva caballera y militar.
+- **RF-21.** Perspectiva cónica: elementos (punto de vista, línea de horizonte, puntos de fuga, plano del cuadro) y método de trazado de objetos sencillos.
+
+### 4.3 Editor diédrico (lienzo unificado) y vista 3D auxiliar
+
+- **RF-22.** Crear y editar puntos, rectas, planos, polígonos y sólidos. La edición se hace **en el lienzo 2D unificado**, que es la forma tradicional de trabajar, o arrastrando elementos en la vista 3D auxiliar.
+- **RF-23.** **Lienzo diédrico unificado:** un solo lienzo 2D con la **línea de tierra (LT) en el centro**. La proyección vertical de un punto se dibuja en (x, z) y la horizontal en (x, −y), de modo que los cuatro cuadrantes se representan sin cambiar de vista: cuadrante I (alzado arriba, planta abajo), II (ambos arriba), III (alzado abajo, planta arriba) y IV (ambos abajo).
+- **RF-24.** **Vista 3D auxiliar** (Three.js) con los cuatro cuadrantes, los planos de proyección y la LT. Es una ayuda de comprensión, no el lugar principal de dibujo; se abre como panel secundario o ventana flotante. La fuente de verdad sigue siendo el modelo 3D (6.2).
+- **RF-25.** Trazas de rectas y planos, intersecciones recta-plano y plano-plano, abatimientos, giros, cambios de plano, verdaderas magnitudes y secciones planas.
+- **RF-26.** Paralelismo, perpendicularidad, distancias, ángulos, pertenencia y visibilidad con tratamiento de aristas ocultas (RF-92).
+- **RF-27.** Sólidos: cubo, prisma, pirámide, cilindro, cono, esfera y poliedros regulares, con posiciones respecto a los planos de proyección.
+- **RF-28.** Secciones de sólidos por un plano, **verdadera forma de la sección**, desarrollos y representación axonométrica.
+- **RF-29.** Mostrar u ocultar ejes, planos de proyección, líneas de referencia, cotas, sombreado y aristas ocultas (ver 4.12).
+- **RF-30.** Disposición del sistema europeo (primer diedro) sobre el lienzo unificado. El **perfil** es una vista opcional que se despliega a la derecha del alzado, en el mismo lienzo. El sistema americano queda fuera de alcance.
+- **RF-31.** Selección sincronizada: al elegir una arista, cara o punto en el lienzo 2D o en la vista 3D, se resalta en la otra.
+- **RF-32.** **Animación del abatimiento:** el plano horizontal gira alrededor de la LT hasta coincidir con el vertical, en la vista 3D con los cuatro cuadrantes y sincronizada con el lienzo 2D, donde los puntos «caen» a su posición abatida. Es una ayuda pedagógica de gran valor y una animación prioritaria del reproductor (RF-69).
+- **RF-33.** Cámara orbital con vistas predefinidas (alzado, planta, perfil, isométrica) y opción de aislar elementos.
+- **RF-34.** Degradación sin WebGL: el lienzo 2D unificado sigue funcionando por completo; la vista 3D se sustituye por un aviso.
+- **RF-80.** **Edición por determinación:** al colocar una proyección, el sistema indica o infiere la otra (un punto son dos proyecciones alineadas por una línea de referencia perpendicular a la LT). Si el resultado es ambiguo, lo señala.
+
+### 4.4 Reproductor de soluciones paso a paso (núcleo del producto)
+
+La solución se presenta como en Mongge: enunciado, lienzo inicial y animación del procedimiento. El reproductor **no evalúa ni corrige**; sirve para entender cómo se resuelve el ejercicio.
+
+- **RF-35.** Cada ejercicio se presenta con su enunciado, un lienzo inicial y la solución dividida en pasos numerados, con instrucción, construcción, elementos auxiliares y resultado parcial.
+- **RF-36.** Controles de reproducción: reproducir, pausar, avanzar y retroceder por paso o por operación, reiniciar, saltar al final, ajustar la velocidad y arrastrar una barra de progreso con marcas por paso. Atajos de teclado para todo.
+- **RF-69.** **Dos modos de animación:** *trazos* (el trazo aparece dibujándose, como en Mongge) e *instrumentos* (regla, escuadra, cartabón, compás, transportador y lápiz se mueven y trazan). Se puede cambiar de modo en cualquier momento.
+- **RF-70.** **Instrumentos virtuales.** La coreografía se deriva de la operación elemental: paralela por deslizamiento de escuadra y cartabón, perpendicular con la escuadra, arcos con el compás (pincho en el centro, abertura visible y giro), medidas con regla graduada y ángulos con transportador. Cada paso puede sobrescribirla en el JSON.
+- **RF-71.** **Lienzo inicial** configurable por ejercicio: ejes cartesianos con cuadrícula, una recta (línea de referencia, o línea de tierra en diédrico) o lienzo en blanco.
+- **RF-72.** **Encuadre automático:** la cámara sigue la acción y encuadra la zona de trabajo de cada paso; se puede desactivar y moverse libremente (RF-67).
+- **RF-37.** Modo opcional **«Inténtalo tú»:** la solución permanece oculta en el panel de solución mientras el alumno traza en el panel de dibujo con las herramientas del editor (portátil e iPad); puede desvelarla paso a paso y no se corrige.
+- **RF-38.** **Pistas progresivas** por paso, de la más sutil a la más explícita; el contador es solo informativo.
+- **RF-39.** **Superposición de la solución** sobre el trazo del alumno, con opacidad ajustable.
+- **RF-41.** Métodos alternativos de resolución cuando existan (por ejemplo abatimiento frente a cambio de plano), seleccionables.
+- **RF-73.** **Error común:** una solución errónea típica, marcada como tal, con la explicación de por qué falla.
+- **RF-78.** **Glosario ilustrado** (traza, abatimiento, verdadera magnitud…) enlazado desde los pasos.
+- **RF-42.** **Recientes y favoritos**, y recuerdo del último paso visto en cada ejercicio; solo en el dispositivo, sin tiempos ni puntuaciones.
+- **RF-43.** **Reproductor en móvil:** enunciado, controles de reproducción, zoom y desplazamiento; sin herramientas de dibujo.
+
+### 4.5 Banco de ejercicios
+
+- **RF-44.** El banco público es un conjunto de **ficheros JSON estáticos** en el repositorio, con un índice generado en la compilación.
+- **RF-45.** Cada ejercicio incluye enunciado, datos iniciales, escena base, solución paso a paso, categoría, nivel, etiquetas, autoría y licencia, con textos **traducibles**.
+- **RF-46.** Bloques temáticos: construcciones fundamentales, polígonos, tangencias, transformaciones, cónicas, normalización, vistas, perspectiva, diédrico, sólidos y selectividad.
+- **RF-47.** Filtros por nivel educativo, tema, subtema, dificultad, tipo (problema o lección), idioma y etiquetas.
+- **RF-48.** Búsqueda de texto libre **en el cliente** (índice precalculado, por ejemplo con MiniSearch o FlexSearch) sobre título, enunciado, etiquetas y solución.
+- **RF-49.** Ejercicios propios del usuario guardados en IndexedDB: crear, editar, duplicar, eliminar y marcar como favorito.
+- **RF-50.** **Colecciones o itinerarios** ordenados, públicas (en el banco) o locales.
+- **RF-51.** Importar y exportar ejercicios y colecciones como JSON versionado. **Formato abierto y documentado** (ver 6.4).
+- **RF-52.** Duplicar un ejercicio público como plantilla editable, conservando autoría y licencia.
+
+* **RF-74.** **Plantillas y variantes:** plantillas por tipo de problema («tangencia de circunferencia a recta y punto») con variantes numéricas, y generación de variantes de un ejercicio cambiando sus datos libres y conservando la construcción gracias al grafo. Las variantes se generan en el cliente y pueden guardarse en local.
+
+### 4.6 Autoría interna de ejercicios
+
+Por ahora no hay aportes externos: esta herramienta la usa el mantenedor para preparar el banco. Los ejercicios iniciales también pueden escribirse directamente en JSON y validarse con el esquema.
+
+- **RF-53.** **Grabar solución:** el autor construye la solución y el sistema registra cada operación; después agrupa operaciones en pasos y redacta instrucciones, pistas y explicaciones.
+- **RF-54.** Marcar qué elementos son **datos** (fijos, del enunciado) y cuáles **resultado**.
+- **RF-55.** Previsualizar como alumno antes de exportar.
+- **RF-56.** Definir varias soluciones alternativas y soluciones erróneas típicas (RF-73).
+- **RF-57.** Editar la traducción de cada texto por idioma, mostrando los idiomas incompletos.
+- **RF-58.** Control de versiones local del ejercicio (instantáneas) con restauración.
+
+* **RF-79.** **Verificaciones internas:** cada ejercicio puede declarar comprobaciones geométricas (equidistancia, tangencia, perpendicularidad, longitud, ángulo…) que solo ejecuta la integración continua para asegurar que la solución es correcta. Nunca se muestran al alumno ni sirven para evaluar.
+
+### 4.7 Proyectos, exportación y compartición
+
+- **RF-59.** **Autoguardado** continuo en IndexedDB y recuperación tras cierre inesperado.
+- **RF-60.** Exportar a SVG, PNG y PDF **vectorial y a escala real** (1:1 al imprimir en A4/A3). DXF queda como opcional.
+- **RF-61.** Exportar e importar proyectos editables (.json, y opcionalmente .zip con recursos).
+- **RF-62.** Compartir mediante **enlace** a un ejercicio del banco (por identificador) o a un ejercicio pequeño codificado en el fragmento de la URL; mediante **código QR** generado en el cliente; y mediante **iframe** para incrustar ejercicios del banco.
+- **RF-63.** **Copia de seguridad completa**: exportar y restaurar todo el contenido local, con aviso periódico configurable.
+- **RF-64.** Modo **presentación** para el aula: pantalla completa, trazos más gruesos y pasos grandes, útil para proyectar en clase, con un atajo para mostrar un solo paso.
+
+* **RF-75.** **Hoja de práctica imprimible:** exportar una colección como PDF con enunciados y espacio de trabajo a escala real.
+
+### 4.8 Ajustes
+
+- **RF-65.** Idioma, tema claro/oscuro, tamaño de interfaz, reducción de animaciones, unidades, atajos de teclado y preferencias del lienzo, todo en localStorage.
+- **RF-66.** Tutoriales interactivos, tooltips, guía de herramientas y chuleta de atajos.
+
+### 4.9 Contenidos iniciales
+
+No hay una cifra fijada para el lanzamiento. Se propone un **banco inicial de unos 55 ejercicios** que cubra todos los bloques y niveles, generado como JSON con IA, verificado automáticamente (RF-79) y revisado por una persona antes de publicarse. Los enunciados serán originales; si se adapta alguno de un libro o examen, se registra su origen.
+
+| Bloque | Nº | Ejemplos de problema | Niveles |
+| --- | --- | --- | --- |
+| Construcciones fundamentales | 6 | Mediatriz, bisectriz, perpendicular por un punto, paralela, división de un segmento, ángulos notables | ESO, Bachillerato |
+| Polígonos | 5 | Triángulo con tres datos, polígono regular inscrito, polígono regular dado el lado | ESO, Bachillerato |
+| Tangencias y enlaces | 6 | Tangente desde un punto exterior, circunferencia tangente a recta y punto, enlace de dos rectas con un arco | Bachillerato |
+| Transformaciones | 4 | Giro, simetría, homotecia, escala gráfica | ESO, Bachillerato |
+| Cónicas y curvas técnicas | 6 | Elipse, parábola, óvalo, ovoide, espiral, evolvente | Bachillerato, universidad |
+| Normalización y vistas | 4 | Vistas de una pieza sencilla, corte total, acotación | ESO, Bachillerato, ciclos |
+| Axonometría y perspectiva | 5 | Isométrica de una pieza, caballera, cónica con un punto de fuga | Bachillerato, universidad |
+| Sistema diédrico | 12 | Punto, recta, plano, pertenencia, intersecciones, paralelismo, perpendicularidad, distancias, abatimiento, cambio de plano, verdadera magnitud | Bachillerato, universidad |
+| Sólidos y secciones | 5 | Sección de un prisma o una pirámide, verdadera forma, desarrollo | Bachillerato, universidad |
+| Lecciones animadas | 4 | Proyecciones sobre tres planos, abatimiento, trazas de un plano | Todos |
+
+### 4.10 Interfaz de dos paneles
+
+La pantalla de ejercicio se parece a la de Mongge: dos paneles lado a lado, uno para dibujar y otro que muestra o reproduce la solución.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Título · Enunciado ▾ · Idioma · Exportar · Ajustes               │
+├───────────────────────────────┬──────────────────────────────────┤
+│ PANEL DE DIBUJO               │ PANEL DE SOLUCIÓN                │
+│ Barra de herramientas         │ Lienzo de solo lectura           │
+│ Lienzo editable               │ (mismo lienzo inicial)           │
+│ Ejes, recta o línea de tierra │                                  │
+│ Propiedades · Capas           │ [◀] [▶] paso 3/7  1×             │
+│                               │ Instrucción · pista · glosario   │
+└───────────────────────────────┴──────────────────────────────────┘
+```
+
+| Panel | Contenido | Dónde |
+| --- | --- | --- |
+| Enunciado | Texto, datos y figura; se despliega sobre ambos paneles | Todos |
+| Dibujo | Lienzo editable con barra de herramientas | Portátil, iPad |
+| Solución | Lienzo de solo lectura, controles del reproductor y pasos | Todos |
+| Pasos | Lista numerada con instrucción, pista y explicación; permite saltar a un paso | Todos |
+| Propiedades | Estilo, etiqueta, bloqueo y valores del elemento seleccionado | Portátil, iPad |
+| Capas y construcción | Capas, visibilidad e historial de operaciones | Portátil, iPad |
+| Vista 3D auxiliar | Visor Three.js con los cuatro cuadrantes | Diédrico; portátil, iPad |
+| Glosario | Definiciones ilustradas enlazadas desde los pasos | Todos |
+| Banco | Navegador de ejercicios y colecciones | Todos |
+
+- **RF-81.** Los dos paneles parten del mismo lienzo inicial del ejercicio (RF-71). Lo que se dibuja en el panel de dibujo no altera la solución.
+- **RF-82.** Modos de disposición: *dividido* (divisor arrastrable, 50/50 por defecto), *solo dibujo*, *solo solución* e *intercambio* de lados. La elección se recuerda en el dispositivo.
+- **RF-83.** **Vista enlazada:** opción para que el zoom y el desplazamiento de un panel se copien en el otro, de modo que ambos muestren la misma zona.
+- **RF-84.** **Seguir mi ritmo:** opción para que el panel de solución se coloque en el paso correspondiente a lo que el alumno ha dibujado, o para avanzar de forma independiente. Por defecto, independiente.
+- **RF-85.** Disposición por dispositivo: portátil, dos columnas; iPad horizontal, dos columnas más estrechas; iPad vertical, paneles apilados o en pestañas; móvil, solo el panel de solución a pantalla completa con los pasos bajo el lienzo.
+- **RF-86.** Los paneles secundarios (propiedades, capas, vista 3D, glosario) se pueden plegar o abrir como ventana flotante; no hay acoplamiento libre en la primera versión.
+
+### 4.11 Catálogo de herramientas del editor
+
+Las herramientas están en una barra vertical en el panel de dibujo, agrupadas por familia. **Cada herramienta produce una operación del formato JSON (6.3) con el mismo identificador** (RF-89).
+
+| Familia | Herramientas (id) |
+| --- | --- |
+| Navegación | Seleccionar `select`, Mano `pan`, Zoom `zoom`, Lupa `loupe`, Medir `measure` (consulta, no crea elementos) |
+| Elementos básicos | Punto `create-point`, Punto medio `midpoint`, Punto en objeto `point-on`, Intersección `intersect`, Segmento `segment`, Recta `line`, Semirrecta `ray`, Circunferencia `circle`, Arco `arc`, Polígono `polygon`, Rótulo `text` |
+| Regla y compás | Compás `compass-arc`, Transportar medida `transfer-length`, Mediatriz `perpendicular-bisector`, Bisectriz `angle-bisector`, Paralela `parallel`, Perpendicular `perpendicular`, Ángulo `construct-angle` y `copy-angle`, Dividir segmento `divide-segment` |
+| Polígonos | Polígono regular `regular-polygon` |
+| Tangencias y enlaces | `tangent-from-point`, `tangent-circle-line-point`, `tangent-circle-two-lines`, `blend-arc` |
+| Curvas y cónicas | `ellipse`, `parabola`, `hyperbola`, `oval`, `ovoid`, `spiral`, `involute`, `cycloid`, `golden-section` |
+| Transformaciones | `translate`, `rotate`, `reflect-axial`, `reflect-central`, `homothety`, `affinity`, `similarity` |
+| Acotación | `dim-linear`, `dim-angular`, `dim-radius`, `dim-diameter` |
+| Diédrico | `d-point`, `d-line`, `d-plane`, `d-trace`, `d-intersect-line-plane`, `d-intersect-planes`, `d-parallel`, `d-perpendicular`, `d-distance`, `d-fold`, `d-rotate`, `d-change-plane`, `d-true-length`, `d-solid`, `d-section`, `d-unfold` |
+| Vistas y perspectiva | `orthographic-views`, `section-cut`, `axonometric`, `cabinet`, `conic-perspective` |
+| Edición | Mover, Copiar, Borrar, Agrupar, Bloquear, Orden, Estilo, Deshacer y Rehacer (comandos del editor, no operaciones del ejercicio) |
+| Utilidades | Macro `macro`, Imagen de fondo, Entrada numérica |
+
+- **RF-87.** Las familias de diédrico y de vistas y perspectiva solo se muestran en ejercicios y proyectos de ese tipo (`space`).
+- **RF-88.** **Mecánica común:** imán a puntos, intersecciones, puntos medios, centros, cuadrantes de circunferencia y cuadrícula; vista previa fantasma antes de confirmar; entrada numérica con Tab; Esc cancela e Intro confirma; Mayús restringe ángulos de 15°; Alt desactiva el imán; resaltado de los objetos candidatos; una tecla de atajo por herramienta y una barra contextual que indica el siguiente paso de la herramienta.
+- **RF-89.** **Una herramienta, una operación:** lo dibujado se guarda como proyecto en el mismo lenguaje de operaciones que las soluciones, así se puede reproducir, deshacer, superponer y comparar.
+
+### 4.12 Ocultación y visualización
+
+- **RF-90.** **Capas y estados de elemento:** cada elemento tiene visibilidad (ojo), bloqueo, capa y rol (dato, auxiliar, solución, resultado). El panel de capas agrupa por rol y por capa.
+- **RF-91.** **Modos de visualización de la construcción:** *construcción completa*, *solo resultado* (oculta los auxiliares) y *solo el paso actual* (atenúa los anteriores). En el panel de solución se pueden fijar por paso.
+- **RF-92.** **Aristas ocultas:** en vistas diédricas y normalizadas, la visibilidad se calcula por oclusión del sólido en la dirección de proyección de cada vista. Las aristas ocultas se dibujan con trazo fino discontinuo y se pueden ocultar globalmente (RF-29). El cálculo se rehace al mover o cortar el sólido.
+- **RF-93.** **Visibilidad de rectas, planos y trazas:** una recta se dibuja continua donde es visible y discontinua donde la oculta un sólido o el plano que atraviesa. Las trazas siguen el criterio de visibilidad del glosario, y los elementos fuera del primer cuadrante pueden atenuarse (opción).
+- **RF-94.** **Vista 3D auxiliar:** planos de proyección semitransparentes, cuadrantes I a IV rotulados, ejes y LT, sombreado opcional, aristas ocultas discontinuas, selección sincronizada con el lienzo 2D, cámaras predefinidas y animación del abatimiento.
+- **RF-95.** **Temas y modo de impresión:** claro, oscuro, alto contraste e *impresión* (negro sobre blanco, grosores normalizados, sin cuadrícula ni ayudas).
+- **RF-96.** **Etiquetas automáticas:** rotulado de puntos (A, A′, A″, (A)) con colocación que evita solapes y que se puede mover a mano; el tamaño escala con el zoom.
+
+## 5. Requisitos no funcionales
+
+### Rendimiento
+
+- **RNF-01.** Latencia visual del lienzo inferior a 100 ms en un equipo escolar modesto. Referencia: portátil escolar con 4 GB de RAM y dos núcleos, e iPad con iPadOS 16.4 o superior; la animación del reproductor mantiene al menos 30 fotogramas por segundo.
+- **RNF-02.** 500 elementos sin degradación perceptible; objetivo de resistencia: 2 000.
+- **RNF-03.** Code splitting: el visor 3D, la autoría y el importador se cargan bajo demanda.
+- **RNF-04.** Cálculos pesados (secciones, desarrollos, curvas) en web workers.
+- **RNF-05.** Presupuesto de carga: menos de 300 KB comprimidos para la pantalla inicial.
+
+### Usabilidad y accesibilidad
+
+- **RNF-06.** Portátil e iPad: editor y reproductor completos. Móvil: solo reproductor de soluciones, sin herramientas de dibujo.
+- **RNF-07.** WCAG 2.2 AA: contraste, teclado, ARIA, objetivos táctiles de al menos 24×24 px y **alternativas a arrastrar** (criterio 2.5.7).
+- **RNF-08.** Alternativa textual del dibujo: la lista de operaciones sirve como descripción y es navegable con lector de pantalla.
+- **RNF-09.** Colores no como único canal de información; paletas aptas para daltonismo.
+- **RNF-10.** Respetar `prefers-reduced-motion` y `prefers-color-scheme`.
+
+### Internacionalización
+
+- **RNF-11.** Español inicial; i18n con `vue-i18n`, sin textos fijos en el código.
+- **RNF-12.** Preparado para inglés, catalán, gallego y euskera: formatos de número y separador decimal por idioma, longitud de textos flexible y terminología técnica en un glosario por idioma.
+- **RNF-13.** Contenido de ejercicios con textos por idioma y idioma de respaldo.
+
+### Compatibilidad
+
+- **RNF-14.** Últimas dos versiones de Chrome, Edge y Firefox en portátiles; Safari en iPadOS 16.4 o superior (a ajustar según los iPad reales del alumnado).
+- **RNF-15.** Sin instalación; instalable como PWA.
+- **RNF-16.** Funcionamiento completo sin conexión tras la primera carga.
+
+### Datos y privacidad
+
+- **RNF-17.** Ningún dato personal sale del dispositivo. Sin cuentas, sin cookies de seguimiento.
+- **RNF-18.** **Sin recursos de terceros** en tiempo de ejecución: tipografías y librerías alojadas en el propio sitio (evita transferencias a terceros en entorno escolar y asegura el modo sin conexión).
+- **RNF-19.** Sin telemetría ni analítica de ningún tipo, y ningún error se envía fuera del dispositivo; los errores se muestran al usuario con un botón para copiar el informe.
+- **RNF-20.** Política de privacidad breve y clara que explique qué se guarda localmente.
+
+### Fiabilidad de los datos locales
+
+- **RNF-21.** Pedir almacenamiento persistente (`navigator.storage.persist()`) y mostrar el uso y la cuota.
+- **RNF-22.** Avisar de que **los datos pueden perderse** al borrar datos del navegador, o por la política de Safari que elimina datos de sitios no usados durante unos días; ofrecer exportación visible y recordatorios. En iPad conviene instalar la app en la pantalla de inicio (PWA), que evita esa limpieza.
+- **RNF-23.** Migraciones de esquema automáticas al abrir datos de versiones anteriores, con copia previa.
+
+### Mantenibilidad y calidad
+
+- **RNF-24.** TypeScript estricto, ESLint, Prettier y tipos compartidos entre dominio y formato JSON.
+- **RNF-25.** Pruebas unitarias del dominio geométrico, de integración y E2E (ver sección 8).
+- **RNF-26.** Arquitectura modular por capas (sección 6).
+- **RNF-27.** Esquema de ejercicios versionado con migraciones y validación (Zod).
+- **RNF-28.** Registro de decisiones de arquitectura (ADR) y documentación del formato abierto.
+
+### Despliegue
+
+- **RNF-29.** GitHub Actions: lint, tipos, pruebas y despliegue a GitHub Pages en cada cambio a `main`.
+- **RNF-30.** Rutas compatibles con hosting estático (router en modo hash o `404.html` de respaldo) y `base` configurable.
+- **RNF-31.** Versionado semántico, registro de cambios y aviso en la app cuando hay una actualización disponible.
+
+### Licencias, contenido y extensibilidad
+
+- **RNF-32.** Código bajo licencia MIT; todas las dependencias con licencias compatibles (MIT, Apache-2.0, BSD o equivalentes), comprobadas en CI.
+- **RNF-33.** Tipografías e iconos con licencia libre y alojados en el propio sitio; la fuente de rotulación tipo ISO 3098 debe elegirse con licencia compatible (a verificar).
+- **RNF-34.** Cada ejercicio declara su licencia en `meta.license`; por defecto CC BY-SA 4.0.
+- **RNF-35.** Se aplican los parámetros de las normas (grosores, formatos, escalas) sin reproducir su texto, que tiene derechos de autor.
+- **RNF-36.** API interna de extensión (plugins), a medio plazo, para añadir tipos de ejercicio o instrumentos sin tocar el núcleo.
+
+## 6. Arquitectura
+
+### 6.1 Capas
+
+1. **Dominio geométrico** (TypeScript puro, sin Vue ni DOM): entidades, operaciones, grafo de dependencias, solucionadores numéricos, sistema diédrico, proyecciones. Es la parte más importante y la más probada.
+2. **Aplicación**: comandos (deshacer/rehacer), herramientas, estado de selección, reproducción de pasos, importadores y exportadores.
+3. **Persistencia**: adaptador de IndexedDB (con Dexie), de localStorage y de ficheros. Detrás de una interfaz para poder cambiarla.
+4. **Presentación**: componentes Vue, render SVG, visor Three.js, paneles.
+5. **Workers**: cálculo intensivo con Comlink.
+
+### 6.2 Motor geométrico
+
+- **Grafo de construcción (DAG).** Cada entidad es un nodo con padres y una función de cálculo. Al mover un punto libre se recalculan sus descendientes en orden topológico.
+- **Operaciones deterministas.** Una operación con los mismos padres produce siempre el mismo resultado; así la animación y la reproducción son exactas.
+- **Intersecciones con múltiples soluciones** (recta-circunferencia, circunferencia-circunferencia): cada nodo guarda un **índice de rama** o criterio estable para que, al arrastrar, no «salte» a la otra solución.
+- **Robustez numérica:** doble precisión con tolerancia explícita y centralizada; casos degenerados (rectas paralelas, circunferencias tangentes) se manejan como estado «sin solución» visible, nunca como fallo.
+- **Restricciones:** primera versión por construcción directa; solucionador iterativo de restricciones solo para el subconjunto necesario.
+- **Diédrico:** el modelo es 3D (x, y, z respecto a línea de tierra y planos de proyección). Las proyecciones se derivan, y el **abatimiento** es una transformación explícita del plano horizontal. Las ediciones en 2D se traducen a 3D mediante reglas de determinación (punto, recta por dos puntos, plano por trazas).
+- **Visibilidad de aristas** mediante prueba de oclusión sobre el sólido en cada vista.
+
+### 6.3 Formato JSON del ejercicio (v1)
+
+```ts
+type I18nText = Record<string, string>;   // { es: '...', en: '...' }; admite {e:id}
+type LevelId = 'eso' | 'bachillerato' | 'ciclos' | 'universidad' | 'otros';
+type Role = 'data' | 'aux' | 'solution' | 'result';
+
+// ---------- Ejercicio (un fichero .json) ----------
+interface Exercise {
+  $schema?: string;                        // URL del JSON Schema
+  schemaVersion: 1;
+  id: string;                              // slug único
+  kind: 'problem' | 'lesson';
+  meta: Meta;
+  statement: Statement;
+  canvas: CanvasSetup;
+  scene: Scene;                            // estado inicial: los datos del enunciado
+  solutions: Solution[];                   // la primera es la oficial
+  checks?: GeometricCheck[];               // solo CI; nunca se muestran al alumno
+  assets?: Record<string, Asset>;
+  extensions?: Record<string, unknown>;    // reservado a plugins
+}
+
+interface Meta {
+  title: I18nText;
+  category: CategoryId;
+  subcategory?: string;
+  levels: LevelId[];                       // campo de nivel; admite varios
+  curriculum?: string;                     // referencia libre, p. ej. 'Dibujo Técnico II'
+  difficulty: 'basico' | 'intermedio' | 'avanzado';
+  tags: string[];
+  authors: string[];
+  license: string;                         // 'CC-BY-SA-4.0'
+  origin?: { name: string; url?: string };
+  reviewed?: { by: string; date: string };
+  estimatedMinutes?: number;
+  prerequisites?: string[];                // ids de ejercicios o lecciones
+  glossary?: string[];                     // términos enlazados
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface Statement {
+  text: I18nText;                          // con marcadores {e:id}
+  data?: { label: I18nText; value: number | string; unit?: 'mm' | 'deg'; entity?: string }[];
+  figure?: 'scene' | { asset: string };
+  notes?: I18nText;
+}
+
+interface CanvasSetup {
+  base: 'blank' | 'cartesian' | 'line' | 'ground-line';
+  sheet?: { format: 'A4' | 'A3'; orientation: 'landscape' | 'portrait'; scale: string; frame?: boolean; titleBlock?: boolean };
+  grid?: { step: number; snap: boolean; style: 'lines' | 'dots' | 'isometric' };
+  axes?: { show: boolean; labels?: boolean };
+  view?: { center: [number, number]; zoom: number };
+  dihedral?: { profile: boolean; show3d: boolean };
+}
+
+// ---------- Escena y entidades ----------
+interface Scene { entities: Record<string, Entity>; }   // la clave es el id
+
+interface EntityBase {
+  label?: string;                          // 'A', 'r', 'α'; independiente del id
+  role: Role;
+  style?: StyleRef;
+  visible?: boolean;
+  locked?: boolean;
+  layer?: string;
+}
+
+type Entity =
+  | (EntityBase & { type: 'point'; at: [number, number] })
+  | (EntityBase & { type: 'segment' | 'line' | 'ray'; from: string; to: string })
+  | (EntityBase & { type: 'circle'; center: string; radius: number | { through: string } })
+  | (EntityBase & { type: 'arc'; center: string; from: string; to: string; ccw: boolean })
+  | (EntityBase & { type: 'polygon'; vertices: string[] })
+  | (EntityBase & { type: 'text'; at: [number, number]; text: I18nText })
+  | (EntityBase & { type: 'image'; asset: string; at: [number, number]; scale: number })
+  | (EntityBase & { type: 'd-point'; coords: [number, number, number] })        // (x, alejamiento, cota)
+  | (EntityBase & { type: 'd-line'; through: [string, string] })
+  | (EntityBase & { type: 'd-plane'; by: { traces: { x: number; angleH: number; angleV: number } }
+                                      | { points: [string, string, string] }
+                                      | { line: string; point: string } })
+  | (EntityBase & { type: 'd-solid'; kind: SolidKind; base: string[]; height?: number; params?: Record<string, number> });
+
+interface StyleRef {                        // tokens, no valores absolutos
+  tone?: Role | 'neutral';
+  weight?: 'thin' | 'thick';               // 0,25 mm y 0,5 mm por defecto
+  dash?: 'solid' | 'dashed' | 'dash-dot';
+  opacity?: number;
+  fill?: boolean;
+}
+
+// ---------- Soluciones, pasos y operaciones ----------
+interface Solution {
+  id: string;
+  kind: 'correct' | 'common-error';
+  name: I18nText;
+  summary?: I18nText;
+  steps: SolutionStep[];
+}
+
+interface SolutionStep {
+  id: string;
+  order: number;
+  title?: I18nText;
+  instruction: I18nText;
+  explanation?: I18nText;
+  hints: I18nText[];                       // progresivas
+  errorNote?: I18nText;                    // en 'common-error': por qué falla
+  operations: Operation[];
+  highlight: string[];                     // ids resaltados
+  focus?: string[];                        // lo demás se atenúa
+  glossary?: string[];
+  camera?: { fit: string[] } | { center: [number, number]; zoom: number };
+  animation?: { durationMs?: number; mode?: 'strokes' | 'instruments'; instruments?: InstrumentCue[] };
+}
+
+interface Operation {
+  id: string;
+  type: OperationType;                     // catálogo de 6.3 y herramientas de 4.11
+  inputs: string[];                        // entidades de la escena o de operaciones previas
+  params?: Record<string, number | string | boolean | [number, number] | string[]>;
+  branch?: number;                         // solución elegida en intersecciones múltiples
+  outputs: { id: string; type: EntityType; label?: string; role: Exclude<Role, 'data'> }[];
+  style?: StyleRef;
+  expand?: Operation[];                    // desglose en operaciones elementales
+}
+
+interface InstrumentCue {
+  instrument: 'ruler' | 'set-square' | 'bevel-square' | 'compass' | 'protractor' | 'pencil';
+  action: string;                          // 'align-to', 'slide', 'swing-arc'…
+  params: Record<string, unknown>;
+}
+
+interface GeometricCheck {                   // solo CI
+  type: 'equidistant' | 'tangent' | 'perpendicular' | 'parallel' | 'on-entity' | 'length' | 'angle';
+  entities: string[];
+  value?: number;
+  tolerance?: number;
+}
+
+interface Asset { type: 'image'; src: string; width: number; height: number; mmPerPixel?: number }
+
+// ---------- Otros ficheros ----------
+interface Collection {
+  schemaVersion: 1;
+  id: string;
+  title: I18nText;
+  description?: I18nText;
+  levels: LevelId[];
+  items: { exercise: string; intro?: I18nText }[];
+}
+
+interface Project {                          // lo que guarda el panel de dibujo
+  schemaVersion: 1;
+  id: string;
+  title: string;
+  exerciseId?: string;                     // ejercicio sobre el que se dibujó
+  canvas: CanvasSetup;
+  scene: Scene;
+  operations: Operation[];                 // mismo lenguaje que las soluciones
+  updatedAt: string;
+}
+```
+
+Reglas de diseño del formato:
+
+- **Fichero:** UTF-8, extensión `.json`, campo `$schema` opcional y `schemaVersion` entero. El mismo esquema sirve para el banco, las colecciones y los ejercicios del usuario.
+- **Unidades y ejes:** milímetros sobre la hoja y grados, con sentido antihorario positivo. En el lienzo 2D, x hacia la derecha e y hacia arriba; el origen es el centro del lienzo inicial (en `ground-line`, y = 0 es la línea de tierra).
+- **Identificadores:** cadenas en minúsculas, dígitos y guiones, únicas en el ejercicio. Las entidades derivadas llevan el id declarado en `outputs`. La etiqueta visible (A, r, α) es independiente del id.
+- **Textos:** `I18nText` por idioma; el marcador `{e:id}` inserta la etiqueta de la entidad y la resalta al pasar el cursor.
+- **Grafo:** las entidades de `scene` son los datos; todo lo demás lo producen las operaciones, en orden topológico. Un paso solo referencia entidades de la escena o de pasos anteriores.
+- **Determinismo:** mismas entradas, mismas salidas. Las intersecciones con dos soluciones llevan `branch`.
+- **Lo derivado no se guarda:** coordenadas calculadas, proyecciones diédricas, perfil y aristas ocultas se recalculan al abrir.
+- **Estilo por tokens** (`tone`, `weight`, `dash`) y no por colores absolutos, para respetar los temas y las normas (6.8).
+- **Compatibilidad:** los campos desconocidos se conservan al guardar; `extensions` queda reservado a plugins; `checks` solo lo lee la integración continua.
+
+Ejercicio completo mínimo (mediatriz de un segmento):
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "construcciones-mediatriz-01",
+  "kind": "problem",
+  "meta": {
+    "title": { "es": "Mediatriz de un segmento" },
+    "category": "construcciones-fundamentales",
+    "levels": ["eso", "bachillerato"],
+    "difficulty": "basico",
+    "tags": ["mediatriz", "compás"],
+    "authors": ["GeoDietrix Studio"],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "statement": {
+    "text": { "es": "Traza la mediatriz del segmento {e:seg-ab}." },
+    "figure": "scene"
+  },
+  "canvas": {
+    "base": "cartesian",
+    "sheet": { "format": "A4", "orientation": "landscape", "scale": "1:1" }
+  },
+  "scene": {
+    "entities": {
+      "a": { "type": "point", "label": "A", "role": "data", "at": [-40, 0] },
+      "b": { "type": "point", "label": "B", "role": "data", "at": [40, 0] },
+      "seg-ab": { "type": "segment", "role": "data", "from": "a", "to": "b" }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": { "es": "Con regla y compás" },
+      "steps": [
+        {
+          "id": "p1",
+          "order": 1,
+          "instruction": { "es": "Con centro en {e:a} y radio AB, traza un arco por encima y otro por debajo del segmento." },
+          "hints": [{ "es": "El radio debe ser mayor que la mitad de AB." }],
+          "operations": [
+            { "id": "op1", "type": "compass-arc", "inputs": ["a"],
+              "params": { "opening": ["a", "b"], "from": 40, "to": 80 },
+              "outputs": [{ "id": "arc-a-up", "type": "arc", "role": "aux" }] },
+            { "id": "op2", "type": "compass-arc", "inputs": ["a"],
+              "params": { "opening": ["a", "b"], "from": -80, "to": -40 },
+              "outputs": [{ "id": "arc-a-down", "type": "arc", "role": "aux" }] }
+          ],
+          "highlight": ["arc-a-up", "arc-a-down"],
+          "camera": { "fit": ["seg-ab"] },
+          "animation": { "mode": "instruments" }
+        },
+        {
+          "id": "p2",
+          "order": 2,
+          "instruction": { "es": "Repite con centro en {e:b} y la misma abertura." },
+          "hints": [{ "es": "No cambies la abertura del compás." }],
+          "operations": [
+            { "id": "op3", "type": "compass-arc", "inputs": ["b"],
+              "params": { "opening": ["a", "b"], "from": 100, "to": 140 },
+              "outputs": [{ "id": "arc-b-up", "type": "arc", "role": "aux" }] },
+            { "id": "op4", "type": "compass-arc", "inputs": ["b"],
+              "params": { "opening": ["a", "b"], "from": -140, "to": -100 },
+              "outputs": [{ "id": "arc-b-down", "type": "arc", "role": "aux" }] }
+          ],
+          "highlight": ["arc-b-up", "arc-b-down"]
+        },
+        {
+          "id": "p3",
+          "order": 3,
+          "instruction": { "es": "Une los dos puntos de corte de los arcos: es la mediatriz." },
+          "explanation": { "es": "Cada punto de corte equidista de A y de B." },
+          "hints": [{ "es": "Busca dónde se cruzan los arcos." }],
+          "operations": [
+            { "id": "op5", "type": "intersect", "inputs": ["arc-a-up", "arc-b-up"], "branch": 0,
+              "outputs": [{ "id": "p", "type": "point", "label": "P", "role": "aux" }] },
+            { "id": "op6", "type": "intersect", "inputs": ["arc-a-down", "arc-b-down"], "branch": 0,
+              "outputs": [{ "id": "q", "type": "point", "label": "Q", "role": "aux" }] },
+            { "id": "op7", "type": "line", "inputs": ["p", "q"],
+              "outputs": [{ "id": "m", "type": "line", "label": "m", "role": "result" }] }
+          ],
+          "highlight": ["m"]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    { "type": "perpendicular", "entities": ["m", "seg-ab"] },
+    { "type": "equidistant", "entities": ["p", "a", "b"] }
+  ]
+}
+```
+
+Las operaciones de alto nivel (mediatriz) se descomponen en operaciones elementales (arcos, intersecciones, recta) para poder animarlas como lo haría un alumno con regla y compás. Se propone que cada operación declare ambas formas: *compacta* y *desglosada*.
+
+Otros almacenes locales: `progress` (historial de práctica), `userExercises`, `userCollections`, `projects` (borradores y autoguardado), `settings` (localStorage).
+
+**Diédrico en el formato.** Un punto del espacio se guarda como `d-point` con `coords: [x, y, z]` en mm, es decir (x, alejamiento, cota). El lienzo unificado lo proyecta con la misma regla en los cuatro cuadrantes: vertical en (x, z) y horizontal en (x, −y). El perfil y las aristas ocultas se calculan, no se guardan.
+
+| Cuadrante | Alejamiento y | Cota z | Alzado respecto a la LT | Planta respecto a la LT |
+| --- | --- | --- | --- | --- |
+| I | + | + | Arriba | Abajo |
+| II | − | + | Arriba | Arriba |
+| III | − | − | Abajo | Arriba |
+| IV | + | − | Abajo | Abajo |
+
+Ejemplo: `"A": { "type": "d-point", "label": "A", "role": "data", "coords": [30, 25, -15] }` está en el cuadrante IV; su alzado cae en (30, −15) y su planta en (30, −25), ambos bajo la LT.
+
+**Catálogo de operaciones (`type`).** Cada tipo coincide con el id de una herramienta (4.11) y declara su receta de instrumentos (6.6).
+
+| Familia | Operaciones | Entradas → salidas | Parámetros |
+| --- | --- | --- | --- |
+| Creación | `create-point`, `midpoint`, `point-on` | datos → punto | `at`, `t` |
+| Elementos | `segment`, `line`, `ray`, `circle`, `arc`, `polygon` | puntos → elemento | `radius`, `ccw` |
+| Regla y compás | `compass-arc` | centro → arco | `opening` (puntos o mm), `from`, `to` |
+|  | `transfer-length` | origen, recta, medida → punto |  |
+|  | `intersect` | objeto, objeto → punto | `branch` |
+|  | `perpendicular-bisector`, `angle-bisector` | segmento o ángulo → recta |  |
+|  | `parallel`, `perpendicular` | recta, punto → recta |  |
+|  | `construct-angle`, `copy-angle`, `divide-segment` | recta o segmento → recta o puntos | `degrees`, `n` |
+| Tangencias | `tangent-from-point`, `tangent-circle-line-point`, `tangent-circle-two-lines`, `blend-arc` | rectas, circunferencias, puntos → recta, circunferencia o arco | `radius`, `branch` |
+| Curvas | `ellipse`, `parabola`, `hyperbola`, `oval`, `ovoid`, `spiral`, `involute`, `cycloid`, `golden-section` | focos, ejes o datos → curva | `method` |
+| Transformaciones | `translate`, `rotate`, `reflect-axial`, `reflect-central`, `homothety`, `affinity`, `similarity` | figura y dato → figura | `vector`, `degrees`, `k` |
+| Acotación | `dim-linear`, `dim-angular`, `dim-radius`, `dim-diameter` | referencias → cota | `offset` |
+| Diédrico | `d-point`, `d-line`, `d-plane`, `d-trace` | coordenadas, puntos o trazas → elemento | `by` |
+|  | `d-intersect-line-plane`, `d-intersect-planes`, `d-parallel`, `d-perpendicular`, `d-distance` | elementos → elemento o medida |  |
+|  | `d-fold`, `d-rotate`, `d-change-plane`, `d-true-length` | elemento y eje o plano → elemento | `degrees`, `axis` |
+|  | `d-solid`, `d-section`, `d-unfold` | base y altura, sólido y plano → sólido, polígono o desarrollo | `kind` |
+| Vistas | `orthographic-views`, `section-cut`, `axonometric`, `cabinet`, `conic-perspective` | sólido → vistas | `coefficients`, `eye`, `horizon` |
+| Compuestas | `macro` | entradas de la macro → salidas | `macro` (id) |
+
+El catálogo se amplía con plugins (RNF-36). Una operación compuesta puede llevar `expand` con su desglose en operaciones elementales; el reproductor anima el desglose en modo instrumentos y la operación compacta en modo trazos.
+
+**Validación y versionado.** El esquema se define con Zod y se publica como JSON Schema. Cada cambio incompatible sube `schemaVersion` y añade una migración con prueba; al abrir un fichero antiguo se migra en memoria y se guarda una copia previa. La integración continua valida todo el banco contra el esquema y comprueba que las entidades referenciadas existen y que los pasos se recalculan sin errores.
+
+### 6.4 Formato propio y compatibilidad
+
+No se importan ejercicios de Mongge: GeoDietrix Studio define un **formato JSON propio**, abierto y documentado, que contiene todo lo necesario para reproducir un ejercicio: enunciado, lienzo inicial, datos, pasos con sus operaciones, pistas, explicaciones, cámara y coreografía de instrumentos. El esquema se publica como JSON Schema (generado desde Zod) junto con ejemplos y una guía de migración entre versiones. Mongge y Diédrico Studio son referencias de uso: no se copia su código ni sus contenidos.
+
+### 6.5 Compartir sin servidor
+
+- **Banco:** `https://…/#/ejercicio/<id>` apunta a un fichero estático.
+- **Ejercicio propio:** comprimido y codificado en el fragmento de la URL (límite práctico de unos pocos KB) o fichero `.json` por correo o aula virtual.
+- **Colección:** fichero `.json` o enlace al banco.
+- **Aula:** el docente comparte un enlace; el alumno ve la solución en su propio dispositivo; no hay entrega ni seguimiento, porque la herramienta no evalúa.
+
+### 6.6 Motor de reproducción e instrumentos
+
+- **Línea de tiempo.** Cada paso se compila a una secuencia de operaciones elementales con duración. El reproductor es una máquina de estados (parado, reproduciendo, pausado) con posición continua, lo que permite retroceder y arrastrar la barra de progreso.
+- **Retroceso exacto.** Retroceder no deshace el dibujo al revés: se recalcula el estado del grafo hasta ese punto, así no se acumulan errores.
+- **Coreografía automática.** Cada operación elemental tiene una receta de instrumentos (por ejemplo, «paralela»: alinear la escuadra con la recta, apoyar el cartabón, deslizar y trazar). La receta toma las posiciones de la propia geometría, de modo que el instrumento siempre coincide con el trazo.
+- **Modo trazos.** Sin instrumentos, el trazo se anima y los puntos aparecen con un destello; se recomienda en equipos de poca potencia.
+- **Rendimiento.** Los instrumentos son grupos SVG movidos con transformaciones; el grafo no se recalcula en cada fotograma.
+- **Movimiento reducido.** Con `prefers-reduced-motion` se omiten las animaciones y se muestra el resultado de cada paso, con la instrucción como subtítulo.
+
+### 6.7 Notación y convenciones diédricas
+
+Convención fija en la primera versión, documentada en el glosario (RF-78).
+
+| Elemento | Convención |
+| --- | --- |
+| Sistema | Diédrico de Monge, primer diedro (europeo, ISO E); cuadrantes I a IV |
+| Planos | Horizontal (PH), vertical (PV) y de perfil (PP); línea de tierra LT |
+| Puntos | Mayúsculas: A, B, C |
+| Proyecciones de un punto | Horizontal A, vertical A′, de perfil A″ |
+| Rectas | Minúsculas: r, s, t, con proyecciones r, r′ y r″ |
+| Planos (objetos) | Letras griegas: α, β, γ; trazas horizontal α1, vertical α2 y de perfil α3 |
+| Trazas de una recta | Horizontal H y vertical V |
+| Coordenadas | (x, y, z): x a lo largo de LT, y alejamiento (positivo delante del PV), z cota (positiva sobre el PH) |
+| Disposición | Lienzo unificado con la LT en el centro: vertical en (x, z) y horizontal en (x, −y); en el cuadrante I, alzado sobre la LT y planta bajo ella; perfil abatido a la derecha del alzado |
+| Elementos abatidos | Entre paréntesis: (A), (B) |
+| Líneas de referencia | Finas, perpendiculares a la LT; aristas ocultas con trazos |
+
+### 6.8 Normas de referencia
+
+Criterio didáctico: se aplican los parámetros esenciales y no la totalidad de cada norma. Los valores deben confirmarse con la edición vigente de cada norma durante la implementación.
+
+| Aspecto | Norma de referencia | Aplicación en la app |
+| --- | --- | --- |
+| Líneas | UNE-EN ISO 128 | Continua, trazos y punto-raya; proporción 1:2 entre fina y gruesa; por defecto 0,25 mm y 0,5 mm |
+| Formatos y marco | UNE-EN ISO 5457 | A4 y A3, marco, margen de archivo y cajetín sencillo |
+| Escalas | UNE-EN ISO 5455 | Escalas normalizadas de reducción y ampliación (1:2, 1:5, 1:10, 2:1, 5:1…) |
+| Rotulación | UNE-EN ISO 3098 | Escritura vertical e inclinada con alturas normalizadas |
+| Acotación | UNE-EN ISO 129-1 | Líneas de cota, líneas auxiliares y flechas; sin tolerancias ni acabados |
+| Vistas y cortes | UNE-EN ISO 128 y UNE-EN ISO 5456 | Método europeo, cortes y rayado a 45° |
+| Axonometría y perspectiva | UNE-EN ISO 5456 | Isométrica, dimétrica, caballera y cónica con sus coeficientes |
+
+## 7. Stack tecnológico revisado
+
+| Área | Propuesta | Notas |
+| --- | --- | --- |
+| Framework | Vue 3 + TypeScript estricto + Composition API |  |
+| Build | Vite | `base` configurado para GitHub Pages |
+| Rutas | Vue Router en modo hash | Evita 404 en recarga en hosting estático |
+| Estado | Pinia | Solo estado de interfaz; el dominio vive fuera de Vue |
+| Estilos | Tailwind CSS | Variables para temas claro/oscuro y alto contraste |
+| 2D | SVG con motor propio | Selección y exportación sencillas; `d3-zoom` opcional solo para zoom/paneo |
+| 3D | Three.js | Cámara orbital, secciones y animación del abatimiento |
+| Álgebra | gl-matrix | Más tipos propios para dominio 2D |
+| Geometría auxiliar | polygon-clipping, robust-predicates | Secciones, recortes, casos degenerados |
+| Workers | Comlink |  |
+| Esquemas | Zod | Validación de JSON importado, tipos derivados |
+| Persistencia | Dexie (IndexedDB) + localStorage |  |
+| i18n | vue-i18n | Mensajes por idioma cargados bajo demanda |
+| PWA | vite-plugin-pwa (Workbox) | Precaché del banco y actualización controlada |
+| Exportación | Serialización SVG propia, svg2pdf.js + jsPDF, fflate (zip) | jsPDF por sí solo no embebe SVG como vector |
+| Búsqueda | MiniSearch | Índice generado en la compilación |
+| QR | `qrcode` | Generado en cliente |
+| Pruebas | Vitest, fast-check, Testing Library, Playwright, axe-core |  |
+| CI/CD | GitHub Actions + GitHub Pages |  |
+
+Animación: línea de tiempo propia sobre `requestAnimationFrame` y transformaciones SVG, sin librería de animación; los instrumentos son componentes SVG. Todas las dependencias deben ser compatibles con la licencia MIT (RNF-32).
+
+Prescindibles respecto al borrador: TanStack Query, Axios, VeeValidate, lil-gui, Supabase/Firebase.
+
+## 8. Calidad, pruebas y despliegue
+
+- **Pruebas unitarias del dominio** con casos conocidos (valores de referencia calculados a mano) y **pruebas basadas en propiedades** con fast-check: por ejemplo «todo punto de la mediatriz equidista de A y B», «la proyección de un punto en alzado y planta comparten la misma línea de referencia».
+- **Pruebas de regresión visual** de exportaciones SVG de una colección de ejercicios de referencia.
+- **Pruebas E2E** con Playwright: abrir ejercicio, dibujar, pedir pista, reproducir solución, exportar, recuperar tras recarga, modo sin conexión; y, en el reproductor, que cada instrumento queda alineado con el trazo que produce.
+- **Accesibilidad automatizada** con axe-core en CI, más revisión manual con lector de pantalla y teclado.
+- **Rendimiento:** pruebas con escenas de 500 y 2 000 elementos en CI y presupuesto de tamaño de paquete.
+- **Validación del banco en CI:** todo JSON del repositorio se valida con el esquema, referencias incluidas, y se comprueba que cada paso de cada solución se recalcula sin errores, que se cumplen las verificaciones geométricas declaradas (RF-79) y que cada ejercicio tiene enunciado, solución completa y al menos una pista por paso.
+- **Migraciones:** pruebas con ejercicios de versiones anteriores del esquema.
+- **Flujo de contenidos:** los ejercicios iniciales se generan como JSON, pasan la validación automática y una revisión humana antes de publicarse; por ahora no hay aportes externos.
+
+## 9. Riesgos principales
+
+| Riesgo | Impacto | Mitigación |
+| --- | --- | --- |
+| Alcance «todo desde la primera versión» | Muy alto: es la suma de varios productos | Hitos internos (sección 10) y publicación incremental aunque el objetivo sea completo |
+| Errores geométricos o didácticos en ejercicios generados con IA | Alto: la herramienta enseñaría mal | Verificaciones automáticas (RF-79), recálculo en CI y revisión humana antes de publicar |
+| Animación con instrumentos poco fluida o desalineada | Medio-alto: es el núcleo del producto | Instrumentos como transformaciones SVG, coreografía derivada de la geometría, modo trazos y pruebas de alineación |
+| Edición bidireccional 2D↔3D en diédrico | Alto: ambigüedades y casos degenerados | Modelo 3D como verdad y reglas de determinación explícitas |
+| Rendimiento en portátiles escolares e iPad | Medio | Presupuesto de tamaño, equipos de referencia (RNF-01) y modo trazos |
+| Pérdida de datos locales | Bajo-medio: hay poco que perder (favoritos y trabajos propios) | Persistencia solicitada, avisos, exportación y copia completa; PWA en iPad |
+| Derechos de enunciados de libros o exámenes | Medio | Enunciados originales y registro del origen |
+| Reproducir el texto de las normas | Bajo-medio | Aplicar solo parámetros (RNF-35) |
+| Precisión y robustez numérica | Medio | Tolerancia centralizada, pruebas de propiedades y estados «sin solución» |
+| Uso táctil impreciso en iPad | Medio | Lupa, imán, entrada numérica y lápiz |
+| Mantenimiento del banco por una sola persona | Medio | Esquema validado en CI y documentación del formato |
+| Nombre parecido a otra aplicación | Bajo | Comprobar repositorio, dominio y marcas antes de registrar (pregunta 2) |
+
+## 10. Hoja de ruta propuesta
+
+Aunque todo está en el alcance, conviene **ordenar la construcción** para tener algo usable pronto y que cada capa descanse en la anterior:
+
+1. **Cimientos:** dominio geométrico (grafo y operaciones elementales), formato JSON v1 con Zod, lienzo SVG con zoom y desplazamiento, almacenamiento local, i18n, CI/CD y validación del banco.
+2. **Dos paneles y reproductor (geometría plana):** interfaz de dos paneles (4.10), reproductor paso a paso en modo trazos e instrumentos, lienzo inicial, banco inicial de geometría plana, búsqueda y PWA sin conexión.
+3. **Editor libre (panel de dibujo):** catálogo de herramientas 2D (4.11), capas, propiedades, restricciones, acotación, macros, imagen de fondo, «Inténtalo tú» con superposición, exportación a escala real y hoja de práctica.
+4. **Diédrico:** lienzo unificado con la LT en el centro, vista 3D auxiliar con los cuatro cuadrantes, abatimiento animado, aristas ocultas (4.12), sólidos, secciones y desarrollos, con su parte del banco y las lecciones animadas.
+5. **Normalización, axonometría y perspectiva:** vistas, cortes, acotación normalizada, sistemas axonométricos, caballera y cónica, con su parte del banco.
+6. **Autoría interna y extensibilidad:** grabación de soluciones, editor de pasos, variantes, plantillas, traducciones y API de plugins.
+7. **Pulido:** accesibilidad completa, modo presentación, tutoriales, glosario, rendimiento en los equipos de referencia, modo móvil y documentación.
+
+Cada fase termina con una versión desplegable y su batería de pruebas.
+
+## 11. Preguntas abiertas
+
+Ya están resueltas la licencia del contenido, los cuadrantes y la interfaz de dos paneles (secciones 1 y 4.10). Quedan estas preguntas, ordenadas por impacto en el diseño:
+
+1. **Modo examen:** aunque la herramienta no evalúa, un «reto» sin pistas, con la solución oculta y cronómetro local opcional encaja con «Inténtalo tú». ¿Lo estudiamos como variante de ese modo?
+2. **Nombre y dominio:** antes de registrar GeoDietrix Studio conviene comprobar repositorio, dominio y marcas, y su parecido con «Diédrico Studio».
+3. **Banco inicial:** ¿te sirve la propuesta de unos 55 ejercicios (4.9)? Indica por qué bloque empezar y se genera la primera tanda en cuanto se congele el esquema de 6.3.
+4. **Revisión humana:** ¿quién revisará los ejercicios generados antes de publicarlos? Se propone una marca de «revisado» en cada ejercicio.
+5. **Portátiles:** ¿son Chromebooks, Windows o macOS? Afecta al rendimiento mínimo y a los navegadores que hay que probar.
+6. **Instrumentos:** ¿incluimos regla graduada, escuadra, cartabón, compás, transportador y lápiz (propuesta), o añades alguno más, como goma o plantillas de curvas?
+7. **Seguir mi ritmo:** ¿el panel de solución debe poder colocarse en el paso que corresponde a lo que el alumno ha dibujado (RF-84), o basta con que ambos paneles sean independientes?
+8. **Perfil:** ¿se muestra siempre en el lienzo diédrico o solo cuando el ejercicio lo pide? Se propone opcional por ejercicio (`canvas.dihedral.profile`).
+9. **Proyectos del alumno:** los dibujos del panel de dibujo se guardan en el dispositivo en el formato `Project`. ¿Quieres poder exportarlos e importarlos como fichero?
+10. **Visibilidad de trazas:** conviene fijar el criterio concreto (RF-93) con el material de referencia que uséis en clase, porque varía entre libros.
+
+## 12. Sugerencias de mejora y decisiones
+
+| Sugerencia | Decisión | Dónde se recoge |
+| --- | --- | --- |
+| Animación del abatimiento | Aceptada | RF-32, RF-69 |
+| Compás paso a paso | Aceptada | RF-70 |
+| Pistas progresivas, sin nota | Aceptada | RF-38 |
+| Modo «error común» | Aceptada | RF-73 |
+| Superposición de la solución | Aceptada | RF-39 |
+| Plantillas por tipo de problema | Aceptada | RF-74 |
+| Generación de variantes | Aceptada | RF-74 |
+| Hoja de práctica imprimible | Aceptada | RF-75 |
+| Modo presentación y atajo a un solo paso | Aceptada | RF-64 |
+| Glosario ilustrado | Aceptada | RF-78 |
+| Aulas virtuales: enlaces, iframe, entrega de PDF o PNG | Aceptada | RF-62 |
+| Macros del usuario | Aceptada | RF-76 |
+| Imagen de fondo con escala calibrable | Aceptada | RF-77 |
+| API de plugins | Aceptada | RNF-36 |
+| Calidad del banco en CI | Aceptada | Sección 8 |
+| Insignias o rachas | Rechazada | Fuera de alcance |
+| Modo examen de práctica | En estudio | Pregunta 1 |
+
+### Nuevas sugerencias
+
+- **Enlace a un paso concreto** (`#/ejercicio/<id>/paso/3`), para que el docente señale el paso que quiere comentar.
+- **Ficha de solución imprimible:** un PDF con una viñeta por paso, para estudiar sin pantalla.
+- **Descarga de la animación como vídeo**, generada en el navegador, para presentaciones o aulas virtuales que no admitan iframe.
+- **Lecciones animadas** (tipo `lesson`) sin problema que resolver, que explican un concepto como las proyecciones o el abatimiento y se enlazan desde el glosario.
+- **Sello de revisión** en cada ejercicio, para distinguir los verificados por una persona.
+- **Lectura en voz alta** de la instrucción de cada paso con la síntesis de voz del navegador, como apoyo de accesibilidad.
+
+## 13. Fuera de alcance (por ahora)
+
+Cuentas y sincronización entre dispositivos, edición simultánea, corrección y evaluación (incluidas la autoevaluación y la entrega al docente), analítica de cualquier tipo, importación de Mongge, sistema americano de vistas, insignias y rachas, aportes externos al banco, acotación industrial completa, biblioteca de piezas normalizadas, exportación DXF obligatoria y aplicaciones nativas.
