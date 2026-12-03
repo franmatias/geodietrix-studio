@@ -1,0 +1,570 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useEditorStore } from '../stores/editor'
+import type { Coordinates, PointEntity } from '../domain/project'
+
+const GRID_STEP = 10
+const { t } = useI18n()
+const editor = useEditorStore()
+const canvas = ref<SVGSVGElement | null>(null)
+const canvasSize = ref({ width: 900, height: 620 })
+const center = ref<Coordinates>([0, 0])
+const zoom = ref(1)
+const pointer = ref<Coordinates>([0, 0])
+const panStart = ref<{ clientX: number; clientY: number; center: Coordinates } | null>(null)
+const unitPerPixel = computed(() => 250 / (canvasSize.value.width * zoom.value / 2))
+const viewWidth = computed(() => canvasSize.value.width * unitPerPixel.value)
+const viewHeight = computed(() => canvasSize.value.height * unitPerPixel.value)
+const viewBox = computed(
+  () =>
+    `${center.value[0] - viewWidth.value / 2} ${-center.value[1] - viewHeight.value / 2} ${viewWidth.value} ${viewHeight.value}`,
+)
+const pointCount = computed(() => editor.points.length)
+const segmentCount = computed(() => editor.segments.length)
+const pointCountLabel = computed(() =>
+  pointCount.value === 1 ? t('app.onePoint') : t('app.points', { count: pointCount.value }),
+)
+const segmentCountLabel = computed(() =>
+  segmentCount.value === 1
+    ? t('app.oneSegment')
+    : t('app.segments', { count: segmentCount.value }),
+)
+const gridLines = computed(() => {
+  if (!editor.gridVisible) return []
+  const spacing = GRID_STEP
+  const xStart = Math.floor((center.value[0] - viewWidth.value / 2) / spacing) * spacing
+  const xEnd = center.value[0] + viewWidth.value / 2
+  const yStart = Math.floor((center.value[1] - viewHeight.value / 2) / spacing) * spacing
+  const yEnd = center.value[1] + viewHeight.value / 2
+  const lines: { orientation: 'vertical' | 'horizontal'; value: number; major: boolean }[] = []
+  for (let x = xStart; x <= xEnd; x += spacing) {
+    lines.push({ orientation: 'vertical', value: x, major: x % 50 === 0 })
+  }
+  for (let y = yStart; y <= yEnd; y += spacing) {
+    lines.push({ orientation: 'horizontal', value: y, major: y % 50 === 0 })
+  }
+  return lines
+})
+
+const tickStep = computed(() => {
+  const pixelsPerUnit = 1 / unitPerPixel.value
+  const steps = [1, 2, 5, 10, 20, 50, 100, 200]
+  return steps.find((step) => step * pixelsPerUnit >= 50) ?? 200
+})
+
+function screenToWorld(event: PointerEvent): Coordinates {
+  const bounds = canvas.value?.getBoundingClientRect()
+  if (!bounds) return [0, 0]
+  const x = center.value[0] + ((event.clientX - bounds.left) / bounds.width - 0.5) * viewWidth.value
+  const y = center.value[1] - ((event.clientY - bounds.top) / bounds.height - 0.5) * viewHeight.value
+  return [x, y]
+}
+
+function snap(point: Coordinates): Coordinates {
+  if (!editor.snapToGrid) return point
+  return [
+    Math.round(point[0] / GRID_STEP) * GRID_STEP,
+    Math.round(point[1] / GRID_STEP) * GRID_STEP,
+  ]
+}
+
+function nearestPoint(point: Coordinates): [string, PointEntity] | null {
+  const radius = 9 * unitPerPixel.value
+  let nearest: [string, PointEntity] | null = null
+  let distance = radius
+  for (const candidate of editor.points) {
+    const currentDistance = Math.hypot(candidate[1].at[0] - point[0], candidate[1].at[1] - point[1])
+    if (currentDistance < distance) {
+      nearest = candidate
+      distance = currentDistance
+    }
+  }
+  return nearest
+}
+
+function onPointerDown(event: PointerEvent) {
+  if (editor.tool === 'pan' || event.button === 1) {
+    panStart.value = {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      center: center.value,
+    }
+    canvas.value?.setPointerCapture(event.pointerId)
+    return
+  }
+  if (editor.tool === 'select') {
+    editor.setSelection(nearestPoint(screenToWorld(event))?.[0] ?? null)
+    return
+  }
+
+  const world = snap(screenToWorld(event))
+  if (editor.tool === 'point') {
+    editor.setSelection(editor.addPoint(world))
+    return
+  }
+
+  const existing = nearestPoint(world)
+  const pointId = existing?.[0] ?? editor.addPoint(world)
+  if (!editor.segmentStartId) {
+    editor.segmentStartId = pointId
+    editor.setSelection(pointId)
+  } else if (editor.segmentStartId !== pointId) {
+    editor.addSegment(editor.segmentStartId, pointId)
+    editor.setSelection(null)
+    editor.segmentStartId = null
+  }
+}
+
+function onPointerMove(event: PointerEvent) {
+  pointer.value = screenToWorld(event)
+  if (!panStart.value) return
+  const deltaX = (event.clientX - panStart.value.clientX) * unitPerPixel.value
+  const deltaY = (event.clientY - panStart.value.clientY) * unitPerPixel.value
+  center.value = [panStart.value.center[0] - deltaX, panStart.value.center[1] + deltaY]
+}
+
+function onPointerUp() {
+  panStart.value = null
+}
+
+function onWheel(event: WheelEvent) {
+  event.preventDefault()
+  zoom.value = Math.max(0.25, Math.min(32, zoom.value * (event.deltaY < 0 ? 1.12 : 1 / 1.12)))
+}
+
+function resetView() {
+  center.value = [0, 0]
+  zoom.value = 1
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+    event.preventDefault()
+    event.shiftKey ? editor.redo() : editor.undo()
+  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+    event.preventDefault()
+    editor.redo()
+  } else if (event.key === 'Escape') {
+    editor.segmentStartId = null
+    editor.setSelection(null)
+    editor.setTool('select')
+  }
+}
+
+function clearCanvas() {
+  if (window.confirm(t('app.clearConfirm'))) editor.clearProject()
+}
+
+function pointLabelOffset(index: number) {
+  return index % 2 === 0 ? -12 : 18
+}
+
+function pointPosition(id: string): Coordinates | null {
+  const entity = editor.project.scene.entities[id]
+  return entity?.type === 'point' ? entity.at : null
+}
+
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (canvas.value) {
+    resizeObserver = new ResizeObserver(([entry]) => {
+      canvasSize.value = {
+        width: Math.max(entry.contentRect.width, 1),
+        height: Math.max(entry.contentRect.height, 1),
+      }
+    })
+    resizeObserver.observe(canvas.value)
+  }
+  window.addEventListener('keydown', onKeydown)
+})
+
+onUnmounted(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('keydown', onKeydown)
+})
+</script>
+
+<template>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="GeoDietrix Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 25 16 5l11 20H5Z" stroke="currentColor" stroke-width="1.7" />
+            <path d="M10.5 15h11M16 5v20" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="16" cy="15" r="2" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>{{ t('app.name') }}</strong>
+          <small>{{ t('app.tagline') }}</small>
+        </span>
+      </a>
+      <div class="topbar-center">
+        <span class="project-dot"></span>
+        <span>{{ t('app.project') }}</span>
+        <span class="saved-status">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3.5 8.2 2.8 2.7 6.2-6" />
+          </svg>
+          {{ t('app.saved') }}
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button
+          class="icon-button"
+          :disabled="!editor.canUndo"
+          :title="t('app.undoAction')"
+          :aria-label="t('app.undoAction')"
+          @click="editor.undo"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M7.5 5.2 3.8 8.8l3.7 3.7M4.2 8.8h7a5 5 0 0 1 5 5" />
+          </svg>
+        </button>
+        <button
+          class="icon-button"
+          :disabled="!editor.canRedo"
+          :title="t('app.redoAction')"
+          :aria-label="t('app.redoAction')"
+          @click="editor.redo"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m12.5 5.2 3.7 3.6-3.7 3.7M15.8 8.8h-7a5 5 0 0 0-5 5" />
+          </svg>
+        </button>
+        <span class="topbar-divider"></span>
+        <button class="clear-button" :title="t('app.clear')" @click="clearCanvas">
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3.5 5h11M7 5V3.5h4V5m2.5 0-.6 9h-5.8l-.6-9M7.5 7.5v4m3-4v4" />
+          </svg>
+          <span>{{ t('app.clear') }}</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="GeoDietrix Studio">
+      <section class="drawing-panel panel">
+        <div class="panel-heading">
+          <div class="panel-title-wrap">
+            <span class="panel-index">01</span>
+            <div>
+              <p class="eyebrow">{{ t('app.canvas') }}</p>
+              <h1>{{ t('app.project') }}</h1>
+            </div>
+          </div>
+          <div class="drawing-stats">
+            <span><i class="stat-dot point-dot"></i>{{ pointCountLabel }}</span>
+            <span><i class="stat-dot segment-dot"></i>{{ segmentCountLabel }}</span>
+          </div>
+        </div>
+
+        <div class="drawing-body">
+          <aside class="tool-rail" :aria-label="t('app.toolGroup')">
+            <div class="tool-group">
+              <p>{{ t('app.toolGroup') }}</p>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'select' }"
+                :aria-label="t('app.select')"
+                :aria-pressed="editor.tool === 'select'"
+                :title="t('app.select')"
+                @click="editor.setTool('select')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 3 12 10-6 .7-3 5.3L6 3Z" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'point' }"
+                :aria-label="t('app.point')"
+                :aria-pressed="editor.tool === 'point'"
+                :title="t('app.point')"
+                @click="editor.setTool('point')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'segment' }"
+                :aria-label="t('app.segment')"
+                :aria-pressed="editor.tool === 'segment'"
+                :title="t('app.segment')"
+                @click="editor.setTool('segment')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="5" cy="18" r="2" />
+                  <circle cx="19" cy="6" r="2" />
+                  <path d="m6.5 16.5 11-9" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
+                :class="{ active: editor.tool === 'pan' }"
+                :aria-label="t('app.pan')"
+                :aria-pressed="editor.tool === 'pan'"
+                :title="t('app.pan')"
+                @click="editor.setTool('pan')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2.4 7-6.2 7h-1c-2.2 0-3.6-.7-4.9-2.2l-3.1-3.6a1.6 1.6 0 0 1 2.4-2.1L8 15" />
+                </svg>
+              </button>
+            </div>
+            <div class="rail-separator"></div>
+            <div class="tool-group view-tools">
+              <p>{{ t('app.viewGroup') }}</p>
+              <button
+                class="tool-button small-tool"
+                :class="{ active: editor.gridVisible }"
+                :aria-label="t('app.grid')"
+                :aria-pressed="editor.gridVisible"
+                :title="t('app.grid')"
+                @click="editor.toggleGrid"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4h16v16H4zM4 10.7h16M4 17.3h16M10.7 4v16M17.3 4v16" />
+                </svg>
+              </button>
+              <button
+                class="tool-button small-tool"
+                :class="{ active: editor.snapToGrid }"
+                :aria-label="t('app.snap')"
+                :aria-pressed="editor.snapToGrid"
+                :title="t('app.snap')"
+                @click="editor.toggleSnap"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 5h14v14H5zM8 12h8M12 8v8M4 4l4 4m12-4-4 4M4 20l4-4m12 4-4-4" />
+                </svg>
+              </button>
+            </div>
+            <div class="tool-rail-bottom">
+              <span class="keyboard-hint">ESC</span>
+            </div>
+          </aside>
+
+          <div class="canvas-area">
+            <div class="canvas-wrap">
+              <svg
+                ref="canvas"
+                class="drawing-canvas"
+                :class="[`tool-${editor.tool}`, { panning: panStart }]"
+                :viewBox="viewBox"
+                role="application"
+                tabindex="0"
+                :aria-label="`${pointCountLabel}, ${segmentCountLabel}`"
+                @pointerdown="onPointerDown"
+                @pointermove="onPointerMove"
+                @pointerup="onPointerUp"
+                @pointercancel="onPointerUp"
+                @wheel="onWheel"
+              >
+                <rect
+                  :x="center[0] - viewWidth / 2"
+                  :y="-center[1] - viewHeight / 2"
+                  :width="viewWidth"
+                  :height="viewHeight"
+                  class="paper"
+                />
+                <g transform="scale(1 -1)" class="grid-layer">
+                  <line
+                    v-for="line in gridLines"
+                    :key="`${line.orientation}-${line.value}`"
+                    :x1="line.orientation === 'vertical' ? line.value : center[0] - viewWidth / 2"
+                    :x2="line.orientation === 'vertical' ? line.value : center[0] + viewWidth / 2"
+                    :y1="line.orientation === 'horizontal' ? line.value : center[1] - viewHeight / 2"
+                    :y2="line.orientation === 'horizontal' ? line.value : center[1] + viewHeight / 2"
+                    :class="{ 'grid-major': line.major }"
+                  />
+                  <line
+                    :x1="center[0] - viewWidth / 2"
+                    :x2="center[0] + viewWidth / 2"
+                    y1="0"
+                    y2="0"
+                    class="axis-line"
+                  />
+                  <line
+                    x1="0"
+                    x2="0"
+                    :y1="center[1] - viewHeight / 2"
+                    :y2="center[1] + viewHeight / 2"
+                    class="axis-line"
+                  />
+                  <g class="tick-labels">
+                    <text
+                      v-for="value in Array.from({ length: 11 }, (_, i) => i - 5)"
+                      :key="`x${value}`"
+                      :x="center[0] + value * tickStep"
+                      y="-6"
+                    >{{ value * tickStep }}</text>
+                    <text
+                      v-for="value in Array.from({ length: 11 }, (_, i) => i - 5).filter((n) => n !== 0)"
+                      :key="`y${value}`"
+                      x="7"
+                      :y="center[1] + value * tickStep"
+                    >{{ value * tickStep }}</text>
+                  </g>
+                  <g class="entity-layer">
+                    <line
+                      v-for="[id, segment] in editor.segments"
+                      :key="id"
+                      :x1="pointPosition(segment.from)?.[0]"
+                      :y1="pointPosition(segment.from)?.[1]"
+                      :x2="pointPosition(segment.to)?.[0]"
+                      :y2="pointPosition(segment.to)?.[1]"
+                      class="entity-segment"
+                    />
+                    <g
+                      v-for="[id, point], index in editor.points"
+                      :key="id"
+                      class="entity-point"
+                      :class="{ selected: editor.selectedId === id, 'segment-start': editor.segmentStartId === id }"
+                    >
+                      <circle :cx="point.at[0]" :cy="point.at[1]" r="2.1" class="point-hit-area" />
+                      <circle :cx="point.at[0]" :cy="point.at[1]" r="1.55" class="point-dot-shape" />
+                      <text
+                        :x="point.at[0] + 4"
+                        :y="point.at[1] + pointLabelOffset(index)"
+                        :transform="`translate(${point.at[0] + 4} ${point.at[1] + pointLabelOffset(index)}) scale(1 -1) translate(${-point.at[0] - 4} ${-point.at[1] - pointLabelOffset(index)})`"
+                        class="point-label"
+                      >{{ point.label }}</text>
+                    </g>
+                    <line
+                      v-if="editor.tool === 'segment' && editor.segmentStartId && pointer"
+                      :x1="pointPosition(editor.segmentStartId)?.[0]"
+                      :y1="pointPosition(editor.segmentStartId)?.[1]"
+                      :x2="pointer[0]"
+                      :y2="pointer[1]"
+                      class="segment-preview"
+                    />
+                  </g>
+                </g>
+                <g class="canvas-center-mark" :transform="`translate(${center[0]} ${-center[1]})`">
+                  <circle r="0.8" />
+                </g>
+              </svg>
+
+              <div v-if="pointCount === 0" class="canvas-empty-state" aria-hidden="true">
+                <span class="empty-crosshair">
+                  <svg viewBox="0 0 40 40">
+                    <path d="M20 3v34M3 20h34" />
+                    <circle cx="20" cy="20" r="5" />
+                  </svg>
+                </span>
+                <strong>{{ t('app.emptyTitle') }}</strong>
+                <span>{{ t('app.emptyDescription') }}</span>
+              </div>
+
+              <div class="canvas-zoom">
+                <button
+                  :aria-label="t('app.zoomOut')"
+                  :title="t('app.zoomOut')"
+                  @click="zoom = Math.max(0.25, zoom / 1.2)"
+                >−</button>
+                <span>{{ Math.round(zoom * 100) }}%</span>
+                <button
+                  :aria-label="t('app.zoomIn')"
+                  :title="t('app.zoomIn')"
+                  @click="zoom = Math.min(32, zoom * 1.2)"
+                >+</button>
+                <span class="zoom-separator"></span>
+                <button :aria-label="t('app.resetView')" :title="t('app.resetView')" @click="resetView">
+                  <svg viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M4 4.5h3m-3 0v3m0-3 3.4 3.4M14 13.5h-3m3 0v-3m0 3-3.4-3.4M7 14H4v-3m10-4V4h-3" />
+                  </svg>
+                </button>
+              </div>
+              <div class="canvas-coordinate">
+                <span>{{ pointer[0].toFixed(1) }}</span>
+                <span class="coordinate-separator">,</span>
+                <span>{{ pointer[1].toFixed(1) }}</span>
+                <span class="coordinate-unit">mm</span>
+              </div>
+            </div>
+            <div class="canvas-footer">
+              <div class="tool-instruction">
+                <span class="instruction-indicator"></span>
+                <span v-if="editor.tool === 'segment'">
+                  {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
+                </span>
+                <span v-else-if="editor.tool === 'select'">{{ t('app.selectHint') }}</span>
+                <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>
+                <span v-else>{{ t('app.pan') }}</span>
+              </div>
+              <button class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="solution-panel panel">
+        <div class="panel-heading">
+          <div class="panel-title-wrap">
+            <span class="panel-index muted-index">02</span>
+            <div>
+              <p class="eyebrow">{{ t('app.solution') }}</p>
+              <h2>{{ t('app.solution') }}</h2>
+            </div>
+          </div>
+          <span class="coming-soon-pill">{{ t('app.comingSoon') }}</span>
+        </div>
+        <div class="solution-content">
+          <div class="solution-placeholder">
+            <div class="construction-emblem" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="43" stroke="currentColor" stroke-dasharray="2 5" />
+                <path d="M23 76 60 33l37 43H23Z" stroke="currentColor" />
+                <path d="M34 59h52M60 33v57" stroke="currentColor" stroke-width=".8" />
+                <circle cx="60" cy="59" r="3" fill="currentColor" />
+                <circle cx="23" cy="76" r="2.5" fill="currentColor" />
+                <circle cx="97" cy="76" r="2.5" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="placeholder-kicker">{{ t('app.next') }}</span>
+            <h3>{{ t('app.solutionEmpty') }}</h3>
+            <p>{{ t('app.nextDescription') }}</p>
+          </div>
+          <div class="solution-divider">          <span>{{ t('app.geometryLearning') }}</span></div>
+          <div class="solution-note">
+            <span class="note-icon">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 2.5 17 6v4.5c0 3.6-2.4 5.7-7 7-4.6-1.3-7-3.4-7-7V6l7-3.5Z" />
+                <path d="m7 10 2 2 4-4" />
+              </svg>
+            </span>
+            <p>{{ t('app.solutionHint') }}</p>
+          </div>
+        </div>
+        <div class="solution-footer">
+          <span class="footer-led"></span>
+          <span>{{ t('app.privacy') }}</span>
+        </div>
+      </section>
+    </section>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-ready"><i></i> {{ t('app.saved') }}</span>
+        <span class="status-separator"></span>
+        <span>
+          {{ pointCount + segmentCount === 1 ? t('app.oneElement') : t('app.elements', { count: pointCount + segmentCount }) }}
+        </span>
+      </div>
+      <div class="status-right">
+        <span>{{ t('app.previewVersion') }}</span>
+        <span class="status-separator"></span>
+        <span>{{ t('app.localFirst') }}</span>
+      </div>
+    </footer>
+    <div v-if="editor.storageError" class="storage-alert" role="alert">
+      {{ editor.storageError === 'invalid' ? t('app.invalidProject') : t('app.storageError', { reason: editor.storageError }) }}
+    </div>
+  </main>
+</template>
