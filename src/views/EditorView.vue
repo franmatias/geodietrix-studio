@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor'
-import { clipStraightEntity } from '../domain/geometry'
+import { clipStraightEntity, midpoint } from '../domain/geometry'
 import { getExerciseSolutionState, getExerciseStepOutputIds } from '../domain/exercise'
 import { usePlayerStore } from '../stores/player'
 import {
@@ -63,6 +63,9 @@ const selectedPoint = computed(() => {
   const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
   return entity?.type === 'point' ? entity : null
 })
+const selectedPointCanMove = computed(
+  () => editor.selectedId !== null && editor.canMoveFreePoint(editor.selectedId),
+)
 const selectedCircle = computed(() => {
   const entity = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : null
   return entity?.type === 'circle' ? entity : null
@@ -245,6 +248,11 @@ const linearPreview = computed(() => {
   if ((type !== 'line' && type !== 'ray') || !start) return null
   return clipStraightEntity(start, pointer.value, visibleBounds.value, type)
 })
+const midpointPreview = computed(() => {
+  const start = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  if (editor.tool !== 'midpoint' || !start) return null
+  return midpoint(start, pointer.value)
+})
 
 function onPointerDown(event: PointerEvent) {
   if (editor.tool === 'pan' || event.button === 1) {
@@ -280,6 +288,7 @@ function onPointerDown(event: PointerEvent) {
 
   if (
     editor.tool !== 'segment' &&
+    editor.tool !== 'midpoint' &&
     editor.tool !== 'line' &&
     editor.tool !== 'ray' &&
     editor.tool !== 'circle'
@@ -292,6 +301,7 @@ function onPointerDown(event: PointerEvent) {
     editor.setSelection(pointId)
   } else if (editor.segmentStartId !== pointId) {
     if (editor.tool === 'circle') editor.addCircle(editor.segmentStartId, pointId)
+    else if (editor.tool === 'midpoint') editor.addMidpoint(editor.segmentStartId, pointId)
     else if (editor.tool === 'line') editor.addLine(editor.segmentStartId, pointId)
     else if (editor.tool === 'ray') editor.addRay(editor.segmentStartId, pointId)
     else editor.addSegment(editor.segmentStartId, pointId)
@@ -641,6 +651,21 @@ onUnmounted(() => {
               </button>
               <button
                 class="tool-button"
+                :class="{ active: editor.tool === 'midpoint' }"
+                :aria-label="t('app.midpoint')"
+                :aria-pressed="editor.tool === 'midpoint'"
+                :title="t('app.midpoint')"
+                @click="editor.setTool('midpoint')"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="4" cy="12" r="2" />
+                  <circle cx="20" cy="12" r="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M6 12h4m4 0h4" />
+                </svg>
+              </button>
+              <button
+                class="tool-button"
                 :class="{ active: editor.tool === 'segment' }"
                 :aria-label="t('app.segment')"
                 :aria-pressed="editor.tool === 'segment'"
@@ -879,6 +904,13 @@ onUnmounted(() => {
                       :r="circlePreviewRadius()"
                       class="circle-preview"
                     />
+                    <circle
+                      v-if="midpointPreview"
+                      :cx="midpointPreview[0]"
+                      :cy="midpointPreview[1]"
+                      r="1.8"
+                      class="midpoint-preview"
+                    />
                   </g>
                 </g>
                 <g class="canvas-center-mark" :transform="`translate(${center[0]} ${-center[1]})`">
@@ -929,6 +961,9 @@ onUnmounted(() => {
                 <span v-if="editor.tool === 'segment'">
                   {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
+                <span v-else-if="editor.tool === 'midpoint'">
+                  {{ editor.segmentStartId ? t('app.midpointEnd') : t('app.midpointStart') }}
+                </span>
                 <span v-else-if="editor.tool === 'line'">
                   {{ editor.segmentStartId ? t('app.lineEnd') : t('app.lineStart') }}
                 </span>
@@ -941,7 +976,12 @@ onUnmounted(() => {
                 <span v-else-if="editor.tool === 'select' && selectedPoint?.role === 'data'">
                   {{ t('app.fixedPoint') }}
                 </span>
-                <span v-else-if="editor.tool === 'select' && selectedPoint">{{ t('app.dragPoint') }}</span>
+                <span v-else-if="editor.tool === 'select' && selectedPoint && selectedPointCanMove">
+                  {{ t('app.dragPoint') }}
+                </span>
+                <span v-else-if="editor.tool === 'select' && selectedPoint">
+                  {{ t('app.derivedPoint') }}
+                </span>
                 <span v-else-if="editor.tool === 'select' && selectedCircle">
                   {{ t('app.selectedCircle') }}
                 </span>

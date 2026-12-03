@@ -49,6 +49,31 @@ describe('exercise bank format', () => {
     })
   })
 
+  it('reconstructs midpoints from solution operations', () => {
+    const exercise = ExerciseSchema.parse(triangleExercise)
+    exercise.solutions[0]!.steps.push({
+      id: 'step-midpoint',
+      order: 4,
+      instruction: { es: 'Construye el punto medio.', en: 'Construct the midpoint.' },
+      hints: [],
+      operations: [{
+        id: 'op-midpoint',
+        type: 'midpoint',
+        inputs: ['a', 'b'],
+        outputs: [{ id: 'midpoint-ab', type: 'point', role: 'solution' }],
+      }],
+      highlight: ['midpoint-ab'],
+    })
+
+    const result = ExerciseSchema.parse(exercise)
+    expect(getExerciseSolutionState(result, 3).scene.entities['midpoint-ab']).toBeUndefined()
+    expect(getExerciseSolutionState(result, 4).scene.entities['midpoint-ab']).toMatchObject({
+      type: 'point',
+      role: 'solution',
+      at: [0, -25],
+    })
+  })
+
   it('reconstructs lines and rays from solution operations', () => {
     const exercise = ExerciseSchema.parse(triangleExercise)
     const solution = exercise.solutions[0]!
