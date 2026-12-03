@@ -109,6 +109,36 @@ describe('editor store', () => {
     expect(editor.project.scene.entities[pointA]).toMatchObject({ at: [10, 20] })
   })
 
+  it('creates a midpoint that recalculates and deletes with its dependencies', () => {
+    const editor = useEditorStore()
+    const first = editor.addPoint([0, 0])
+    const second = editor.addPoint([40, 0])
+    const middle = editor.addMidpoint(first, second)
+    editor.addSegment(middle, second)
+
+    expect(editor.project.scene.entities[middle]).toMatchObject({
+      type: 'point',
+      role: 'result',
+      at: [20, 0],
+    })
+    expect(editor.project.operations[2]).toMatchObject({
+      type: 'midpoint',
+      inputs: [first, second],
+      outputs: [{ id: middle, type: 'point' }],
+    })
+    expect(editor.canMoveFreePoint(middle)).toBe(false)
+
+    editor.movePoint(first, [0, 20])
+    expect(editor.project.scene.entities[middle]).toMatchObject({ at: [20, 10] })
+    expect(editor.segments).toHaveLength(1)
+
+    editor.deleteEntity(first)
+    expect(editor.project.scene.entities[middle]).toBeUndefined()
+    expect(editor.segments).toHaveLength(0)
+    editor.undo()
+    expect(editor.project.scene.entities[middle]).toMatchObject({ at: [20, 10] })
+  })
+
   it('deletes dependent results with a free point and restores them on undo', () => {
     const editor = useEditorStore()
     const pointA = editor.addPoint([0, 0])

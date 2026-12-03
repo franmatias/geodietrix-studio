@@ -50,7 +50,7 @@ export const EntitySchema = z.discriminatedUnion('type', [
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'segment', 'line', 'ray', 'circle']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   outputs: z.array(

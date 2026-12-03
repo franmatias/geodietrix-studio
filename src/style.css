@@ -613,6 +613,14 @@ a:focus-visible {
   vector-effect: non-scaling-stroke;
 }
 
+.midpoint-preview {
+  fill: #d18f55;
+  stroke: #fff8f0;
+  stroke-width: 0.75px;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
 .line-preview,
 .ray-preview {
   fill: none;

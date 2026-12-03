@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { EntitySchema, type Entity, type Project } from './project'
+import { midpoint } from './geometry'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 
@@ -9,6 +10,19 @@ const ExerciseOperationSchema = z.discriminatedUnion('type', [
     type: z.literal('create-point'),
     inputs: z.array(z.string()),
     params: z.object({ at: z.tuple([z.number(), z.number()]) }),
+    outputs: z.array(
+      z.object({
+        id: z.string().min(1),
+        type: z.literal('point'),
+        label: z.string().optional(),
+        role: z.enum(['aux', 'solution', 'result']),
+      }),
+    ).min(1),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('midpoint'),
+    inputs: z.tuple([z.string(), z.string()]),
     outputs: z.array(
       z.object({
         id: z.string().min(1),
@@ -197,7 +211,8 @@ export const ExerciseSchema = z.object({
               path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex],
             })
           } else if (
-            (operation.type === 'segment' ||
+            (operation.type === 'midpoint' ||
+              operation.type === 'segment' ||
               operation.type === 'line' ||
               operation.type === 'ray' ||
               operation.type === 'circle') &&
@@ -263,6 +278,19 @@ export function getExerciseSolutionState(exercise: Exercise, completedSteps: num
             role: output.role,
             label: output.label ?? '',
             at: [...operation.params.at],
+          }
+        } else if (operation.type === 'midpoint') {
+          const [firstId, secondId] = operation.inputs
+          const first = entities[firstId]
+          const second = entities[secondId]
+          if (first?.type !== 'point' || second?.type !== 'point') {
+            throw new Error(`Midpoint operation "${operation.id}" requires available points`)
+          }
+          entities[output.id] = {
+            type: 'point',
+            role: output.role,
+            label: output.label ?? '',
+            at: [...midpoint(first.at, second.at)],
           }
         } else if (operation.type === 'circle') {
           const [center, through] = operation.inputs

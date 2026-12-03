@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { midpoint } from '../domain/geometry'
 import {
   createCircleEntity,
   createLineEntity,
@@ -66,6 +67,36 @@ function createOperation(
   }
 }
 
+function recomputeDerivedPoints(
+  entities: Record<string, Entity>,
+  operations: Operation[],
+): Record<string, Entity> {
+  const updatedEntities = { ...entities }
+  for (const operation of operations) {
+    if (operation.type !== 'midpoint') continue
+
+    const [firstId, secondId] = operation.inputs
+    const first = firstId ? updatedEntities[firstId] : undefined
+    const second = secondId ? updatedEntities[secondId] : undefined
+    if (first?.type !== 'point' || second?.type !== 'point') {
+      throw new Error(`Midpoint operation "${operation.id}" requires available points`)
+    }
+
+    for (const output of operation.outputs) {
+      if (output.type !== 'point') {
+        throw new Error(`Midpoint operation "${operation.id}" must produce points`)
+      }
+      updatedEntities[output.id] = createPointEntity(
+        output.id,
+        output.label ?? '',
+        midpoint(first.at, second.at),
+        output.role,
+      )
+    }
+  }
+  return updatedEntities
+}
+
 function readProject(): { project: Project; error: string | null } {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
@@ -92,7 +123,7 @@ export const useEditorStore = defineStore('editor', {
     return {
       project: saved.project,
       baseEntities: {} as Record<string, Entity>,
-      tool: 'select' as 'select' | 'point' | 'segment' | 'line' | 'ray' | 'circle' | 'pan',
+      tool: 'select' as 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'pan',
       selectedId: null as string | null,
       segmentStartId: null as string | null,
       undoStack: [] as Project[],
@@ -114,7 +145,7 @@ export const useEditorStore = defineStore('editor', {
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
-    setTool(tool: 'select' | 'point' | 'segment' | 'line' | 'ray' | 'circle' | 'pan') {
+    setTool(tool: 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'pan') {
       this.tool = tool
       this.segmentStartId = null
     },
@@ -141,6 +172,30 @@ export const useEditorStore = defineStore('editor', {
         [id]: createPointEntity(id, label, at, 'result'),
       }
       const operation = createOperation('create-point', [], id, 'point', label, at)
+      this.commit({
+        ...this.project,
+        scene: { entities },
+        operations: [...this.project.operations, operation],
+      })
+      return id
+    },
+    addMidpoint(firstId: string, secondId: string): string {
+      const first = this.project.scene.entities[firstId]
+      const second = this.project.scene.entities[secondId]
+      if (first?.type !== 'point' || second?.type !== 'point') {
+        throw new Error('A midpoint requires two point entities')
+      }
+      if (firstId === secondId) {
+        throw new Error('A midpoint requires two distinct points')
+      }
+
+      const id = `point-${crypto.randomUUID()}`
+      const label = String.fromCharCode(65 + (this.points.length % 26))
+      const entities = {
+        ...this.project.scene.entities,
+        [id]: createPointEntity(id, label, midpoint(first.at, second.at), 'result'),
+      }
+      const operation = createOperation('midpoint', [firstId, secondId], id, 'point', label)
       this.commit({
         ...this.project,
         scene: { entities },
@@ -236,7 +291,7 @@ export const useEditorStore = defineStore('editor', {
       )
       this.commit({
         ...this.project,
-        scene: { entities },
+        scene: { entities: recomputeDerivedPoints(entities, operations) },
         operations,
       })
     },

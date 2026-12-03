@@ -7,6 +7,10 @@ export type GeometryBounds = {
   maxY: number
 }
 
+export function midpoint(first: Coordinates, second: Coordinates): Coordinates {
+  return [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2]
+}
+
 export function clipStraightEntity(
   start: Coordinates,
   through: Coordinates,

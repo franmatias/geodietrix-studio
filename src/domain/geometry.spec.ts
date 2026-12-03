@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clipStraightEntity } from './geometry'
+import { clipStraightEntity, midpoint } from './geometry'
 
 const bounds = { minX: -10, maxX: 10, minY: -10, maxY: 10 }
 
@@ -9,6 +9,12 @@ describe('straight construction clipping', () => {
       [-10, -10],
       [10, 10],
     ])
+  })
+
+  describe('midpoint construction', () => {
+    it('returns the coordinate halfway between two points', () => {
+      expect(midpoint([-20, 10], [40, 30])).toEqual([10, 20])
+    })
   })
 
   it('clips a ray from its origin in the direction of its second point', () => {
