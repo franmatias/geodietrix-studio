@@ -457,6 +457,14 @@ a:focus-visible {
   cursor: default;
 }
 
+.tool-select .entity-point.draggable {
+  cursor: grab;
+}
+
+.tool-select.dragging .entity-point.draggable {
+  cursor: grabbing;
+}
+
 .tool-pan,
 .panning {
   cursor: grab;
@@ -513,6 +521,12 @@ a:focus-visible {
   stroke: transparent;
 }
 
+.entity-point.selected .point-hit-area {
+  stroke: #96b4a0;
+  stroke-width: 0.35px;
+  vector-effect: non-scaling-stroke;
+}
+
 .entity-point .point-dot-shape {
   fill: #527763;
   stroke: #fff;
@@ -539,6 +553,7 @@ a:focus-visible {
   stroke: #789585;
   stroke-dasharray: 2 2;
   stroke-width: 1px;
+  pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
 

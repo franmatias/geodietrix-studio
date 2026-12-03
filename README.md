@@ -21,7 +21,7 @@ npm run build
 
 ## Estado actual
 
-La primera entrega incluye el esqueleto Vue 3 + TypeScript y un lienzo cartesiano SVG para crear puntos y segmentos, con cuadrícula, ajuste, zoom, desplazamiento, deshacer/rehacer y guardado local.
+El editor ofrece un lienzo cartesiano SVG para crear puntos y segmentos, mover puntos libres y borrar sus resultados dependientes; conserva los datos del ejercicio, permite deshacer/rehacer y guarda cada borrador local por separado.
 
 El reproductor muestra ejercicios JSON versionados del banco local, anima segmentos paso a paso, ofrece pistas y controles para pausar, avanzar, retroceder y ajustar la velocidad. Los ejercicios y las construcciones del usuario se mantienen separados; cada ejercicio conserva su escena inicial y su borrador local.
 
