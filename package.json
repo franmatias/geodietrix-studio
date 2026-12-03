@@ -1,0 +1,38 @@
+{
+  "name": "geodietrix-studio",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Editor didactico de dibujo tecnico y sistema diedrico.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/franmatias/geodietrix-studio.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.4.2",
+    "vue-router": "^4.6.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "jsdom": "^24.1.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
+  }
+}
