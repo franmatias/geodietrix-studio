@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "construcciones-triangulo-01",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Construir un triángulo por sus vértices",
+      "en": "Construct a triangle from its vertices"
+    },
+    "category": "construcciones-fundamentales",
+    "levels": ["eso", "bachillerato"],
+    "difficulty": "basico",
+    "tags": ["triangulo", "segmento", "construccion"],
+    "authors": ["GeoDietrix Studio"],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-03"
+  },
+  "statement": {
+    "text": {
+      "es": "Une los vértices A, B y C para construir el triángulo ABC.",
+      "en": "Join vertices A, B and C to construct triangle ABC."
+    },
+    "data": [
+      { "label": { "es": "Vértice A", "en": "Vertex A" }, "value": "A", "entity": "a" },
+      { "label": { "es": "Vértice B", "en": "Vertex B" }, "value": "B", "entity": "b" },
+      { "label": { "es": "Vértice C", "en": "Vertex C" }, "value": "C", "entity": "c" }
+    ]
+  },
+  "canvas": {
+    "base": "cartesian",
+    "grid": { "step": 10, "snap": true, "style": "lines" }
+  },
+  "scene": {
+    "entities": {
+      "a": { "type": "point", "label": "A", "role": "data", "at": [-40, -25] },
+      "b": { "type": "point", "label": "B", "role": "data", "at": [40, -25] },
+      "c": { "type": "point", "label": "C", "role": "data", "at": [0, 35] }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": { "es": "Construcción por segmentos", "en": "Construction with segments" },
+      "steps": [
+        {
+          "id": "lado-ab",
+          "order": 1,
+          "title": { "es": "Primer lado", "en": "First side" },
+          "instruction": {
+            "es": "Traza el segmento AB entre los dos vértices de la base.",
+            "en": "Draw segment AB between the two base vertices."
+          },
+          "explanation": {
+            "es": "El segmento une dos puntos y representa uno de los lados del triángulo.",
+            "en": "A segment joins two points and forms one side of the triangle."
+          },
+          "hints": [
+            { "es": "Empieza por los vértices que están a la misma altura.", "en": "Start with the vertices at the same height." }
+          ],
+          "operations": [
+            {
+              "id": "op-lado-ab",
+              "type": "segment",
+              "inputs": ["a", "b"],
+              "outputs": [{ "id": "lado-ab", "type": "segment", "role": "solution" }]
+            }
+          ],
+          "highlight": ["lado-ab"]
+        },
+        {
+          "id": "lado-bc",
+          "order": 2,
+          "title": { "es": "Segundo lado", "en": "Second side" },
+          "instruction": {
+            "es": "Une B con C para formar el lado ascendente.",
+            "en": "Join B to C to draw the rising side."
+          },
+          "explanation": {
+            "es": "Los lados consecutivos comparten un vértice.",
+            "en": "Consecutive sides share a vertex."
+          },
+          "hints": [
+            { "es": "El vértice C es el que está situado encima de la base.", "en": "Vertex C is the point above the base." }
+          ],
+          "operations": [
+            {
+              "id": "op-lado-bc",
+              "type": "segment",
+              "inputs": ["b", "c"],
+              "outputs": [{ "id": "lado-bc", "type": "segment", "role": "solution" }]
+            }
+          ],
+          "highlight": ["lado-bc"]
+        },
+        {
+          "id": "lado-ca",
+          "order": 3,
+          "title": { "es": "Cerrar el triángulo", "en": "Close the triangle" },
+          "instruction": {
+            "es": "Une C con A para cerrar el triángulo ABC.",
+            "en": "Join C to A to close triangle ABC."
+          },
+          "explanation": {
+            "es": "La construcción termina cuando quedan trazados sus tres lados.",
+            "en": "The construction is complete once all three sides are drawn."
+          },
+          "hints": [
+            { "es": "Solo queda unir el vértice superior con el extremo izquierdo de la base.", "en": "Join the top vertex to the left end of the base." }
+          ],
+          "operations": [
+            {
+              "id": "op-lado-ca",
+              "type": "segment",
+              "inputs": ["c", "a"],
+              "outputs": [{ "id": "lado-ca", "type": "segment", "role": "result" }]
+            }
+          ],
+          "highlight": ["lado-ca"]
+        }
+      ]
+    }
+  ]
+}

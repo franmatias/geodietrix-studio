@@ -37,6 +37,7 @@ export const ProjectSchema = z.object({
   schemaVersion: z.literal(1),
   id: z.string(),
   title: z.string(),
+  exerciseId: z.string().optional(),
   canvas: z.object({ base: z.literal('cartesian') }).passthrough(),
   scene: z.object({ entities: z.record(z.string(), EntitySchema) }).passthrough(),
   operations: z.array(OperationSchema),
@@ -49,13 +50,19 @@ export type SegmentEntity = z.infer<typeof SegmentSchema>
 export type Operation = z.infer<typeof OperationSchema>
 export type Project = z.infer<typeof ProjectSchema>
 export type Coordinates = readonly [x: number, y: number]
+export type Role = z.infer<typeof RoleSchema>
 
-export function createPointEntity(id: string, label: string, at: Coordinates): PointEntity {
-  return { type: 'point', role: 'data', label, at: [at[0], at[1]] }
+export function createPointEntity(
+  id: string,
+  label: string,
+  at: Coordinates,
+  role: Role = 'data',
+): PointEntity {
+  return { type: 'point', role, label, at: [at[0], at[1]] }
 }
 
-export function createSegmentEntity(from: string, to: string): SegmentEntity {
-  return { type: 'segment', role: 'data', from, to }
+export function createSegmentEntity(from: string, to: string, role: Role = 'data'): SegmentEntity {
+  return { type: 'segment', role, from, to }
 }
 
 export function getPointEntities(project: Project): [string, PointEntity][] {

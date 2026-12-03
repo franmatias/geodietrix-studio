@@ -2,15 +2,21 @@ import { defineStore } from 'pinia'
 import {
   createPointEntity,
   createSegmentEntity,
+  EntitySchema,
   getPointEntities,
   getSegmentEntities,
   ProjectSchema,
   type Coordinates,
+  type Entity,
   type Operation,
   type Project,
 } from '../domain/project'
 
 const STORAGE_KEY = 'geodietrix-studio:project:v1'
+
+function projectStorageKey(project: Project): string {
+  return project.exerciseId ? `${STORAGE_KEY}:${project.exerciseId}` : STORAGE_KEY
+}
 
 function createEmptyProject(): Project {
   return {
@@ -77,6 +83,7 @@ export const useEditorStore = defineStore('editor', {
     const saved = readProject()
     return {
       project: saved.project,
+      baseEntities: {} as Record<string, Entity>,
       tool: 'select' as 'select' | 'point' | 'segment' | 'pan',
       selectedId: null as string | null,
       segmentStartId: null as string | null,
@@ -118,7 +125,7 @@ export const useEditorStore = defineStore('editor', {
       const label = String.fromCharCode(65 + (this.points.length % 26))
       const entities = {
         ...this.project.scene.entities,
-        [id]: createPointEntity(id, label, at),
+        [id]: createPointEntity(id, label, at, 'result'),
       }
       const operation = createOperation('create-point', [], id, 'point', label, at)
       this.commit({
@@ -132,7 +139,7 @@ export const useEditorStore = defineStore('editor', {
       const id = `segment-${crypto.randomUUID()}`
       const entities = {
         ...this.project.scene.entities,
-        [id]: createSegmentEntity(from, to),
+        [id]: createSegmentEntity(from, to, 'result'),
       }
       const operation = createOperation('segment', [from, to], id, 'segment')
       this.commit({
@@ -142,9 +149,66 @@ export const useEditorStore = defineStore('editor', {
       })
     },
     clearProject() {
-      this.commit({ ...createEmptyProject(), id: this.project.id, title: this.project.title })
+      this.commit({
+        ...createEmptyProject(),
+        id: this.project.id,
+        title: this.project.title,
+        ...(this.project.exerciseId ? { exerciseId: this.project.exerciseId } : {}),
+        scene: { entities: cloneEntities(this.baseEntities) },
+      })
       this.selectedId = null
       this.segmentStartId = null
+    },
+    loadExercise(exerciseId: string, title: string, initialEntities: Record<string, Entity>) {
+      if (this.project.exerciseId === exerciseId) return
+
+      const baseEntities = cloneEntities(initialEntities)
+      let invalidStoredProject = false
+      const nextProject: Project = {
+        schemaVersion: 1,
+        id: `project-${exerciseId}`,
+        title,
+        exerciseId,
+        canvas: { base: 'cartesian' },
+        scene: { entities: baseEntities },
+        operations: [],
+        updatedAt: new Date().toISOString(),
+      }
+
+      try {
+        const saved = localStorage.getItem(projectStorageKey(nextProject))
+        if (saved) {
+          const result = ProjectSchema.safeParse(JSON.parse(saved))
+          if (!result.success || result.data.exerciseId !== exerciseId) {
+            this.storageError = 'invalid'
+            invalidStoredProject = true
+          } else {
+            Object.assign(nextProject, result.data)
+          }
+        } else if (!this.project.exerciseId && this.project.operations.length > 0) {
+          Object.assign(nextProject, this.project, {
+            exerciseId,
+            title,
+            scene: {
+              entities: {
+                ...this.project.scene.entities,
+                ...baseEntities,
+              },
+            },
+          })
+        }
+      } catch (error) {
+        this.storageError = error instanceof Error ? error.message : String(error)
+        invalidStoredProject = true
+      }
+
+      this.baseEntities = baseEntities
+      this.project = nextProject
+      this.undoStack = []
+      this.redoStack = []
+      this.selectedId = null
+      this.segmentStartId = null
+      if (!invalidStoredProject) this.persist()
     },
     undo() {
       const previous = this.undoStack.pop()
@@ -166,7 +230,7 @@ export const useEditorStore = defineStore('editor', {
     },
     persist() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.project))
+        localStorage.setItem(projectStorageKey(this.project), JSON.stringify(this.project))
         this.storageError = null
       } catch (error) {
         this.storageError = error instanceof Error ? error.message : String(error)
@@ -174,3 +238,9 @@ export const useEditorStore = defineStore('editor', {
     },
   },
 })
+
+function cloneEntities(entities: Record<string, Entity>): Record<string, Entity> {
+  return Object.fromEntries(
+    Object.entries(entities).map(([id, entity]) => [id, EntitySchema.parse(entity)]),
+  )
+}

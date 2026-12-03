@@ -20,6 +20,11 @@ describe('drawing project domain', () => {
     })
   })
 
+  it('distinguishes learner results from exercise data', () => {
+    expect(createPointEntity('point-c', 'C', [0, 20], 'result').role).toBe('result')
+    expect(createSegmentEntity('point-a', 'point-b', 'result').role).toBe('result')
+  })
+
   it('rejects project files with an unsupported schema version', () => {
     const result = ProjectSchema.safeParse({
       schemaVersion: 2,

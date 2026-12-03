@@ -2,17 +2,24 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor'
+import { getExerciseSolutionState, getExerciseStepOutputIds } from '../domain/exercise'
+import { usePlayerStore } from '../stores/player'
 import type { Coordinates, PointEntity } from '../domain/project'
+import SolutionCanvas from '../components/SolutionCanvas.vue'
 
 const GRID_STEP = 10
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const editor = useEditorStore()
+const player = usePlayerStore()
 const canvas = ref<SVGSVGElement | null>(null)
 const canvasSize = ref({ width: 900, height: 620 })
 const center = ref<Coordinates>([0, 0])
 const zoom = ref(1)
 const pointer = ref<Coordinates>([0, 0])
 const panStart = ref<{ clientX: number; clientY: number; center: Coordinates } | null>(null)
+const hintIndex = ref(-1)
+const playbackSpeed = ref(1200)
+const isPlaying = ref(false)
 const unitPerPixel = computed(() => 250 / (canvasSize.value.width * zoom.value / 2))
 const viewWidth = computed(() => canvasSize.value.width * unitPerPixel.value)
 const viewHeight = computed(() => canvasSize.value.height * unitPerPixel.value)
@@ -29,6 +36,40 @@ const segmentCountLabel = computed(() =>
   segmentCount.value === 1
     ? t('app.oneSegment')
     : t('app.segments', { count: segmentCount.value }),
+)
+const activeExercise = computed(() => player.activeExercise)
+const activeSolution = computed(() => player.activeSolution)
+const solutionSteps = computed(() => activeSolution.value?.steps ?? [])
+const currentStep = computed(() => {
+  if (solutionSteps.value.length === 0) return null
+  const index = Math.min(Math.max(player.completedSteps - 1, 0), solutionSteps.value.length - 1)
+  return solutionSteps.value[index]
+})
+const solutionProject = computed(() =>
+  activeExercise.value
+    ? getExerciseSolutionState(activeExercise.value, player.completedSteps)
+    : null,
+)
+const animatedOutputIds = computed(() => {
+  if (player.completedSteps === 0) return []
+  const lastCompletedStep = solutionSteps.value[player.completedSteps - 1]
+  return lastCompletedStep ? getExerciseStepOutputIds(lastCompletedStep) : []
+})
+const currentHint = computed(() => currentStep.value?.hints[hintIndex.value] ?? null)
+const exerciseTitle = computed(() =>
+  activeExercise.value ? localize(activeExercise.value.meta.title) : '',
+)
+const exerciseStatement = computed(() =>
+  activeExercise.value ? localize(activeExercise.value.statement.text) : '',
+)
+const stepInstruction = computed(() =>
+  currentStep.value ? localize(currentStep.value.instruction) : '',
+)
+const stepExplanation = computed(() =>
+  currentStep.value?.explanation ? localize(currentStep.value.explanation) : '',
+)
+const stepTitle = computed(() =>
+  currentStep.value?.title ? localize(currentStep.value.title) : '',
 )
 const gridLines = computed(() => {
   if (!editor.gridVisible) return []
@@ -139,6 +180,22 @@ function resetView() {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  const target = event.target
+  const isEditingText =
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target.tagName))
+
+  if (!isEditingText && event.key === 'ArrowRight') {
+    event.preventDefault()
+    advanceStep()
+  } else if (!isEditingText && event.key === 'ArrowLeft') {
+    event.preventDefault()
+    previousStep()
+  } else if (!isEditingText && event.code === 'Space') {
+    event.preventDefault()
+    togglePlayback()
+  }
+
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
     event.preventDefault()
     event.shiftKey ? editor.redo() : editor.undo()
@@ -165,9 +222,94 @@ function pointPosition(id: string): Coordinates | null {
   return entity?.type === 'point' ? entity.at : null
 }
 
+function localize(text: Record<string, string>) {
+  return text[locale.value] ?? text.es ?? Object.values(text)[0] ?? ''
+}
+
+function onExerciseChange(event: Event) {
+  const target = event.target
+  if (!(target instanceof HTMLSelectElement)) return
+  pausePlayback()
+  player.selectExercise(target.value)
+  const exercise = player.activeExercise
+  if (exercise) {
+    editor.loadExercise(exercise.id, localize(exercise.meta.title), exercise.scene.entities)
+  }
+  hintIndex.value = -1
+}
+
+function pausePlayback() {
+  isPlaying.value = false
+  if (playbackTimer !== null) {
+    window.clearInterval(playbackTimer)
+    playbackTimer = null
+  }
+}
+
+function advanceStep() {
+  if (player.completedSteps >= solutionSteps.value.length) {
+    pausePlayback()
+    return
+  }
+  player.setCompletedSteps(player.completedSteps + 1)
+  hintIndex.value = -1
+  if (player.completedSteps >= solutionSteps.value.length) pausePlayback()
+}
+
+function previousStep() {
+  if (player.completedSteps === 0) return
+  pausePlayback()
+  player.setCompletedSteps(player.completedSteps - 1)
+  hintIndex.value = -1
+}
+
+function resetPlayer() {
+  pausePlayback()
+  player.setCompletedSteps(0)
+  hintIndex.value = -1
+}
+
+function togglePlayback() {
+  if (isPlaying.value) {
+    pausePlayback()
+    return
+  }
+
+  if (player.completedSteps >= solutionSteps.value.length) {
+    player.setCompletedSteps(0)
+  }
+  isPlaying.value = true
+  playbackTimer = window.setInterval(() => {
+    if (player.completedSteps >= solutionSteps.value.length) {
+      pausePlayback()
+      return
+    }
+    advanceStep()
+  }, playbackSpeed.value)
+}
+
+function onProgressChange(event: Event) {
+  const target = event.target
+  if (!(target instanceof HTMLInputElement)) return
+  pausePlayback()
+  player.setCompletedSteps(Number(target.value))
+  hintIndex.value = -1
+}
+
+function showNextHint() {
+  if (currentStep.value && hintIndex.value < currentStep.value.hints.length - 1) {
+    hintIndex.value += 1
+  }
+}
+
+let playbackTimer: number | null = null
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
+  const exercise = player.activeExercise
+  if (exercise) {
+    editor.loadExercise(exercise.id, localize(exercise.meta.title), exercise.scene.entities)
+  }
   if (canvas.value) {
     resizeObserver = new ResizeObserver(([entry]) => {
       canvasSize.value = {
@@ -181,6 +323,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  pausePlayback()
   resizeObserver?.disconnect()
   window.removeEventListener('keydown', onKeydown)
 })
@@ -252,7 +395,7 @@ onUnmounted(() => {
             <span class="panel-index">01</span>
             <div>
               <p class="eyebrow">{{ t('app.canvas') }}</p>
-              <h1>{{ t('app.project') }}</h1>
+              <h1>{{ t('app.personalDrawing') }}</h1>
             </div>
           </div>
           <div class="drawing-stats">
@@ -505,7 +648,7 @@ onUnmounted(() => {
       </section>
 
       <section class="solution-panel panel">
-        <div class="panel-heading">
+        <div class="panel-heading solution-heading">
           <div class="panel-title-wrap">
             <span class="panel-index muted-index">02</span>
             <div>
@@ -513,25 +656,140 @@ onUnmounted(() => {
               <h2>{{ t('app.solution') }}</h2>
             </div>
           </div>
-          <span class="coming-soon-pill">{{ t('app.comingSoon') }}</span>
+          <label class="exercise-select-wrap">
+            <span class="sr-only">{{ t('app.chooseExercise') }}</span>
+            <select
+              :value="player.exerciseId ?? ''"
+              :aria-label="t('app.chooseExercise')"
+              :disabled="player.exercises.length === 0"
+              @change="onExerciseChange"
+            >
+              <option v-for="exercise in player.exercises" :key="exercise.id" :value="exercise.id">
+                {{ localize(exercise.meta.title) }}
+              </option>
+            </select>
+          </label>
         </div>
-        <div class="solution-content">
-          <div class="solution-placeholder">
-            <div class="construction-emblem" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none">
-                <circle cx="60" cy="60" r="43" stroke="currentColor" stroke-dasharray="2 5" />
-                <path d="M23 76 60 33l37 43H23Z" stroke="currentColor" />
-                <path d="M34 59h52M60 33v57" stroke="currentColor" stroke-width=".8" />
-                <circle cx="60" cy="59" r="3" fill="currentColor" />
-                <circle cx="23" cy="76" r="2.5" fill="currentColor" />
-                <circle cx="97" cy="76" r="2.5" fill="currentColor" />
-              </svg>
-            </div>
-            <span class="placeholder-kicker">{{ t('app.next') }}</span>
-            <h3>{{ t('app.solutionEmpty') }}</h3>
-            <p>{{ t('app.nextDescription') }}</p>
+        <div v-if="activeExercise && activeSolution && solutionProject" class="solution-content player-content">
+          <div class="exercise-statement">
+            <span class="statement-label">{{ t('app.exerciseStatement') }}</span>
+            <p>{{ exerciseStatement }}</p>
           </div>
-          <div class="solution-divider">          <span>{{ t('app.geometryLearning') }}</span></div>
+
+          <div class="solution-canvas-wrap">
+            <SolutionCanvas
+              :project="solutionProject"
+              :animated-ids="animatedOutputIds"
+              :step-key="player.completedSteps"
+              :label="`${exerciseTitle}, ${t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length })}`"
+            />
+            <span class="canvas-readonly-badge">{{ t('app.solutionOnly') }}</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="player-buttons">
+              <button
+                class="player-icon-button"
+                :aria-label="t('app.restart')"
+                :title="t('app.restart')"
+                :disabled="player.completedSteps === 0"
+                @click="resetPlayer"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4.5 5.5V10h4.2M5 9a6 6 0 1 1-.2 2" />
+                </svg>
+              </button>
+              <button
+                class="player-icon-button"
+                :aria-label="t('app.previousStep')"
+                :title="t('app.previousStep')"
+                :disabled="player.completedSteps === 0"
+                @click="previousStep"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m12.5 4-6 6 6 6M6.5 4v12" />
+                </svg>
+              </button>
+              <button
+                class="player-play-button"
+                :aria-label="isPlaying ? t('app.pause') : t('app.play')"
+                :title="isPlaying ? t('app.pause') : t('app.play')"
+                @click="togglePlayback"
+              >
+                <svg v-if="isPlaying" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M7 5v10m6-10v10" />
+                </svg>
+                <svg v-else viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m7 4 9 6-9 6V4Z" />
+                </svg>
+              </button>
+              <button
+                class="player-icon-button"
+                :aria-label="t('app.nextStep')"
+                :title="t('app.nextStep')"
+                :disabled="player.completedSteps >= solutionSteps.length"
+                @click="advanceStep"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m7.5 4 6 6-6 6m6-12v12" />
+                </svg>
+              </button>
+              <label class="speed-select-wrap">
+                <span class="sr-only">{{ t('app.playbackSpeed') }}</span>
+                <select v-model.number="playbackSpeed" :aria-label="t('app.playbackSpeed')">
+                  <option :value="1800">0.5×</option>
+                  <option :value="1200">1×</option>
+                  <option :value="600">2×</option>
+                </select>
+              </label>
+            </div>
+            <div class="progress-label">
+              <span>{{ t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length }) }}</span>
+              <span>{{ Math.round((player.completedSteps / Math.max(solutionSteps.length, 1)) * 100) }}%</span>
+            </div>
+            <input
+              class="player-progress"
+              type="range"
+              min="0"
+              :max="solutionSteps.length"
+              step="1"
+              :value="player.completedSteps"
+              :aria-label="t('app.stepProgress', { current: player.completedSteps, total: solutionSteps.length })"
+              @input="onProgressChange"
+            />
+          </div>
+
+          <div v-if="currentStep" class="step-copy" aria-live="polite">
+            <div class="step-copy-heading">
+              <span class="step-number">{{ String(Math.max(player.completedSteps, 1)).padStart(2, '0') }}</span>
+              <div>
+                <span class="step-kicker">{{ t('app.stepOf', { current: Math.max(player.completedSteps, 1), total: solutionSteps.length }) }}</span>
+                <h3>{{ stepTitle || t('app.solution') }}</h3>
+              </div>
+            </div>
+            <p class="step-instruction">{{ stepInstruction }}</p>
+            <p v-if="player.completedSteps > 0 && stepExplanation" class="step-explanation">
+              {{ stepExplanation }}
+            </p>
+            <div class="hint-area">
+              <p v-if="currentHint" class="hint-text">
+                <span class="hint-mark">?</span>{{ localize(currentHint) }}
+              </p>
+              <button
+                v-if="currentStep.hints.length > 0 && hintIndex < currentStep.hints.length - 1"
+                class="hint-button"
+                @click="showNextHint"
+              >{{ t('app.showHint') }}</button>
+            </div>
+          </div>
+
+          <div v-else class="exercise-error" role="alert">
+            <p>{{ t('app.noValidExercises') }}</p>
+            <ul v-if="player.bankErrors.length">
+              <li v-for="error in player.bankErrors" :key="error">{{ error }}</li>
+            </ul>
+          </div>
+
           <div class="solution-note">
             <span class="note-icon">
               <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -544,7 +802,7 @@ onUnmounted(() => {
         </div>
         <div class="solution-footer">
           <span class="footer-led"></span>
-          <span>{{ t('app.privacy') }}</span>
+          <span>{{ player.storageError ? t('app.playerStorageError', { reason: player.storageError }) : t('app.privacy') }}</span>
         </div>
       </section>
     </section>
