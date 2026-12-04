@@ -87,7 +87,7 @@ describe('portada, lienzo y autoría', () => {
   it('filtra el banco y conserva el patrón al ocultar auxiliares en la solución', async () => {
     running = await mountApp('/ejercicios')
     const { host, router } = running
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(79)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(82)
     const [theme, difficulty] = host.querySelectorAll<HTMLSelectElement>('.gallery-filters select')
     theme.value = 'diedrico'
     theme.dispatchEvent(new Event('change'))
@@ -154,7 +154,7 @@ describe('portada, lienzo y autoría', () => {
       manage().find(({ textContent }) => textContent === 'Eliminar')?.click()
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/editor'))
       expect(player.exercises.some(({ id }) => id === savedId)).toBe(false)
-      expect(player.exercises).toHaveLength(79)
+      expect(player.exercises).toHaveLength(82)
     } finally { confirm.mockRestore() }
   })
 

@@ -16,6 +16,7 @@ const query = ref('')
 const difficulty = ref('')
 const category = ref('')
 const categoryNames: Record<string, string> = {
+  axonometria: 'Perspectiva isométrica',
   'construcciones-fundamentales': 'Construcciones fundamentales',
   'geometria-plana': 'Geometría plana',
   poligonos: 'Polígonos', transformaciones: 'Transformaciones', tangencias: 'Tangencias',

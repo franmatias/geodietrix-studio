@@ -42,6 +42,7 @@ import CanvasFullscreen from '../components/CanvasFullscreen.vue'
 import FloatingTools from '../components/FloatingTools.vue'
 import DrawingViewTools from '../components/DrawingViewTools.vue'
 import RulerOverlay from '../components/RulerOverlay.vue'
+import OrthographicStatement from '../components/OrthographicStatement.vue'
 import { shortcuts, snapShortcut, toolKeys } from '../domain/tool-shortcuts'
 import { ConicSchema, conicPath, sampleConic } from '../domain/conic'
 const DihedralViewer = defineAsyncComponent(() => import('../components/DihedralViewer.vue'))
@@ -462,10 +463,13 @@ function snap(point: Coordinates): Coordinates {
   if (!editor.snapToGrid) return point
   const step = editor.project.canvas.grid?.step ?? 10
   if (editor.project.canvas.grid?.style === 'isometric') {
+    const vertical = editor.project.canvas.grid.orientation === 'vertical'
+    const [x, y] = vertical ? [point[1], -point[0]] : point
     const height = step * Math.sqrt(3) / 2
-    const row = Math.round(point[1] / height)
+    const row = Math.round(y / height)
     const offset = (row % 2) * step / 2
-    return [Math.round((point[0] - offset) / step) * step + offset, row * height]
+    const column = Math.round((x - offset) / step) * step + offset
+    return vertical ? [-row * height, column] : [column, row * height]
   }
   return [
     Math.round(point[0] / step) * step,
@@ -1350,10 +1354,12 @@ onUnmounted(() => {
       <details v-if="activeExercise" class="shared-statement" open>
         <summary>{{ exerciseTitle }}</summary>
         <p>{{ exerciseStatement }}</p>
+        <OrthographicStatement v-if="activeExercise.statement.views" :views="activeExercise.statement.views" />
       </details>
       <div v-if="creating" class="shared-statement editor-intro">
         <strong>{{ authoringExercise ? localize(authoringExercise.meta.title) : 'Editor de dibujo' }}</strong>
         <p>Dibuja libremente. En «Guardar como ejercicio animado» podrás organizar las operaciones y preparar la solución.</p>
+        <OrthographicStatement v-if="authoringExercise?.statement.views" :views="authoringExercise.statement.views" />
         <div class="exercise-management" role="group" aria-label="Gestionar ejercicios">
           <button type="button" class="studio-button" @click="newExercise()">Nuevo</button>
           <button type="button" class="studio-button" :disabled="!editor.project.operations.length" @click="recorder?.openAndSave()">Guardar</button>

@@ -58,7 +58,7 @@ export function recordExercise(
       license: origin?.meta.license ?? 'Uso local', createdAt: revision?.meta.createdAt ?? date, updatedAt: date,
     },
     canvas: project.canvas,
-    statement: { text: { es: statement.trim() } },
+    statement: { ...(revision ?? origin)?.statement, text: { es: statement.trim() } },
     scene: { entities: Object.fromEntries(Object.entries(initialEntities).map(([id, entity]) => [
       id, { ...entity, ...presentationOf(project.scene.entities[id] ?? entity) },
     ])) },

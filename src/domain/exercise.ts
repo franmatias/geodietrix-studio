@@ -196,6 +196,12 @@ export const ExerciseSchema = z.object({
   }).passthrough(),
   statement: z.object({
     text: I18nTextSchema,
+    views: z.array(z.object({
+      kind: z.enum(['front', 'top', 'left']),
+      edges: z.array(z.object({ from: CoordinateSchema, to: CoordinateSchema, hidden: z.boolean().optional() })).min(1),
+      dimensions: z.array(z.object({ from: CoordinateSchema, to: CoordinateSchema, offset: z.number() })
+        .refine(({ from, to }) => (from[0] === to[0]) !== (from[1] === to[1]), 'A dimension must be horizontal or vertical')),
+    })).length(3).refine(views => new Set(views.map(view => view.kind)).size === 3, 'Expected three distinct views').optional(),
     data: z.array(z.object({
       label: I18nTextSchema,
       value: z.union([z.number(), z.string()]),

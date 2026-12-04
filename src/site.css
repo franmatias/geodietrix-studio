@@ -288,6 +288,22 @@ html, body { color: var(--ink); background: var(--page); }
 .exercise-search-results a { display: grid; gap: 3px; padding: 7px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
 .exercise-search-results a:is(:hover, :focus-visible) { background: var(--surface-alt); }
 .exercise-search-results small { color: var(--text-soft); }
+.orthographic-statement {
+  display: grid; grid-template-areas: 'title title' 'front left' 'top .'; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px; max-width: 650px; margin: 10px 0 0; padding: 8px 12px;
+  border: 1px solid var(--divider); border-radius: 8px; background: var(--canvas);
+}
+.orthographic-statement figcaption { grid-area: title; font-size: 13px; font-weight: 650; }
+.orthographic-front { grid-area: front; }
+.orthographic-left { grid-area: left; }
+.orthographic-top { grid-area: top; }
+.orthographic-statement div span { display: block; text-align: center; color: var(--text-soft); font-size: 12px; }
+.orthographic-statement svg { display: block; width: 100%; height: clamp(100px, 16dvh, 156px); }
+.orthographic-statement line { vector-effect: non-scaling-stroke; }
+.ortho-model-edge { stroke: var(--ink); stroke-width: 1.5; }
+.ortho-hidden-edge { stroke: var(--text-soft); stroke-width: 1; stroke-dasharray: 4 3; }
+.ortho-dimension line { stroke: var(--accent); stroke-width: .8; }
+.ortho-dimension text { fill: var(--ink); }
 .settings-menu summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 .studio-settings { width: min(350px, calc(100vw - 24px)); max-height: 80dvh; overflow: auto; padding: 12px; gap: 8px; }
 .studio-settings label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; }

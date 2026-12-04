@@ -69,6 +69,30 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('traslada las cotas de los tres ejes según la escala indicada en cada ejercicio de isométrica', () => {
+    const cases = [
+      ['isometrica-bancada-escalonada', 4 / 3, 45, 27, 27],
+      ['isometrica-apoyo-en-ele', 3 / 2, 32, 32, 24],
+      ['isometrica-soporte-con-paso', 4 / 3, 50, 30, 40],
+    ] as const
+    for (const [id, scale, width, depth, height] of cases) {
+      const item = exercise(id)
+      expect(item.statement.views?.map(({ kind }) => kind)).toEqual(['front', 'top', 'left'])
+      expect(item.canvas.grid).toMatchObject({ style: 'isometric', snap: true, orientation: 'vertical' })
+      const project = getExerciseSolutionState(item, 1)
+      const entities = project.scene.entities
+      const axes = project.operations.slice(0, 6).filter(({ type }) => type === 'segment')
+      expect(axes).toHaveLength(3)
+      axes.forEach(({ inputs }, index) => {
+        expect(distance(point(entities, inputs[0]), point(entities, inputs[1]))).toBeCloseTo(scale * [width, depth, height][index])
+      })
+      const result = Object.values(solution(id)).filter(entity => entity.role === 'result')
+      expect(result.length).toBeGreaterThan(10)
+      expect(result.every(entity => entity.type === 'segment')).toBe(true)
+    }
+    expect(exercise('isometrica-soporte-con-paso').statement.views?.some(view => view.edges.some(edge => edge.hidden))).toBe(true)
+  })
+
   it('cubre los tres niveles de dificultad y reproduce cada paso sin perder intersecciones', () => {
     const difficulties = new Set()
     expect(nextIds).toHaveLength(15)

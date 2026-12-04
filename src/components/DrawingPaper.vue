@@ -15,12 +15,13 @@ const step = computed(() => {
   const multiple = (12 * props.scale) / base
   return base * 2 ** Math.max(0, Math.ceil(Math.log2(multiple)))
 })
-const height = computed(() => props.setup.grid?.style === 'isometric' ? step.value * Math.sqrt(3) / 2 : step.value)
+const isometric = computed(() => props.setup.grid?.style === 'isometric')
+const height = computed(() => isometric.value ? step.value * Math.sqrt(3) : step.value)
 const gridPath = computed(() => {
   const w = step.value
   const h = height.value
-  return props.setup.grid?.style === 'isometric'
-    ? `M0 0H${w}M0 0L${w / 2} ${h} ${w} 0`
+  return isometric.value
+    ? `M0 0H${w}M0 ${h / 2}H${w}M0 0L${w} ${h}M${w} 0L0 ${h}`
     : `M0 ${h}V0H${w}`
 })
 const patternId = useId()
@@ -28,7 +29,8 @@ const patternId = useId()
 
 <template>
   <defs>
-    <pattern :id="patternId" :width="step" :height="height" patternUnits="userSpaceOnUse">
+    <pattern :id="patternId" :width="step" :height="height" patternUnits="userSpaceOnUse"
+      :patternTransform="isometric && setup.grid?.orientation === 'vertical' ? 'rotate(90)' : undefined">
       <circle v-if="setup.grid?.style === 'dots'" :r="scale" class="paper-grid-dot" />
       <path v-else :d="gridPath" class="paper-grid-line" />
     </pattern>

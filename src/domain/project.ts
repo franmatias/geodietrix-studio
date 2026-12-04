@@ -126,6 +126,7 @@ export const CanvasSchema = z.object({
     step: z.number().positive(),
     snap: z.boolean().optional(),
     style: z.enum(['lines', 'dots', 'isometric']).optional(),
+    orientation: z.enum(['horizontal', 'vertical']).optional(),
   }).optional(),
   axes: z.object({ show: z.boolean(), labels: z.boolean().optional() }).optional(),
   view: z.object({ center: z.tuple([z.number(), z.number()]), zoom: z.number().min(0.25).max(32) }).optional(),

@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 1,
+  "id": "isometrica-soporte-con-paso",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Soporte con paso rectangular en isométrica a escala 4:3"
+    },
+    "category": "axonometria",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "isométrica",
+      "perspectiva",
+      "vistas acotadas",
+      "escala 4:3"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la perspectiva de este soporte con paso rectangular a partir de las vistas. El hueco atraviesa todo el fondo. Distingue las aristas visibles en isométrica de las ocultas en planta y perfil. Aplica la escala 4:3 a las cotas de los tres ejes del dibujo."
+    },
+    "views": [
+      {
+        "kind": "front",
+        "edges": [
+          {
+            "from": [
+              0,
+              -40
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              10,
+              -20
+            ],
+            "to": [
+              10,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              10,
+              0
+            ]
+          },
+          {
+            "from": [
+              30,
+              0
+            ],
+            "to": [
+              50,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -40
+            ],
+            "to": [
+              50,
+              -40
+            ]
+          },
+          {
+            "from": [
+              10,
+              -20
+            ],
+            "to": [
+              30,
+              -20
+            ]
+          },
+          {
+            "from": [
+              30,
+              -20
+            ],
+            "to": [
+              30,
+              0
+            ]
+          },
+          {
+            "from": [
+              50,
+              -40
+            ],
+            "to": [
+              50,
+              0
+            ]
+          }
+        ],
+        "dimensions": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              50,
+              0
+            ],
+            "offset": 15
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              10,
+              0
+            ],
+            "offset": 7
+          },
+          {
+            "from": [
+              10,
+              0
+            ],
+            "to": [
+              30,
+              0
+            ],
+            "offset": 7
+          },
+          {
+            "from": [
+              0,
+              -40
+            ],
+            "to": [
+              0,
+              0
+            ],
+            "offset": -8
+          },
+          {
+            "from": [
+              10,
+              0
+            ],
+            "to": [
+              10,
+              -20
+            ],
+            "offset": -6
+          }
+        ]
+      },
+      {
+        "kind": "top",
+        "edges": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              30
+            ]
+          },
+          {
+            "from": [
+              10,
+              0
+            ],
+            "to": [
+              10,
+              30
+            ],
+            "hidden": true
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              50,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              30
+            ],
+            "to": [
+              50,
+              30
+            ]
+          },
+          {
+            "from": [
+              30,
+              0
+            ],
+            "to": [
+              30,
+              30
+            ],
+            "hidden": true
+          },
+          {
+            "from": [
+              50,
+              0
+            ],
+            "to": [
+              50,
+              30
+            ]
+          }
+        ],
+        "dimensions": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              30
+            ],
+            "offset": -8
+          }
+        ]
+      },
+      {
+        "kind": "left",
+        "edges": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              30,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -40
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -20
+            ],
+            "to": [
+              30,
+              -20
+            ],
+            "hidden": true
+          },
+          {
+            "from": [
+              0,
+              -40
+            ],
+            "to": [
+              30,
+              -40
+            ]
+          },
+          {
+            "from": [
+              30,
+              -40
+            ],
+            "to": [
+              30,
+              0
+            ]
+          }
+        ],
+        "dimensions": []
+      }
+    ]
+  },
+  "canvas": {
+    "base": "blank",
+    "grid": {
+      "style": "isometric",
+      "orientation": "vertical",
+      "step": 13.333333333333332,
+      "snap": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "eje-x": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          69.2820323,
+          -40
+        ],
+        "label": "X"
+      },
+      "eje-y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -46.18802154,
+          -26.66666667
+        ],
+        "label": "Y"
+      },
+      "eje-z": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          66.66666667
+        ],
+        "label": "Z"
+      },
+      "guia-x": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-x",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      },
+      "guia-y": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-y",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      },
+      "guia-z": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-z",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Transportar las cotas a los ejes"
+          },
+          "instruction": {
+            "es": "Multiplica cada cota por 4/3. Traslada 66,67 mm a X, 40 mm a Y y 53,33 mm a Z. Completa el paralelogramo de la base como guía."
+          },
+          "hints": [
+            {
+              "es": "La escala es la misma en los tres ejes. Una división del dibujo mide 13,33 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  57.73502692,
+                  -33.33333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-1",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-1",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-1"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-1",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -34.64101615,
+                  -20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-2",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-2",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-2"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-2",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  53.33333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-3",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-3",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-3"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-3",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  23.09401077,
+                  -53.33333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-4",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-4",
+              "type": "segment",
+              "inputs": [
+                "vertice-1",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-4",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-5",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-5",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-1",
+            "arista-2",
+            "arista-3",
+            "arista-4",
+            "arista-5"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar aristas paralelas a X e Y"
+          },
+          "instruction": {
+            "es": "Localiza en planta los cambios de forma y usa las alturas del alzado. Dibuja las aristas visibles paralelas a X e Y."
+          },
+          "hints": [
+            {
+              "es": "El hueco empieza a 10 mm del extremo, mide 20 mm de ancho, 20 mm de alto y recorre los 30 mm del fondo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -34.64101615,
+                  33.33333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-5",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-6",
+              "type": "segment",
+              "inputs": [
+                "vertice-5",
+                "vertice-3"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-6",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  57.73502692,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-6",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-7",
+              "type": "segment",
+              "inputs": [
+                "vertice-3",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-7",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23.09401077,
+                  -26.66666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-7",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "situar-vertice-8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -13.33333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-8",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-8",
+              "type": "segment",
+              "inputs": [
+                "vertice-7",
+                "vertice-8"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-8",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-9",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  23.09401077,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-9",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-9",
+              "type": "segment",
+              "inputs": [
+                "vertice-9",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-9",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-10",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-7"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-10",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-10",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-10",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-11",
+              "type": "segment",
+              "inputs": [
+                "vertice-10",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-11",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-12",
+              "type": "segment",
+              "inputs": [
+                "vertice-5",
+                "vertice-9"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-12",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "situar-vertice-11",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23.09401077,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-11",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-13",
+              "type": "segment",
+              "inputs": [
+                "vertice-11",
+                "vertice-8"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-13",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-14",
+              "type": "segment",
+              "inputs": [
+                "vertice-4",
+                "vertice-1"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-14",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-6",
+            "arista-7",
+            "arista-8",
+            "arista-9",
+            "arista-10",
+            "arista-11",
+            "arista-12",
+            "arista-13",
+            "arista-14"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Cerrar la perspectiva"
+          },
+          "instruction": {
+            "es": "Traza las aristas verticales visibles que conectan los niveles. Pulsa Resultado para revisar el contorno final."
+          },
+          "hints": [
+            {
+              "es": "Las aristas paralelas a Z se mantienen verticales. Las líneas discontinuas del enunciado sirven para interpretar el volumen."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-15",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-5"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-15",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-16",
+              "type": "segment",
+              "inputs": [
+                "vertice-7",
+                "vertice-11"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-16",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-17",
+              "type": "segment",
+              "inputs": [
+                "vertice-10",
+                "vertice-8"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-17",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-18",
+              "type": "segment",
+              "inputs": [
+                "vertice-1",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-18",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            },
+            {
+              "id": "trazar-arista-19",
+              "type": "segment",
+              "inputs": [
+                "vertice-4",
+                "vertice-9"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-19",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-15",
+            "arista-16",
+            "arista-17",
+            "arista-18",
+            "arista-19"
+          ]
+        }
+      ]
+    }
+  ]
+}
