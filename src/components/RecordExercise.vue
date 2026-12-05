@@ -33,7 +33,7 @@ function noteFor(id: string) { return notes[id] ??= {} }
 const straight = instrumentOptions.filter(({ id }) => id !== 'compass')
 function options(type: Operation['type']) {
   if (type === 'circle' || type === 'arc') return instrumentOptions.filter(({ id }) => id === 'compass')
-  if (type === 'segment' || type === 'line' || type === 'ray' || type === 'parallel-segment' || type === 'perpendicular-segment') return straight
+  if (type === 'segment' || type === 'line' || type === 'ray' || type === 'parallel-segment' || type === 'perpendicular-segment' || type === 'parallel-line') return straight
   return instrumentOptions.filter(({ id }) => id === 'pencil')
 }
 </script>
@@ -55,7 +55,7 @@ function options(type: Operation['type']) {
             </select>
           </label>
           <label>Duración (ms)
-            <input v-model.number="noteFor(operation.id).durationMs" type="number" min="150" max="10000" step="50" placeholder="Automática" />
+            <input v-model.number="noteFor(operation.id).durationMs" type="number" min="150" max="10000" step="any" placeholder="Automática" />
           </label>
           <label v-if="index" class="record-join"><input v-model="noteFor(operation.id).join" type="checkbox" /> Agrupar con el paso anterior</label>
         </li>

@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "id": "diedrico-prisma-ocho-vertices-4",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Proyecciones de un prisma rectangular de altura 33 mm"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "diedrico"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Representa alzado, planta y perfil de un prisma de 43 × 31 × 33 mm. Sitúa A en (-18, 4, -3); B aumenta la abscisa, D aumenta el alejamiento y E aumenta la cota. Define tres caras por sus planos y sitúa el centro del prisma."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        30,
+        0
+      ],
+      "zoom": 0.72
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {}
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar el vértice A"
+          },
+          "instruction": {
+            "es": "Introduce las tres coordenadas de la esquina de referencia."
+          },
+          "hints": [
+            {
+              "es": "El punto A tiene coordenadas (-18, 4, -3)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-A",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -18,
+                  4,
+                  -3
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "A"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "A"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar el vértice B"
+          },
+          "instruction": {
+            "es": "Conserva alejamiento y cota, y suma el ancho a la abscisa."
+          },
+          "hints": [
+            {
+              "es": "El punto B tiene coordenadas (25, 4, -3)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-B",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  25,
+                  4,
+                  -3
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "B"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Situar el vértice C"
+          },
+          "instruction": {
+            "es": "Conserva la cota y toma la abscisa de B y el alejamiento de D."
+          },
+          "hints": [
+            {
+              "es": "El punto C tiene coordenadas (25, 35, -3)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  25,
+                  35,
+                  -3
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "C"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Situar el vértice D"
+          },
+          "instruction": {
+            "es": "Comparte abscisa con A y alejamiento con C."
+          },
+          "hints": [
+            {
+              "es": "El punto D tiene coordenadas (-18, 35, -3)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-D",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -18,
+                  35,
+                  -3
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "D"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Situar el vértice E"
+          },
+          "instruction": {
+            "es": "Proyecta sobre la vertical de A a la nueva cota."
+          },
+          "hints": [
+            {
+              "es": "El punto E tiene coordenadas (-18, 4, 30)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-E",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -18,
+                  4,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "E"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "E"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Situar el vértice F"
+          },
+          "instruction": {
+            "es": "Eleva B hasta la misma cota que E."
+          },
+          "hints": [
+            {
+              "es": "El punto F tiene coordenadas (25, 4, 30)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-F",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  25,
+                  4,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "F"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "F"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Situar el vértice G"
+          },
+          "instruction": {
+            "es": "Eleva C sin alterar su planta."
+          },
+          "hints": [
+            {
+              "es": "El punto G tiene coordenadas (25, 35, 30)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-G",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  25,
+                  35,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "G",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "G"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "G"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Situar el vértice H"
+          },
+          "instruction": {
+            "es": "Eleva D sin alterar su planta."
+          },
+          "hints": [
+            {
+              "es": "El punto H tiene coordenadas (-18, 35, 30)."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-H",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -18,
+                  35,
+                  30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "H"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "H"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Definir la cara inferior"
+          },
+          "instruction": {
+            "es": "Selecciona A, B, D para definir su plano. Comprueba en qué vista aparece de canto."
+          },
+          "hints": [
+            {
+              "es": "Los tres puntos de la cara no están alineados."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-base",
+              "type": "d-plane",
+              "inputs": [
+                "A",
+                "B",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "base",
+                  "type": "d-plane",
+                  "role": "aux",
+                  "label": "α"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "base"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Definir la cara superior"
+          },
+          "instruction": {
+            "es": "Selecciona E, F, H para definir su plano. Comprueba en qué vista aparece de canto."
+          },
+          "hints": [
+            {
+              "es": "Los tres puntos de la cara no están alineados."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-tapa",
+              "type": "d-plane",
+              "inputs": [
+                "E",
+                "F",
+                "H"
+              ],
+              "outputs": [
+                {
+                  "id": "tapa",
+                  "type": "d-plane",
+                  "role": "aux",
+                  "label": "β"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "tapa"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Definir la cara frontal"
+          },
+          "instruction": {
+            "es": "Selecciona A, B, E para definir su plano. Comprueba en qué vista aparece de canto."
+          },
+          "hints": [
+            {
+              "es": "Los tres puntos de la cara no están alineados."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-frente",
+              "type": "d-plane",
+              "inputs": [
+                "A",
+                "B",
+                "E"
+              ],
+              "outputs": [
+                {
+                  "id": "frente",
+                  "type": "d-plane",
+                  "role": "aux",
+                  "label": "γ"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "frente"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Situar el centro del prisma"
+          },
+          "instruction": {
+            "es": "Calcula el punto medio de la diagonal espacial AG."
+          },
+          "hints": [
+            {
+              "es": "Promedia sus tres coordenadas por separado."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  3.5,
+                  19.5,
+                  13.5
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "d-point",
+                  "role": "result",
+                  "label": "M"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "M"
+          ]
+        }
+      ]
+    }
+  ]
+}

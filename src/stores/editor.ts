@@ -146,21 +146,25 @@ export const useEditorStore = defineStore('editor', {
       const operation = { ...createOperation('closed-curve', [], id, 'closed-curve'), params: { vertices } }
       return this.addStroke(id, { type: 'closed-curve', role: 'result', vertices }, operation)
     },
-    addDirectedSegment(mode: DirectionMode, from: string, to: string, anchor: string, length: number) {
+    addDirectedSegment(mode: Exclude<DirectionMode, 'parallel-line'>, from: string, to: string, anchor: string, length: number) {
+      return this.addDirectedStroke(mode, from, to, anchor, length)
+    },
+    addDirectedStroke(mode: DirectionMode, from: string, to: string, anchor: string, length: number) {
       const [a, b, start] = [from, to, anchor].map((id) => this.project.scene.entities[id])
       if (a?.type !== 'point' || b?.type !== 'point' || start?.type !== 'point' || a.available === false || b.available === false ||
         start.available === false || !directedUnit(a.at, b.at, mode) || !Number.isFinite(length) || Math.abs(length) <= 1e-8) return null
-      const id = `segment-${crypto.randomUUID()}`
+      const type = mode === 'parallel-line' ? 'line' : 'segment'
+      const id = `${type}-${crypto.randomUUID()}`
       const tip = `point-${crypto.randomUUID()}`
       const { role, style } = this.strokePaint
       const operation: Operation = {
         id: `op-${crypto.randomUUID()}`, type: mode, inputs: [from, to, anchor], params: { length },
-        outputs: [{ id: tip, type: 'point', role: 'aux', visible: false }, { id, type: 'segment', role, style }],
+        outputs: [{ id: tip, type: 'point', role: 'aux', visible: false }, { id, type, role, style }],
       }
-      const segment = { ...createSegmentEntity(anchor, tip, role), style }
+      const stroke: Entity = { type, from: anchor, to: tip, role, style }
       const project = {
         ...this.project,
-        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: segment } },
+        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: stroke } },
         operations: [...this.project.operations, operation],
       }
       this.commit({ ...project, scene: { ...project.scene, entities: resolveDerivedPoints(project) } })
@@ -549,16 +553,19 @@ export const useEditorStore = defineStore('editor', {
       }
 
       this.baseEntities = baseEntities
-      nextProject.canvas = canvas
+      if (exerciseId !== FREE_DRAFT_ID && !source) nextProject.canvas = canvas
       this.project = nextProject
       this.tool = 'select'
-      this.gridVisible = !!canvas.grid || canvas.base === 'cartesian'
-      this.snapToGrid = canvas.grid?.snap ?? canvas.base === 'cartesian'
+      this.gridVisible = !!nextProject.canvas.grid || nextProject.canvas.base === 'cartesian'
+      this.snapToGrid = nextProject.canvas.grid?.snap ?? nextProject.canvas.base === 'cartesian'
       this.undoStack = []
       this.redoStack = []
       this.selectedId = null
       this.segmentStartId = null
       if (!invalidStoredProject) this.persist()
+    },
+    setGrid(grid: Project['canvas']['grid']) {
+      this.commit({ ...this.project, canvas: { ...this.project.canvas, grid } })
     },
     undo() {
       const previous = this.undoStack.pop()

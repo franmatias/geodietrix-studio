@@ -44,4 +44,40 @@ describe('solution player store', () => {
     expect(restored.exerciseId).toBe('construcciones-triangulo-01')
     expect(restored.completedSteps).toBe(2)
   })
+
+  it('restores favorites and visit order without duplicating recent entries', () => {
+    const player = usePlayerStore()
+    const first = 'construcciones-mediatriz-01'
+    const second = 'construcciones-triangulo-01'
+    player.markOpened(first)
+    player.markOpened(second)
+    player.markOpened(first)
+    player.toggleFavorite(second)
+
+    setActivePinia(createPinia())
+    const restored = usePlayerStore()
+    expect(restored.recent).toEqual([first, second])
+    expect(restored.favorites).toEqual([second])
+    restored.toggleFavorite(second)
+    expect(restored.favorites).toEqual([])
+  })
+
+  it('imports under a new ID and preserves authors, license and searchable solution text', () => {
+    const player = usePlayerStore()
+    const source = player.exercises.find(exercise => exercise.id === 'construcciones-mediatriz-01')!
+    const count = player.exercises.length
+    const imported = player.importExercise(source)
+    const copy = player.importExercise(source, true)
+    expect(new Set([source.id, imported, copy]).size).toBe(3)
+    expect(player.exercises.find(exercise => exercise.id === imported)).toEqual({ ...source, id: imported })
+    expect(player.exercises.find(exercise => exercise.id === copy)?.meta).toMatchObject({
+      authors: source.meta.authors, license: source.meta.license, title: { es: expect.stringContaining('(copia)') },
+    })
+    expect(player.searchIndex.get(copy)).toContain('place the compass on a')
+    expect(() => player.importExercise({ schemaVersion: 1 })).toThrow()
+    expect(player.exercises).toHaveLength(count + 2)
+
+    setActivePinia(createPinia())
+    expect(usePlayerStore().exercises.find(exercise => exercise.id === imported)).toBeDefined()
+  })
 })

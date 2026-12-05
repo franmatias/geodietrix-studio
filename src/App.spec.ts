@@ -87,7 +87,7 @@ describe('portada, lienzo y autoría', () => {
   it('filtra el banco y conserva el patrón al ocultar auxiliares en la solución', async () => {
     running = await mountApp('/ejercicios')
     const { host, router } = running
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(82)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(127)
     const [theme, difficulty] = host.querySelectorAll<HTMLSelectElement>('.gallery-filters select')
     theme.value = 'diedrico'
     theme.dispatchEvent(new Event('change'))
@@ -95,7 +95,7 @@ describe('portada, lienzo y autoría', () => {
     difficulty.dispatchEvent(new Event('change'))
     await nextTick()
     const cards = [...host.querySelectorAll('.exercise-card h3')].map((card) => card.textContent)
-    expect(cards).toHaveLength(9)
+    expect(cards).toHaveLength(14)
     expect(cards).toContain('Resolver la ambigüedad de dos pares de proyecciones')
     await router.push('/ejercicio/rombo-diagonal/paso/3')
     await nextTick()
@@ -154,8 +154,56 @@ describe('portada, lienzo y autoría', () => {
       manage().find(({ textContent }) => textContent === 'Eliminar')?.click()
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/editor'))
       expect(player.exercises.some(({ id }) => id === savedId)).toBe(false)
-      expect(player.exercises).toHaveLength(82)
+      expect(player.exercises).toHaveLength(127)
     } finally { confirm.mockRestore() }
+  })
+
+  it('muestra el favorito y el ejercicio reciente y abre una copia editable con sus vistas acotadas', async () => {
+    const id = 'isometrica-bancada-escalonada'
+    running = await mountApp(`/ejercicio/${id}`)
+    const { host, router, player } = running
+    const button = (label: string) => [...host.querySelectorAll<HTMLButtonElement>('button')]
+      .find(control => control.textContent?.trim() === label)!
+    button('Añadir a favoritos').click()
+    expect(player.favorites).toContain(id)
+    await router.push('/ejercicios')
+    await nextTick()
+    for (const scope of ['Favoritos', 'Recientes']) {
+      button(scope).click()
+      await nextTick()
+      const links = [...host.querySelectorAll('.exercise-card')].map(link => link.getAttribute('href'))
+      expect(links).toEqual([expect.stringContaining(`/ejercicio/${id}`)])
+    }
+
+    await router.push(`/ejercicio/${id}`)
+    await nextTick()
+    button('Duplicar ejercicio').click()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toMatch(/^\/editor\/local-/))
+    expect(host.querySelectorAll('.orthographic-statement svg')).toHaveLength(3)
+    expect(host.querySelector<HTMLInputElement>('.record-exercise input[required]')?.value).toContain('(copia)')
+    expect(host.querySelector<HTMLFormElement>('.record-exercise form')?.checkValidity()).toBe(true)
+
+    const source = player.exercises.find(exercise => exercise.id === id)!
+    const copyId = router.currentRoute.value.params.id
+    button('Guardar').click()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(`/ejercicio/${copyId}`))
+    const saved = player.exercises.find(exercise => exercise.id === copyId)!
+    expect(saved.statement.views).toEqual(source.statement.views)
+    expect(saved.solutions[0].steps.map(step => step.hints)).toEqual(source.solutions[0].steps.map(step => step.hints))
+  })
+
+  it('avanza por operaciones sin dar por completado un paso intermedio', async () => {
+    running = await mountApp('/ejercicio/construcciones-mediatriz-01/paso/2')
+    const { host, player } = running
+    const progress = host.querySelector<HTMLInputElement>('.player-progress')!
+    expect(progress.value).toBe('2')
+    host.querySelector<HTMLButtonElement>('[aria-label="Operación siguiente"]')!.click()
+    await nextTick()
+    expect(progress.value).toBe('3')
+    expect(player.completedSteps).toBe(2)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true }))
+    await nextTick()
+    expect(progress.value).toBe('2')
   })
 
   it('sincroniza la selección del visor con las proyecciones y cambia de modelo al crear un punto', async () => {
@@ -376,6 +424,95 @@ describe('portada, lienzo y autoría', () => {
     button('Comprobar').click()
     await nextTick()
     expect(host.querySelector('[role="status"]')?.textContent).toBe('Ejercicio resuelto.')
+  })
+
+  it('limita el segmento a un eje isométrico desde un borrador vacío', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    editor.gridVisible = false
+    const select = [...host.querySelectorAll<HTMLSelectElement>('.paper-options select')]
+      .find(control => control.querySelector('option[value="isometric"]'))!
+    select.value = 'isometric'
+    select.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(editor.project.canvas.grid).toMatchObject({ snap: true, style: 'isometric', orientation: 'vertical' })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 's' }))
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    expect(canvas.querySelector('.paper-grid-isometric')?.getAttribute('d')).toMatch(/^M/)
+    const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+    const scale = width / 900
+    for (const [x, y] of [[0, 0], [1, 21]]) {
+      canvas.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: (x - left) / scale, clientY: (-y - top) / scale }))
+    }
+    expect(editor.project.operations.at(-1)?.type).toBe('segment')
+    expect(editor.points.at(-1)?.[1].at[0]).toBeCloseTo(0)
+    expect(editor.points.at(-1)?.[1].at[1]).toBeCloseTo(20)
+  })
+
+  it('previsualiza y construye una recta paralela en dos clics y ajusta una circunferencia con Ctrl y Mayús', async () => {
+    running = await mountApp('/editor')
+    const { host, editor } = running
+    const canvas = host.querySelector<SVGSVGElement>('.drawing-canvas')!
+    const [left, top, width] = canvas.getAttribute('viewBox')!.split(' ').map(Number)
+    const scale = width / 900
+    const act = (type: string, x: number, y: number, modifiers: MouseEventInit = {}) =>
+      canvas.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0,
+        clientX: (x - left) / scale, clientY: (-y - top) / scale, ...modifiers }))
+    const start = editor.addPoint([-30, 0]), end = editor.addPoint([30, 0])
+    editor.addSegment(start, end)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }))
+    expect(editor.tool).toBe('parallel-line')
+    act('pointerdown', 0, 0)
+    act('pointermove', 10, 25)
+    await nextTick()
+    const preview = canvas.querySelector('.line-preview')!
+    expect(Number(preview.getAttribute('y1'))).toBeCloseTo(25)
+    act('pointerdown', 10, 25)
+    await nextTick()
+    expect(canvas.querySelectorAll('line.entity-line')).toHaveLength(1)
+    expect(editor.project.operations.at(-1)?.type).toBe('parallel-line')
+
+    editor.snapToGrid = true
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c' }))
+    act('pointerdown', 2.34, -22.64, { ctrlKey: true })
+    const angle = 27.4 * Math.PI / 180
+    act('pointerdown', 2.3 + 23.45 * Math.cos(angle), -22.6 + 23.45 * Math.sin(angle), { ctrlKey: true, shiftKey: true })
+    expect(editor.points.at(-2)?.[1].at).toEqual([2.3, -22.6])
+    const through = editor.points.at(-1)![1].at
+    expect(Math.atan2(through[1] + 22.6, through[0] - 2.3) * 180 / Math.PI).toBeCloseTo(27)
+  })
+
+  it('separa el arrastre de cámara del clic de edición y retira el indicador del bloque', async () => {
+    running = await mountApp('/piezas')
+    const { host } = running
+    const svg = host.querySelector<SVGSVGElement>('.iso-drawing')!
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, width: 300, height: 300,
+      top: 0, left: 0, right: 300, bottom: 300, toJSON: () => ({}) })
+    const floor = svg.querySelector('polygon.iso-floor')!
+    const points = floor.getAttribute('points')
+    floor.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 100, buttons: 1 }))
+    svg.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 140, buttons: 1 }))
+    svg.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 140 }))
+    floor.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140 }))
+    await nextTick()
+    expect(floor.getAttribute('points')).not.toBe(points)
+    expect(stored.has('geodietrix-studio:solid:draft')).toBe(false)
+    const box = svg.getAttribute('viewBox')
+    host.querySelector<HTMLButtonElement>('[aria-label="Acercar isométrica"]')!.click()
+    await nextTick()
+    expect(svg.getAttribute('viewBox')).not.toBe(box)
+    vi.useFakeTimers()
+    try {
+      floor.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 140, clientY: 140 }))
+      floor.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 140 }))
+      floor.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 140 }))
+      await nextTick()
+      expect(svg.querySelector('.iso-feedback')).toBeTruthy()
+      expect(stored.has('geodietrix-studio:solid:draft')).toBe(true)
+      vi.advanceTimersByTime(321)
+      await nextTick()
+      expect(svg.querySelector('.iso-feedback')).toBeNull()
+    } finally { vi.useRealTimers() }
   })
 
   it('abre el ejercicio de verdadera distancia con el visor activo y oculta H en Resultado', async () => {

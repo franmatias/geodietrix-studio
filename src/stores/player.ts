@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { ExerciseSchema, localizeText, type Exercise } from '../domain/exercise'
+import { exerciseSearchText } from '../domain/exercise-search'
 
 const LAST_EXERCISE_KEY = 'geodietrix-studio:player:exercise:v1'
 const STEP_PREFIX = 'geodietrix-studio:player:step:v1:'
 const LOCAL_EXERCISES_KEY = 'geodietrix-studio:exercises:local:v1'
+const ACTIVITY_KEY = 'geodietrix-studio:player:activity:v1'
 const INTRO_EXERCISE_ID = 'construcciones-triangulo-01'
 const localRecordId = (value: unknown) =>
   value && typeof value === 'object' && 'id' in value ? value.id : undefined
@@ -66,6 +68,19 @@ function readLastExercise(exercises: Exercise[]): { id: string | null; error: st
   }
 }
 
+function readActivity(exercises: Exercise[]) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ACTIVITY_KEY) ?? '{}')
+    const ids = new Set(exercises.map(({ id }) => id))
+    const known = (value: unknown) => Array.isArray(value)
+      ? [...new Set(value.filter((id): id is string => typeof id === 'string' && ids.has(id)))]
+      : []
+    return { favorites: known(stored?.favorites), recent: known(stored?.recent).slice(0, 16) }
+  } catch {
+    return { favorites: [], recent: [] }
+  }
+}
+
 export const usePlayerStore = defineStore('player', {
   state: () => {
     const bank = loadExerciseBank()
@@ -92,9 +107,12 @@ export const usePlayerStore = defineStore('player', {
       exerciseId: lastExercise.id,
       completedSteps: restoredStep,
       storageError: lastExercise.error,
+      ...readActivity(bank.exercises),
+      activityError: null as string | null,
     }
   },
   getters: {
+    searchIndex: (state) => new Map(state.exercises.map(exercise => [exercise.id, exerciseSearchText(exercise)])),
     activeExercise: (state): Exercise | null =>
       state.exercises.find((exercise) => exercise.id === state.exerciseId) ?? null,
     activeSolution: (state) =>
@@ -103,6 +121,39 @@ export const usePlayerStore = defineStore('player', {
         ?.solutions.find((solution) => solution.kind === 'correct') ?? null,
   },
   actions: {
+    saveActivity(favorites: string[], recent: string[]) {
+      try {
+        localStorage.setItem(ACTIVITY_KEY, JSON.stringify({ favorites, recent }))
+        this.favorites = favorites
+        this.recent = recent
+        this.activityError = null
+      } catch {
+        this.activityError = 'No se pudieron guardar los favoritos o los ejercicios recientes en este navegador.'
+      }
+    },
+    toggleFavorite(id: string) {
+      if (!this.exercises.some(exercise => exercise.id === id)) return
+      const favorites = this.favorites.includes(id) ? this.favorites.filter(item => item !== id) : [...this.favorites, id]
+      this.saveActivity(favorites, this.recent)
+    },
+    markOpened(id: string) {
+      if (this.recent[0] === id || !this.exercises.some(exercise => exercise.id === id)) return
+      this.saveActivity(this.favorites, [id, ...this.recent.filter(item => item !== id)].slice(0, 16))
+    },
+    importExercise(data: unknown, duplicate = false) {
+      const source = ExerciseSchema.parse(data)
+      const date = new Date().toISOString().slice(0, 10)
+      const title = duplicate
+        ? { ...source.meta.title, es: `${localizeText(source.meta.title, 'es')} (copia)` }
+        : source.meta.title
+      const exercise = {
+        ...source,
+        id: `local-${crypto.randomUUID()}`,
+        meta: { ...source.meta, title, ...(duplicate ? { createdAt: date, updatedAt: date } : {}) },
+      }
+      this.saveLocalExercise(exercise)
+      return exercise.id
+    },
     saveLocalExercise(exercise: Exercise, replace = false) {
       const item = ExerciseSchema.parse(exercise)
       if (!item.id.startsWith('local-')) throw new Error('Solo se pueden guardar ejercicios locales.')
@@ -129,6 +180,9 @@ export const usePlayerStore = defineStore('player', {
       if (!Array.isArray(saved)) throw new Error('No se pudo leer el banco local.')
       localStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved.filter((item: unknown) => localRecordId(item) !== id)))
       this.exercises = this.exercises.filter((exercise) => exercise.id !== id)
+      if (this.favorites.includes(id) || this.recent.includes(id)) {
+        this.saveActivity(this.favorites.filter(item => item !== id), this.recent.filter(item => item !== id))
+      }
       if (this.exerciseId === id) {
         const fallback = this.exercises.find(({ id }) => id === INTRO_EXERCISE_ID) ?? this.exercises[0]
         if (fallback) this.selectExercise(fallback.id)

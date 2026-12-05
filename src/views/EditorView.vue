@@ -4,14 +4,17 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { FREE_DRAFT_ID, useEditorStore, type Tool } from '../stores/editor'
 import { circularArc, clipStraightEntity, midpoint } from '../domain/geometry'
-import { getExerciseSolutionState, normalizeExerciseSearch } from '../domain/exercise'
+import { getExerciseSolutionState } from '../domain/exercise'
+import { searchTerms } from '../domain/exercise-search'
+import { constrainIsometric, snapIsometric, visibleGridStep } from '../domain/isometric-grid'
 import { circleIntersection, resolveDerivedPoints } from '../domain/construction'
 import { centerCamera, initialCamera, viewport, zoomCamera, type AxesMode, type Camera } from '../domain/viewport'
 import { locateOperation, playbackDelta, solutionTimeline } from '../domain/timeline'
 import { operationLabels as operationNames, readOperationAnimation, recordExercise, type OperationNotes } from '../domain/recording'
 import { displayLength, usePreference, useReducedMotion, useStudioSettings } from '../preferences'
 import { strokePaint, toneColor, type DrawingRole, type LineStyle } from '../domain/line-style'
-import { closedCurvePath, containsPoint, directedUnit, enclosesArea, sampleClosedCurve, segmentMetrics, type DirectionMode } from '../domain/annotations'
+import { closedCurvePath, constrainCurvePoint, containsPoint, directedUnit, enclosesArea, fineCoordinates,
+  isDirectionMode, sampleClosedCurve, segmentMetrics, snappedCurveAngle, type DirectionMode } from '../domain/annotations'
 import { movablePoints, translatedProject } from '../domain/translation'
 import { dihedralQuadrant, moveProjection, profileOrigin, projectDihedralPoint, type Projection } from '../domain/dihedral'
 import { usePlayerStore } from '../stores/player'
@@ -65,6 +68,7 @@ const editTools = [
 ] as const
 const constructionTools = [
   { id: 'parallel-segment', name: 'Segmento paralelo', icon: 'm4 16 11-11m-6 14 11-11' },
+  { id: 'parallel-line', name: 'Recta paralela', icon: 'M2 16 16 2M8 22 22 8M2 12v4h4m6-14h4v4m-8 12v4h4m6-14h4v4' },
   { id: 'perpendicular-segment', name: 'Segmento perpendicular', icon: 'M4 19h16m-8 0V4m0 11h4v4' },
   { id: 'closed-curve', name: 'Curva cerrada', icon: 'M4 12C3 5 16 3 19 9s-1 12-6 11-8-3-9-8Z' },
   { id: 'fill', name: 'Relleno', icon: 'm4 12 7-7 8 8-7 7Zm2 2h11m3 2c-2 3-2 4 0 4s2-1 0-4' },
@@ -170,13 +174,31 @@ async function saveRecording(title: string, statement: string, notes: Record<str
   }
 }
 function exportProject() {
-  const blob = new Blob([JSON.stringify(editor.project, null, 2)], { type: 'application/json' })
+  downloadJson(editor.project, `${editor.project.exerciseId ?? 'dibujo'}.json`)
+}
+function exportExercise() {
+  const exercise = authoringExercise.value ?? activeExercise.value
+  if (exercise) downloadJson(exercise, `${exercise.id}.ejercicio.json`)
+}
+function downloadJson(value: unknown, filename: string) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `${editor.project.exerciseId ?? 'dibujo'}.json`
+  link.download = filename
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+async function duplicateExercise() {
+  const exercise = authoringExercise.value ?? activeExercise.value
+  if (!exercise) return
+  try {
+    const id = player.importExercise(exercise, true)
+    await router.push({ name: 'editor', params: { id } })
+    message.value = 'Copia guardada. Puedes editarla en este navegador.'
+  } catch {
+    message.value = 'No se pudo guardar la copia del ejercicio.'
+  }
 }
 async function importProject(event: Event) {
   const input = event.target as HTMLInputElement
@@ -232,6 +254,13 @@ const planeStatus = ref('')
 watch(() => editor.tool, () => { planePoints.value = []; planeStatus.value = '' })
 const conic = ref({ kind: 'ellipse', x: 0, y: 0, a: 42, b: 28, p: 12, limit: 1.4, span: 40, rotation: 0 })
 const conicPlaced = ref(false)
+type CurveModifiers = Pick<PointerEvent, 'altKey' | 'ctrlKey' | 'shiftKey'>
+function adjustConicRotation([x, y]: Coordinates, event: CurveModifiers) {
+  if (!event.shiftKey || event.altKey) return
+  const dx = x - conic.value.x, dy = y - conic.value.y
+  if (Math.hypot(dx, dy) < 1e-8) return
+  conic.value.rotation = Math.round(snappedCurveAngle(Math.atan2(dy, dx), event.ctrlKey) * 180 / Math.PI)
+}
 const conicParameters = computed(() => {
   const { kind, x, y, a, b, p, limit, span, rotation } = conic.value
   return ConicSchema.safeParse({ kind, origin: [x, y], a, b, p, extent: kind === 'parabola' ? span : limit, angle: rotation * Math.PI / 180 })
@@ -418,14 +447,12 @@ const durations = computed(() => solutionSteps.value.flatMap(({ operations }) =>
   operations.map((operation) => readOperationAnimation(operation.animation).durationMs ?? animationDuration.value)))
 const exerciseQuery = ref('')
 const difficulty = ref('')
-const visibleExercises = computed(() => player.exercises.filter((exercise) => {
-  const search = normalizeExerciseSearch(exerciseQuery.value.trim())
-  const content = normalizeExerciseSearch([
-    localize(exercise.meta.title), localize(exercise.statement.text), ...exercise.meta.tags,
-    ...exercise.solutions.flatMap((solution) => solution.steps.map((step) => localize(step.instruction))),
-  ].join(' '))
-  return (!difficulty.value || difficulty.value === exercise.meta.difficulty) && content.includes(search)
-}))
+const visibleExercises = computed(() => {
+  const terms = searchTerms(exerciseQuery.value)
+  return player.exercises.filter(({ id, meta }) =>
+    (!difficulty.value || difficulty.value === meta.difficulty) &&
+    terms.every(term => player.searchIndex.get(id)?.includes(term)))
+})
 const currentHint = computed(() => currentStep.value?.hints[hintIndex.value] ?? null)
 const exerciseTitle = computed(() =>
   activeExercise.value ? localize(activeExercise.value.meta.title) : '',
@@ -463,18 +490,61 @@ function snap(point: Coordinates): Coordinates {
   if (!editor.snapToGrid) return point
   const step = editor.project.canvas.grid?.step ?? 10
   if (editor.project.canvas.grid?.style === 'isometric') {
-    const vertical = editor.project.canvas.grid.orientation === 'vertical'
-    const [x, y] = vertical ? [point[1], -point[0]] : point
-    const height = step * Math.sqrt(3) / 2
-    const row = Math.round(y / height)
-    const offset = (row % 2) * step / 2
-    const column = Math.round((x - offset) / step) * step + offset
-    return vertical ? [-row * height, column] : [column, row * height]
+    return snapIsometric(point, isometricSnapStep(step), editor.project.canvas.grid.orientation === 'vertical')
   }
   return [
     Math.round(point[0] / step) * step,
     Math.round(point[1] / step) * step,
   ]
+}
+
+const isometricGrid = computed(() => editor.project.canvas.grid?.style === 'isometric')
+const drawingCurve = computed(() => ['circle', 'arc', 'closed-curve', 'conic'].includes(editor.tool))
+const lockIsometric = ref(true)
+function isometricSnapStep(base: number) {
+  return editor.gridVisible ? visibleGridStep(base, unitPerPixel.value) : base
+}
+function applyDrawingGrid() {
+  const grid = editor.project.canvas.grid
+  editor.gridVisible = !!grid
+  editor.snapToGrid = grid?.snap ?? false
+}
+function changeGridStyle(event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  const step = editor.project.canvas.grid?.step ?? 10
+  if (value === 'isometric') editor.setGrid({ style: 'isometric', orientation: 'vertical', step, snap: true })
+  else editor.setGrid(value === 'lines' || value === 'dots' ? { style: value, step, snap: true } : undefined)
+  applyDrawingGrid()
+}
+function changeGridStep(event: Event) {
+  const input = event.target as HTMLInputElement
+  const step = input.valueAsNumber
+  const grid = editor.project.canvas.grid
+  if (grid && Number.isFinite(step) && input.validity.valid) editor.setGrid({ ...grid, step })
+  else input.value = String(grid?.step ?? 10)
+}
+function drawingTarget(raw: Coordinates, event: CurveModifiers) {
+  if (event.altKey) return { world: raw, existing: null }
+  const existing = nearestPoint(raw)
+  if (drawingCurve.value && (event.ctrlKey || event.shiftKey)) {
+    const anchorId = editor.tool === 'arc' ? arcDraft.value[0] : editor.tool === 'circle' ? editor.segmentStartId : null
+    const anchor = anchorId ? pointPosition(anchorId) : editor.tool === 'closed-curve' ? closedDraft.value.at(-1) : null
+    if (event.shiftKey && anchor) {
+      const start = editor.tool === 'arc' && arcDraft.value[1] ? pointPosition(arcDraft.value[1]) : null
+      const angle = start ? Math.atan2(start[1] - anchor[1], start[0] - anchor[0]) : 0
+      return { world: constrainCurvePoint(anchor, raw, event.ctrlKey, angle), existing: null }
+    }
+    if (event.ctrlKey) return { world: fineCoordinates(raw), existing: null }
+  }
+  const start = editor.segmentStartId && pointPosition(editor.segmentStartId)
+  if (!start || !isometricGrid.value || (!lockIsometric.value && !event.shiftKey) ||
+    !['segment', 'line', 'ray'].includes(editor.tool)) return { world: existing?.[1].at ?? snap(raw), existing }
+  const grid = editor.project.canvas.grid!
+  const vertical = grid.orientation === 'vertical'
+  const target = existing?.[1].at ?? raw
+  const constrained = constrainIsometric(start, target, vertical)
+  if (existing && Math.hypot(constrained[0] - target[0], constrained[1] - target[1]) < 1e-6) return { world: target, existing }
+  return { world: constrainIsometric(start, raw, vertical, editor.snapToGrid ? isometricSnapStep(grid.step) : undefined), existing: null }
 }
 
 function nearestPoint(point: Coordinates): [string, PointEntity] | null {
@@ -569,39 +639,41 @@ function finishClosedCurve() {
   editor.setTool('select')
 }
 
-function directedEnd(cursor: Coordinates, tool: DirectionMode) {
+function directedEnd(cursor: Coordinates, tool: DirectionMode, through?: Coordinates) {
   const reference = directionReference.value
   const draft = directionOrigin.value
-  const origin = draft?.id ? pointPosition(draft.id) : draft?.at
+  const origin = through ?? (draft?.id ? pointPosition(draft.id) : draft?.at)
   if (!reference || !origin) return null
   const a = pointPosition(reference.from)
   const b = pointPosition(reference.to)
   const unit = a && b ? directedUnit(a, b, tool) : null
   if (!unit) return null
-  const length = (cursor[0] - origin[0]) * unit[0] + (cursor[1] - origin[1]) * unit[1]
+  const length = tool === 'parallel-line' ? 1 : (cursor[0] - origin[0]) * unit[0] + (cursor[1] - origin[1]) * unit[1]
   const end: Coordinates = [origin[0] + length * unit[0], origin[1] + length * unit[1]]
   return { origin, end, length }
 }
 const directionPreview = computed(() => {
   const tool = editor.tool
-  return tool === 'parallel-segment' || tool === 'perpendicular-segment' ? directedEnd(rawPointer.value, tool) : null
+  return isDirectionMode(tool) ? directedEnd(rawPointer.value, tool, tool === 'parallel-line' ? pointer.value : undefined) : null
 })
-function finishDirectedSegment(tool: DirectionMode, cursor = rawPointer.value) {
+const parallelLinePreview = computed(() => editor.tool === 'parallel-line' && directionPreview.value
+  ? clipStraightEntity(directionPreview.value.origin, directionPreview.value.end, visibleBounds.value, 'line') : null)
+function finishDirectedStroke(tool: DirectionMode, cursor = rawPointer.value) {
   const reference = directionReference.value
   const draft = directionOrigin.value
   if (!reference || !draft) return
   const geometry = directedEnd(cursor, tool)
-  if (!geometry || Math.abs(geometry.length) < unitPerPixel.value) {
+  if (!geometry || (tool !== 'parallel-line' && Math.abs(geometry.length) < unitPerPixel.value)) {
     toolMessage.value = 'Aleja el cursor en la dirección del segmento antes de terminar.'
     return
   }
   const origin = draft.id ?? editor.addPoint(draft.at, false)
-  const id = editor.addDirectedSegment(tool, reference.from, reference.to, origin, geometry.length)
+  const id = editor.addDirectedStroke(tool, reference.from, reference.to, origin, geometry.length)
   if (!id) { toolMessage.value = 'Elige una referencia válida para el segmento.'; return }
   editor.setSelection(id)
   editor.setTool('select')
 }
-function placeDirectedSegment(raw: Coordinates, world: Coordinates, existing: string | undefined, tool: DirectionMode) {
+function placeDirectedStroke(raw: Coordinates, world: Coordinates, existing: string | undefined, tool: DirectionMode) {
   if (!directionReference.value) {
     const hit = nearestLinear(raw)
     if (hit) {
@@ -614,9 +686,10 @@ function placeDirectedSegment(raw: Coordinates, world: Coordinates, existing: st
   if (!directionOrigin.value) {
     directionOrigin.value = { at: world, id: existing }
     toolMessage.value = ''
+    if (tool === 'parallel-line') finishDirectedStroke(tool, raw)
     return
   }
-  finishDirectedSegment(tool, raw)
+  finishDirectedStroke(tool, raw)
 }
 const selectedSegment = computed(() => {
   const item = editor.selectedId ? editor.project.scene.entities[editor.selectedId] : undefined
@@ -625,7 +698,7 @@ const selectedSegment = computed(() => {
 const measureTarget = computed(() => measureStart.value ? measureEnd.value ?? pointer.value : null)
 const helperMetrics = computed(() => {
   if (editor.tool === 'measure' && measureStart.value && measureTarget.value) return segmentMetrics(measureStart.value, measureTarget.value)
-  if (directionPreview.value) return segmentMetrics(directionPreview.value.origin, directionPreview.value.end)
+  if (directionPreview.value && editor.tool !== 'parallel-line') return segmentMetrics(directionPreview.value.origin, directionPreview.value.end)
   if (editor.segmentStartId && (editor.tool === 'segment' || editor.tool === 'line' || editor.tool === 'ray')) {
     const start = pointPosition(editor.segmentStartId)
     if (start) return segmentMetrics(start, pointer.value)
@@ -855,15 +928,14 @@ function onPointerDown(event: PointerEvent) {
     selectIntersection(raw)
     return
   }
-  const existing = event.altKey ? null : nearestPoint(raw)
-  const world = existing?.[1].at ?? (event.altKey ? raw : snap(raw))
-  if (editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment') {
-    placeDirectedSegment(raw, world, existing?.[0], editor.tool)
+  const { existing, world } = drawingTarget(raw, event)
+  if (isDirectionMode(editor.tool)) {
+    placeDirectedStroke(raw, world, existing?.[0], editor.tool)
     return
   }
   if (editor.tool === 'closed-curve') {
     const points = closedDraft.value
-    if (points.length >= 3 && (Math.hypot(raw[0] - points[0][0], raw[1] - points[0][1]) <= 12 * unitPerPixel.value ||
+    if (points.length >= 3 && (Math.hypot(raw[0] - points[0][0], raw[1] - points[0][1]) <= (event.ctrlKey ? 3 : 12) * unitPerPixel.value ||
       (world[0] === points[0][0] && world[1] === points[0][1]))) {
       finishClosedCurve()
     } else if (points.length < 500 && !points.some(([x, y]) => world[0] === x && world[1] === y)) {
@@ -873,7 +945,7 @@ function onPointerDown(event: PointerEvent) {
     return
   }
   if (editor.tool === 'conic') {
-    if (conicPlaced.value) { submitConic(); return }
+    if (conicPlaced.value) { adjustConicRotation(raw, event); submitConic(); return }
     conic.value.x = Math.round(world[0] * 100) / 100
     conic.value.y = Math.round(world[1] * 100) / 100
     conicPlaced.value = true
@@ -897,7 +969,9 @@ function onPointerDown(event: PointerEvent) {
     editor.tool !== 'circle'
   ) return
 
-  const pointId = existing?.[0] ?? (!event.altKey ? nearestPoint(world)?.[0] : null) ?? editor.addPoint(world, editor.tool !== 'segment')
+  const snapped = !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
+  const pointId = existing?.[0] ?? snapped?.[0] ?? (editor.segmentStartId && pointPosition(editor.segmentStartId)?.every((value, i) => value === world[i])
+    ? editor.segmentStartId : editor.addPoint(world, editor.tool !== 'segment'))
   if (!editor.segmentStartId) {
     editor.segmentStartId = pointId
     editor.setSelection(pointId)
@@ -916,9 +990,17 @@ function onPointerMove(event: PointerEvent) {
   const world = screenToWorld(event)
   rawPointer.value = world
   pointer.value = editor.tool === 'select' || editor.tool === 'pan' || editor.tool === 'intersect' || event.altKey
-    ? world : nearestPoint(world)?.[1].at ?? snap(world)
+    ? world : drawingTarget(world, event).world
+  if (editor.tool === 'conic' && conicPlaced.value) adjustConicRotation(world, event)
   if (objectDrag.value) {
-    const origin = objectDrag.value.origin
+    const { id, origin } = objectDrag.value
+    const entity = editor.project.scene.entities[id]
+    if (!event.altKey && (event.ctrlKey || event.shiftKey) && entity &&
+      ['circle', 'arc', 'closed-curve', 'conic'].includes(entity.type)) {
+      const delta: Coordinates = [world[0] - origin[0], world[1] - origin[1]]
+      objectDelta.value = event.shiftKey ? constrainCurvePoint([0, 0], delta, event.ctrlKey) : fineCoordinates(delta)
+      return
+    }
     const end = event.altKey ? world : snap(world)
     const start = event.altKey ? origin : snap(origin)
     objectDelta.value = [end[0] - start[0], end[1] - start[1]]
@@ -1015,18 +1097,20 @@ function onKeydown(event: KeyboardEvent) {
   if (!isEditingText && event.key === 'Enter' && editor.tool === 'closed-curve') {
     event.preventDefault()
     finishClosedCurve()
-  } else if (!isEditingText && event.key === 'Enter' && (editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment')) {
+  } else if (!isEditingText && event.key === 'Enter' && isDirectionMode(editor.tool)) {
     event.preventDefault()
-    finishDirectedSegment(editor.tool)
+    finishDirectedStroke(editor.tool)
   } else if (!isEditingText && event.key === 'Enter' && editor.tool === 'conic') {
     event.preventDefault()
     submitConic()
   } else if (!isEditingText && event.key === 'ArrowRight') {
     event.preventDefault()
-    advanceStep()
+    if (event.shiftKey) moveOperation(1)
+    else advanceStep()
   } else if (!isEditingText && event.key === 'ArrowLeft') {
     event.preventDefault()
-    previousStep()
+    if (event.shiftKey) moveOperation(-1)
+    else previousStep()
   } else if (!isEditingText && event.code === 'Space') {
     event.preventDefault()
     togglePlayback()
@@ -1154,6 +1238,7 @@ function openRoute() {
   } else if (typeof id === 'string') {
     if (player.exercises.some((exercise) => exercise.id === id)) {
       if (id !== player.exerciseId) player.selectExercise(id)
+      player.markOpened(id)
     } else {
       message.value = 'No se ha encontrado el ejercicio del enlace.'
     }
@@ -1198,8 +1283,13 @@ function applyPaperSettings() {
   editor.gridVisible = solutionGrid.value = grid === 'exercise' ? !!setup.grid || setup.base === 'cartesian' : grid === 'on'
   const snap = settings.snap.value
   editor.snapToGrid = snap === 'exercise' ? (setup.grid?.snap ?? setup.base === 'cartesian') : snap === 'on'
+  if (creating.value && setup.grid?.style === 'isometric') applyDrawingGrid()
 }
 watch([settings.axes, settings.grid, settings.snap], applyPaperSettings)
+watch(() => editor.project.canvas.grid, (grid, previous) => {
+  if (grid?.style === previous?.style) return
+  if (creating.value) applyDrawingGrid()
+})
 
 function pausePlayback() {
   isPlaying.value = false
@@ -1234,6 +1324,11 @@ function playStep(index: number) {
 function previousStep() {
   if (practice.value) return
   jump(marks.value.filter((mark) => mark < time.value).at(-1) ?? 0)
+}
+
+function moveOperation(direction: -1 | 1) {
+  if (practice.value || !activeSolution.value) return
+  jump(direction === -1 ? Math.ceil(time.value) - 1 : Math.floor(time.value) + 1)
 }
 
 function togglePlayback() {
@@ -1376,10 +1471,15 @@ onUnmounted(() => {
       <div class="project-actions">
         <button type="button" class="project-write" @click="exportProject">Exportar dibujo JSON</button>
         <button type="button" class="project-write" @click="fileInput?.click()">Importar dibujo JSON</button>
+        <button v-if="activeExercise || authoringExercise" type="button" @click="exportExercise">Exportar ejercicio JSON</button>
+        <button v-if="activeExercise || authoringExercise" type="button" @click="duplicateExercise">Duplicar ejercicio</button>
+        <button v-if="activeExercise" type="button" :aria-pressed="player.favorites.includes(activeExercise.id)"
+          @click="player.toggleFavorite(activeExercise.id)">{{ player.favorites.includes(activeExercise.id) ? 'Quitar de favoritos' : 'Añadir a favoritos' }}</button>
         <button v-if="activeExercise" type="button" @click="copyExerciseLink">Copiar enlace al ejercicio</button>
         <RouterLink v-if="activeExercise?.id.startsWith('local-')" :to="{ name: 'editor', params: { id: activeExercise.id } }">Editar ejercicio</RouterLink>
         <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importProject" />
         <span v-if="message" role="status">{{ message }}</span>
+        <span v-if="player.activityError" role="status">{{ player.activityError }}</span>
       </div>
     </section>
 
@@ -1425,6 +1525,19 @@ onUnmounted(() => {
         </div>
 
         <CanvasOptions v-model:grid="editor.gridVisible" v-model:axes="drawingAxes" label="Lienzo de tu construcción">
+          <label v-if="creating && !dihedral">Retícula
+            <select :value="editor.project.canvas.grid?.style ?? ''" @change="changeGridStyle">
+              <option value="">Sin retícula</option><option value="lines">Cuadrada</option>
+              <option value="dots">Puntos</option>
+              <option value="isometric">Isométrica</option>
+            </select>
+          </label>
+          <label v-if="creating && editor.project.canvas.grid">Paso (mm)
+            <input :value="editor.project.canvas.grid.step" type="number" min=".01" step="any" @change="changeGridStep" />
+          </label>
+          <label v-if="isometricGrid" title="Limita segmentos, rectas y semirrectas a los ejes isométricos. Alt permite un trazo libre.">
+            <input v-model="lockIsometric" type="checkbox" /> Direcciones isométricas
+          </label>
           <DrawingViewTools :tool="editor.tool" :snap="editor.snapToGrid" @tool="chooseTool" @snap="editor.toggleSnap" />
         </CanvasOptions>
         <LineStyleControls v-if="!dihedral" :style="activeLinePaint.style" :role="activeLinePaint.role === 'data' ? 'solution' : activeLinePaint.role"
@@ -1563,7 +1676,10 @@ onUnmounted(() => {
                       :class="editor.tool === 'line' ? 'line-preview' : 'ray-preview'"
                       :style="previewPaint"
                     />
-                    <line v-if="directionPreview" class="segment-preview" :style="previewPaint"
+                    <line v-if="parallelLinePreview" class="line-preview" :style="previewPaint"
+                      :x1="parallelLinePreview[0][0]" :y1="parallelLinePreview[0][1]"
+                      :x2="parallelLinePreview[1][0]" :y2="parallelLinePreview[1][1]" />
+                    <line v-else-if="directionPreview && editor.tool !== 'parallel-line'" class="segment-preview" :style="previewPaint"
                       :x1="directionPreview.origin[0]" :y1="directionPreview.origin[1]"
                       :x2="directionPreview.end[0]" :y2="directionPreview.end[1]" />
                     <circle
@@ -1803,15 +1919,16 @@ onUnmounted(() => {
                 <span v-else-if="editor.tool === 'label'">{{ toolMessage || 'Escribe la etiqueta y haz clic donde quieras colocarla.' }}</span>
                 <span v-else-if="editor.tool === 'closed-curve'">{{ toolMessage || 'Marca tres puntos o más. Pulsa Intro o vuelve al primero para cerrar.' }}</span>
                 <span v-else-if="editor.tool === 'fill'">{{ toolMessage || 'Selecciona el color y haz clic dentro de una figura cerrada.' }}</span>
-                <span v-else-if="editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment'">
-                  {{ toolMessage || (!directionReference ? 'Selecciona el segmento o recta de referencia.' : !directionOrigin ? 'Marca el punto de inicio.' : 'Marca el extremo con un clic o pulsa Intro para terminar.') }}
+                <span v-else-if="isDirectionMode(editor.tool)">
+                  {{ toolMessage || (!directionReference ? 'Selecciona la recta, semirrecta o segmento de referencia.' : editor.tool === 'parallel-line'
+                    ? 'Marca el punto por el que debe pasar la paralela.' : !directionOrigin ? 'Marca el punto de inicio.' : 'Marca el extremo con un clic o pulsa Intro para terminar.') }}
                 </span>
                 <span v-else-if="editor.tool === 'measure'">{{ !measureStart ? 'Marca el inicio de la medición.' : measureEnd ? 'Haz clic para empezar otra medición.' : 'Marca el final de la medición.' }}</span>
                 <span v-else-if="editor.tool === 'd-point'">
                   {{ firstProjection ? 'Marca la planta en la misma línea de referencia.' : 'Marca el alzado. Después podrás fijar la planta.' }}
                 </span>
                 <span v-else-if="editor.tool === 'd-plane'" role="status">{{ planeStatus || `Selecciona tres puntos no alineados · ${planePoints.length}/3` }}</span>
-                <span v-else-if="editor.tool === 'conic'">{{ toolMessage || (conicPlaced ? 'Haz otro clic o pulsa Intro para confirmar.' : 'Marca el centro o vértice, o usa los parámetros de arriba.') }}</span>
+                <span v-else-if="editor.tool === 'conic'">{{ toolMessage || (conicPlaced ? 'Mantén Mayús para girar o haz clic para confirmar.' : 'Marca el centro o vértice, o usa los parámetros de arriba.') }}</span>
                 <span v-else-if="dihedral && editor.tool === 'select'">
                   {{ selectedSpatial ? (dihedralQuadrant(selectedSpatial.coords) ? `Cuadrante ${dihedralQuadrant(selectedSpatial.coords)}` : 'Punto en un plano de proyección') : 'Selecciona o arrastra una proyección.' }}
                 </span>
@@ -1858,9 +1975,12 @@ onUnmounted(() => {
               <button v-if="editor.tool === 'arc'" class="studio-button" type="button" @click="arcCounterclockwise = !arcCounterclockwise">{{ arcCounterclockwise ? '↺ Antihorario' : '↻ Horario' }}</button>
               <button v-else-if="editor.tool === 'closed-curve'" class="studio-button" type="button" :disabled="!enclosesArea(closedDraft)" @click="finishClosedCurve">Cerrar curva</button>
               <button v-else-if="(editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment') && directionOrigin"
-                class="studio-button" type="button" :disabled="!directionPreview || Math.abs(directionPreview.length) < unitPerPixel" @click="finishDirectedSegment(editor.tool)">Terminar segmento</button>
+                class="studio-button" type="button" :disabled="!directionPreview || Math.abs(directionPreview.length) < unitPerPixel" @click="finishDirectedStroke(editor.tool)">Terminar segmento</button>
               <span v-else class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</span>
             </div>
+            <p v-if="drawingCurve" class="curve-key-help">
+              <kbd>Ctrl</kbd> posición fina · <kbd>Mayús</kbd> ángulos de 15° · <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> ángulos de 1°
+            </p>
             <dl class="measurement-info" aria-label="Ayudas de dibujo">
               <div><dt>Longitud</dt><dd>{{ helperMetrics ? `${formatHelper.format(displayLength(helperMetrics.length, units))} ${units}` : '—' }}</dd></div>
               <div><dt>Ángulo</dt><dd>{{ helperMetrics?.angle != null ? `${formatHelper.format(helperMetrics.angle)}°` : '—' }}</dd></div>
@@ -1970,6 +2090,11 @@ onUnmounted(() => {
                   <path d="m12.5 4-6 6 6 6M6.5 4v12" />
                 </svg>
               </button>
+              <button class="player-icon-button" type="button" aria-label="Operación anterior"
+                title="Operación anterior (Mayús + ←)" aria-keyshortcuts="Shift+ArrowLeft"
+                :disabled="time === 0" @click="moveOperation(-1)">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
+              </button>
               <button
                 class="player-play-button"
                 :aria-label="isPlaying ? t('app.pause') : t('app.play')"
@@ -1982,6 +2107,11 @@ onUnmounted(() => {
                 <svg v-else viewBox="0 0 20 20" aria-hidden="true">
                   <path d="m7 4 9 6-9 6V4Z" />
                 </svg>
+              </button>
+              <button class="player-icon-button" type="button" aria-label="Operación siguiente"
+                title="Operación siguiente (Mayús + →)" aria-keyshortcuts="Shift+ArrowRight"
+                :disabled="time >= marks[marks.length - 1]" @click="moveOperation(1)">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
               </button>
               <button
                 class="player-icon-button"

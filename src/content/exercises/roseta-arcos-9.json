@@ -1,0 +1,1232 @@
+{
+  "schemaVersion": 1,
+  "id": "roseta-arcos-9",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Roseta de 9 lóbulos semicirculares"
+    },
+    "category": "curvas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "curvas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja una roseta de 9 lóbulos exteriores. Cada lóbulo es una semicircunferencia cuyo diámetro es un lado del polígono regular inscrito en la circunferencia de radio 44 mm."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "P1": {
+        "type": "point",
+        "role": "data",
+        "label": "P₁",
+        "at": [
+          44,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar la circunferencia guía"
+          },
+          "instruction": {
+            "es": "Dibuja la circunferencia con radio OP₁."
+          },
+          "hints": [
+            {
+              "es": "Usa trazo auxiliar."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "guia",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar P2"
+          },
+          "instruction": {
+            "es": "Marca P2 a 40° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  33.7059555,
+                  28.2826548
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P2"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Marcar P3"
+          },
+          "instruction": {
+            "es": "Marca P3 a 80° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  7.6405198,
+                  43.3315411
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P3"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar P4"
+          },
+          "instruction": {
+            "es": "Marca P4 a 120° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22,
+                  38.1051178
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P4"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Marcar P5"
+          },
+          "instruction": {
+            "es": "Marca P5 a 160° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -41.3464753,
+                  15.0488863
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P5"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Marcar P6"
+          },
+          "instruction": {
+            "es": "Marca P6 a 200° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -41.3464753,
+                  -15.0488863
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P6"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P6"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Marcar P7"
+          },
+          "instruction": {
+            "es": "Marca P7 a 240° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22,
+                  -38.1051178
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P7",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P7"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P7"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Marcar P8"
+          },
+          "instruction": {
+            "es": "Marca P8 a 280° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  7.6405198,
+                  -43.3315411
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P8",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P8"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P8"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Marcar P9"
+          },
+          "instruction": {
+            "es": "Marca P9 a 320° en sentido antihorario desde OP₁."
+          },
+          "hints": [
+            {
+              "es": "Las divisiones consecutivas abarcan 40°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P9",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  33.7059555,
+                  -28.2826548
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P9",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P9"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P9"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Preparar el diámetro 1"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P1P2 y encuentra su punto medio M1."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro1",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M1",
+              "type": "midpoint",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "M1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M1"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro1",
+            "M1"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Trazar el lóbulo 1"
+          },
+          "instruction": {
+            "es": "Con centro en M1, traza el arco de P1 a P2 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo1",
+              "type": "arc",
+              "inputs": [
+                "M1",
+                "P1",
+                "P2"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo1",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo1"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Preparar el diámetro 2"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P2P3 y encuentra su punto medio M2."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro2",
+              "type": "segment",
+              "inputs": [
+                "P2",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M2",
+              "type": "midpoint",
+              "inputs": [
+                "P2",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "M2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M2"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro2",
+            "M2"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Trazar el lóbulo 2"
+          },
+          "instruction": {
+            "es": "Con centro en M2, traza el arco de P2 a P3 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo2",
+              "type": "arc",
+              "inputs": [
+                "M2",
+                "P2",
+                "P3"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo2",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo2"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Preparar el diámetro 3"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P3P4 y encuentra su punto medio M3."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro3",
+              "type": "segment",
+              "inputs": [
+                "P3",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M3",
+              "type": "midpoint",
+              "inputs": [
+                "P3",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "M3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M3"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro3",
+            "M3"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Trazar el lóbulo 3"
+          },
+          "instruction": {
+            "es": "Con centro en M3, traza el arco de P3 a P4 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo3",
+              "type": "arc",
+              "inputs": [
+                "M3",
+                "P3",
+                "P4"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo3",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo3"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Preparar el diámetro 4"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P4P5 y encuentra su punto medio M4."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro4",
+              "type": "segment",
+              "inputs": [
+                "P4",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro4",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M4",
+              "type": "midpoint",
+              "inputs": [
+                "P4",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "M4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M4"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro4",
+            "M4"
+          ]
+        },
+        {
+          "id": "paso-17",
+          "order": 17,
+          "title": {
+            "es": "Trazar el lóbulo 4"
+          },
+          "instruction": {
+            "es": "Con centro en M4, traza el arco de P4 a P5 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo4",
+              "type": "arc",
+              "inputs": [
+                "M4",
+                "P4",
+                "P5"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo4",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo4"
+          ]
+        },
+        {
+          "id": "paso-18",
+          "order": 18,
+          "title": {
+            "es": "Preparar el diámetro 5"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P5P6 y encuentra su punto medio M5."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro5",
+              "type": "segment",
+              "inputs": [
+                "P5",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro5",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M5",
+              "type": "midpoint",
+              "inputs": [
+                "P5",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "M5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M5"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro5",
+            "M5"
+          ]
+        },
+        {
+          "id": "paso-19",
+          "order": 19,
+          "title": {
+            "es": "Trazar el lóbulo 5"
+          },
+          "instruction": {
+            "es": "Con centro en M5, traza el arco de P5 a P6 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo5",
+              "type": "arc",
+              "inputs": [
+                "M5",
+                "P5",
+                "P6"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo5",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo5"
+          ]
+        },
+        {
+          "id": "paso-20",
+          "order": 20,
+          "title": {
+            "es": "Preparar el diámetro 6"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P6P7 y encuentra su punto medio M6."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro6",
+              "type": "segment",
+              "inputs": [
+                "P6",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro6",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M6",
+              "type": "midpoint",
+              "inputs": [
+                "P6",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "M6",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M6"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro6",
+            "M6"
+          ]
+        },
+        {
+          "id": "paso-21",
+          "order": 21,
+          "title": {
+            "es": "Trazar el lóbulo 6"
+          },
+          "instruction": {
+            "es": "Con centro en M6, traza el arco de P6 a P7 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo6",
+              "type": "arc",
+              "inputs": [
+                "M6",
+                "P6",
+                "P7"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo6",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo6"
+          ]
+        },
+        {
+          "id": "paso-22",
+          "order": 22,
+          "title": {
+            "es": "Preparar el diámetro 7"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P7P8 y encuentra su punto medio M7."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro7",
+              "type": "segment",
+              "inputs": [
+                "P7",
+                "P8"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro7",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M7",
+              "type": "midpoint",
+              "inputs": [
+                "P7",
+                "P8"
+              ],
+              "outputs": [
+                {
+                  "id": "M7",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M7"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro7",
+            "M7"
+          ]
+        },
+        {
+          "id": "paso-23",
+          "order": 23,
+          "title": {
+            "es": "Trazar el lóbulo 7"
+          },
+          "instruction": {
+            "es": "Con centro en M7, traza el arco de P7 a P8 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo7",
+              "type": "arc",
+              "inputs": [
+                "M7",
+                "P7",
+                "P8"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo7",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo7"
+          ]
+        },
+        {
+          "id": "paso-24",
+          "order": 24,
+          "title": {
+            "es": "Preparar el diámetro 8"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P8P9 y encuentra su punto medio M8."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro8",
+              "type": "segment",
+              "inputs": [
+                "P8",
+                "P9"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro8",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M8",
+              "type": "midpoint",
+              "inputs": [
+                "P8",
+                "P9"
+              ],
+              "outputs": [
+                {
+                  "id": "M8",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M8"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro8",
+            "M8"
+          ]
+        },
+        {
+          "id": "paso-25",
+          "order": 25,
+          "title": {
+            "es": "Trazar el lóbulo 8"
+          },
+          "instruction": {
+            "es": "Con centro en M8, traza el arco de P8 a P9 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo8",
+              "type": "arc",
+              "inputs": [
+                "M8",
+                "P8",
+                "P9"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo8",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo8"
+          ]
+        },
+        {
+          "id": "paso-26",
+          "order": 26,
+          "title": {
+            "es": "Preparar el diámetro 9"
+          },
+          "instruction": {
+            "es": "Dibuja la cuerda P9P1 y encuentra su punto medio M9."
+          },
+          "hints": [
+            {
+              "es": "La mitad de la cuerda es el radio del lóbulo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-diametro9",
+              "type": "segment",
+              "inputs": [
+                "P9",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro9",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M9",
+              "type": "midpoint",
+              "inputs": [
+                "P9",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "M9",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M9"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "diametro9",
+            "M9"
+          ]
+        },
+        {
+          "id": "paso-27",
+          "order": 27,
+          "title": {
+            "es": "Trazar el lóbulo 9"
+          },
+          "instruction": {
+            "es": "Con centro en M9, traza el arco de P9 a P1 que queda fuera del polígono."
+          },
+          "hints": [
+            {
+              "es": "En el orden de vértices dado, usa sentido antihorario para dibujar hacia fuera."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lobulo9",
+              "type": "arc",
+              "inputs": [
+                "M9",
+                "P9",
+                "P1"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "lobulo9",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lobulo9"
+          ]
+        }
+      ]
+    }
+  ]
+}

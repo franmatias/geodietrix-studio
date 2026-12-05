@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 1,
+  "id": "tangente-comun-guiada-5",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Tangente exterior común a radios 34 y 14 mm"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "tangencias"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Traza la tangente exterior común superior. Las circunferencias tienen radios 34 y 14 mm y sus centros O y C distan 64 mm."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          -32,
+          0
+        ]
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          32,
+          0
+        ]
+      },
+      "mayor": {
+        "type": "circle",
+        "role": "data",
+        "center": "O",
+        "radius": 34
+      },
+      "menor": {
+        "type": "circle",
+        "role": "data",
+        "center": "C",
+        "radius": 14
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Unir los centros"
+          },
+          "instruction": {
+            "es": "Dibuja OC para tener una referencia común."
+          },
+          "hints": [
+            {
+              "es": "La reducción mantiene fijos ambos centros."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-centros",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "centros",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "centros"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener el radio reducido"
+          },
+          "instruction": {
+            "es": "Lleva 20 mm desde O hacia C y marca J."
+          },
+          "hints": [
+            {
+              "es": "Resta el radio menor del mayor."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-J",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "J",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "J"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la circunferencia reducida"
+          },
+          "instruction": {
+            "es": "Traza la circunferencia con centro O y radio OJ."
+          },
+          "hints": [
+            {
+              "es": "La tangente reducida pasará por C."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-reducida",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "J"
+              ],
+              "outputs": [
+                {
+                  "id": "reducida",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "reducida"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Hallar el punto medio de OC"
+          },
+          "instruction": {
+            "es": "Localiza M en el segmento de centros."
+          },
+          "hints": [
+            {
+              "es": "M es el centro de la circunferencia de diámetro OC."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "M"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Trazar la circunferencia de diámetro OC"
+          },
+          "instruction": {
+            "es": "Con centro M usa MC como radio."
+          },
+          "hints": [
+            {
+              "es": "Los puntos de ella forman ángulos rectos entre O y C."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-tales",
+              "type": "circle",
+              "inputs": [
+                "M",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "tales",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "tales"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Localizar K"
+          },
+          "instruction": {
+            "es": "Elige la intersección superior de la reducida con la circunferencia de diámetro OC."
+          },
+          "hints": [
+            {
+              "es": "El punto inferior daría otra tangente."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-K",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.75,
+                  18.9983552
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "K",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "K"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Trazar la tangente reducida"
+          },
+          "instruction": {
+            "es": "Une K con C."
+          },
+          "hints": [
+            {
+              "es": "KC es perpendicular a OK."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-tangentereducida",
+              "type": "segment",
+              "inputs": [
+                "K",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "tangentereducida",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "tangentereducida"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Dibujar la normal común"
+          },
+          "instruction": {
+            "es": "Traza OK para fijar la dirección de los radios de contacto."
+          },
+          "hints": [
+            {
+              "es": "Ambos radios de contacto son paralelos."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-normal",
+              "type": "ray",
+              "inputs": [
+                "O",
+                "K"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "normal"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Extender la normal hasta el radio mayor"
+          },
+          "instruction": {
+            "es": "Prolonga OK hasta T en la circunferencia de centro O."
+          },
+          "hints": [
+            {
+              "es": "OT equivale al radio mayor."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-T",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21.375,
+                  32.2972038
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T"
+                }
+              ]
+            },
+            {
+              "id": "op-radio1",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "T"
+              ],
+              "outputs": [
+                {
+                  "id": "radio1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T",
+            "radio1"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Trasladar la dirección al centro menor"
+          },
+          "instruction": {
+            "es": "Por C traza la paralela a OK y marca U sobre la circunferencia menor."
+          },
+          "hints": [
+            {
+              "es": "CU tiene el mismo sentido que OT."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-U",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  36.375,
+                  13.2988486
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "U",
+                  "type": "point",
+                  "role": "result",
+                  "label": "U"
+                }
+              ]
+            },
+            {
+              "id": "op-radio2",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "U"
+              ],
+              "outputs": [
+                {
+                  "id": "radio2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "U",
+            "radio2"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Finalizar la tangente común"
+          },
+          "instruction": {
+            "es": "Dibuja la recta TU y verifica que no corta el interior de las circunferencias."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que TU es perpendicular a ambos radios."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "T",
+                "U"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "tangente"
+          ]
+        }
+      ]
+    }
+  ]
+}

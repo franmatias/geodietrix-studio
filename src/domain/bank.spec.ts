@@ -69,6 +69,26 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('contiene cinco ejercicios largos por categoría con una construcción reproducible en cada paso', () => {
+    const counts = new Map<string, number>()
+    for (const file of Object.values(exerciseFiles)) {
+      const item = ExerciseSchema.parse(file)
+      if (item.meta.createdAt !== '2026-12-05' || !item.meta.tags.includes('construcción guiada')) continue
+      counts.set(item.meta.category, (counts.get(item.meta.category) ?? 0) + 1)
+      const steps = item.solutions[0].steps
+      expect(steps.length, item.id).toBeGreaterThanOrEqual(11)
+      for (const step of steps) {
+        expect(step.hints.length).toBeGreaterThan(0)
+        const entities = getExerciseSolutionState(item, step.order).scene.entities
+        for (const operation of step.operations) for (const { id } of operation.outputs) {
+          expect(entities[id]).toBeDefined()
+          expect(entities[id]).not.toMatchObject({ available: false })
+        }
+      }
+    }
+    expect(counts.size).toBe(9)
+    expect([...counts.values()]).toEqual(Array(9).fill(5))
+  })
   it('traslada las cotas de los tres ejes según la escala indicada en cada ejercicio de isométrica', () => {
     const cases = [
       ['isometrica-bancada-escalonada', 4 / 3, 45, 27, 27],

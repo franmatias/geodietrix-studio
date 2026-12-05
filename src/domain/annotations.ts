@@ -26,15 +26,34 @@ export function segmentMetrics(from: Coordinates, to: Coordinates) {
   return { length, angle: length ? (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360 : null }
 }
 
-export type DirectionMode = 'parallel-segment' | 'perpendicular-segment'
+export type DirectionMode = 'parallel-segment' | 'perpendicular-segment' | 'parallel-line'
+export function isDirectionMode(type: string): type is DirectionMode {
+  return type === 'parallel-segment' || type === 'perpendicular-segment' || type === 'parallel-line'
+}
 export function directedUnit(a: Coordinates, b: Coordinates, mode: DirectionMode): Coordinates | null {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   const length = Math.hypot(dx, dy)
   if (!Number.isFinite(length) || length < 1e-8) return null
-  return mode === 'parallel-segment' ? [dx / length, dy / length] : [-dy / length, dx / length]
+  return mode === 'perpendicular-segment' ? [-dy / length, dx / length] : [dx / length, dy / length]
 }
 
+export function fineCoordinates([x, y]: Coordinates): Coordinates {
+  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]
+}
+
+export function snappedCurveAngle(angle: number, fine: boolean, start = 0): number {
+  const step = (fine ? 1 : 15) * Math.PI / 180
+  return start + Math.round((angle - start) / step) * step
+}
+
+export function constrainCurvePoint(origin: Coordinates, target: Coordinates, fine: boolean, start = 0): Coordinates {
+  const dx = target[0] - origin[0], dy = target[1] - origin[1]
+  const distance = Math.hypot(dx, dy)
+  const radius = fine ? Math.round(distance * 10) / 10 : distance
+  const angle = snappedCurveAngle(Math.atan2(dy, dx), fine, start)
+  return [origin[0] + radius * Math.cos(angle), origin[1] + radius * Math.sin(angle)]
+}
 export function closedCurvePath(vertices: Coordinates[]) {
   const n = vertices.length
   if (n < 3) return ''

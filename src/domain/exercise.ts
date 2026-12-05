@@ -3,7 +3,7 @@ import { CanvasSchema, EntitySchema, PresentationSchema, presentationOf, type En
 import { LineStyleSchema } from './line-style'
 import { resolveDerivedPoints } from './construction'
 import { ConicSchema } from './conic'
-import { ClosedCurveSchema, CoordinateSchema } from './annotations'
+import { ClosedCurveSchema, CoordinateSchema, isDirectionMode } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 const outputBase = z.object({ ...PresentationSchema.shape, id: z.string(), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })
@@ -16,6 +16,9 @@ const directionalShape = {
 const GeometryOperationSchema = z.discriminatedUnion('type', [
   z.object({ ...directionalShape, type: z.literal('parallel-segment') }).passthrough(),
   z.object({ ...directionalShape, type: z.literal('perpendicular-segment') }).passthrough(),
+  z.object({ ...directionalShape, type: z.literal('parallel-line'),
+    outputs: z.tuple([outputBase.extend({ type: z.literal('point') }), outputBase.extend({ type: z.literal('line') })]),
+  }).passthrough(),
   z.object({
     id: z.string().min(1), type: z.literal('label'), inputs: z.tuple([]),
     params: z.object({ at: CoordinateSchema, text: z.string().trim().min(1).max(120) }),
@@ -304,7 +307,7 @@ export const ExerciseSchema = z.object({
               operation.type === 'line' ||
               operation.type === 'ray' ||
               operation.type === 'circle' || operation.type === 'arc' ||
-              operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') &&
+              isDirectionMode(operation.type)) &&
             inputType !== 'point'
           ) {
             context.addIssue({
@@ -374,9 +377,9 @@ export function getExerciseSolutionState(
 
   for (const operation of operations) {
     if (operation.type === 'midpoint' || operation.type === 'intersect') continue
-    if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') {
-      const [end, segment] = operation.outputs
-      entities[segment.id] = { ...presentationOf(segment), style: segment.style ?? operation.style, type: 'segment', role: segment.role, from: operation.inputs[2], to: end.id }
+    if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment' || operation.type === 'parallel-line') {
+      const [end, stroke] = operation.outputs
+      entities[stroke.id] = { ...presentationOf(stroke), style: stroke.style ?? operation.style, type: stroke.type, role: stroke.role, from: operation.inputs[2], to: end.id }
       continue
     }
     for (const output of operation.outputs) {

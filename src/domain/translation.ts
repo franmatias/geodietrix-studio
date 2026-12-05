@@ -1,4 +1,5 @@
 import { resolveDerivedPoints } from './construction'
+import { isDirectionMode } from './annotations'
 import { canMoveFreePoint, type Coordinates, type Entity, type Project } from './project'
 
 export function movablePoints(project: Project, id: string): string[] | null {
@@ -7,8 +8,7 @@ export function movablePoints(project: Project, id: string): string[] | null {
   if (entity.type === 'label' || entity.type === 'closed-curve' || entity.type === 'conic') return []
   if (entity.type === 'd-point' || entity.type === 'd-plane') return null
   const directed = project.operations.find((operation) =>
-    (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment') &&
-    operation.outputs.some((output) => output.id === id && output.type === 'segment'),
+    isDirectionMode(operation.type) && operation.outputs.some((output) => output.id === id && output.type !== 'point'),
   )
   const points = directed ? [directed.inputs[2]] : entity.type === 'point' ? [id] :
     entity.type === 'circle' ? [entity.center, ...(typeof entity.radius === 'number' ? [] : [entity.radius.through])] :

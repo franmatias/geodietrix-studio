@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { solidExercises } from '../content/solid-exercises'
-import { block, isoPoint, isometricDrawing, orthoCell, orthographicDrawing, orthoPoint, sameSolid, solidSurface, validCell } from './solid'
+import { block, initialSolidOrbit, isoPoint, isometricDrawing, orthoCell, orthographicDrawing, orthoPoint, sameSolid, solidSurface, validCell } from './solid'
 
 describe('proyecciones y cortes de piezas', () => {
+  it('cambia las caras visibles al girar y conserva las soluciones guiadas completas', () => {
+    const surface = solidSurface([[0, 0, 0]], null)
+    const initial = isometricDrawing(surface)
+    const rotated = isometricDrawing(surface, undefined, { ...initialSolidOrbit, azimuth: initialSolidOrbit.azimuth + Math.PI })
+    expect(initial.filter(face => face.axis !== 2).every(face => face.dir === 1)).toBe(true)
+    expect(rotated.filter(face => face.axis !== 2).every(face => face.dir === -1)).toBe(true)
+    const guided = solidExercises.filter(task => task.guide)
+    expect(guided.filter(task => task.section)).toHaveLength(5)
+    expect(guided.filter(task => !task.section)).toHaveLength(5)
+    for (const task of guided) {
+      expect(task.guide!.length).toBeGreaterThanOrEqual(11)
+      const last = task.guide!.at(-1)!
+      expect(sameSolid(last.cells, task.model)).toBe(true)
+      expect(last.section).toEqual(task.section)
+    }
+  })
   it('proyecta los tres ejes con la misma escala y conserva el sistema europeo', () => {
     const [ox, oy] = isoPoint([0, 0, 0])
     for (const point of [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const) {

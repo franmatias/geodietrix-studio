@@ -78,6 +78,21 @@ describe('editor store', () => {
     expect(editor.project.scene.entities[parallel].marks?.to).toBe('dimension')
   })
 
+  it('conserva la recta paralela dependiente al grabar, mover y reproducir', () => {
+    const editor = useEditorStore()
+    const a = editor.addPoint([0, 0]), b = editor.addPoint([20, 0])
+    const anchor = editor.addPoint([10, 10])
+    const id = editor.addDirectedStroke('parallel-line', a, b, anchor, 1)!
+    editor.movePoint(b, [0, 20])
+    editor.translateEntity(id, [2, 3])
+    const line = editor.project.scene.entities[id]
+    if (line.type !== 'line') throw new Error('Falta la recta paralela')
+    expect(editor.project.scene.entities[anchor]).toMatchObject({ at: [12, 13] })
+    expect(editor.project.scene.entities[line.to]).toMatchObject({ at: [12, 14], visible: false })
+    const exercise = recordExercise(editor.project, {}, 'Paralela', 'Dibuja la recta por el punto indicado.', {})
+    expect(getExerciseSolutionState(exercise, exercise.solutions[0].steps.length).scene.entities).toEqual(editor.project.scene.entities)
+  })
+
   it('mueve curvas, etiquetas y segmentos en una operación sin perder el estilo', () => {
     const editor = useEditorStore()
     const a = editor.addPoint([0, 0])

@@ -3,6 +3,7 @@ import { computed, useId } from 'vue'
 import type { GeometryBounds } from '../domain/geometry'
 import type { Project } from '../domain/project'
 import type { AxesMode } from '../domain/viewport'
+import { isometricGridPath, visibleGridStep } from '../domain/isometric-grid'
 
 const props = defineProps<{ setup: Project['canvas']; bounds: GeometryBounds; grid: boolean; scale: number; axes?: AxesMode }>()
 const defaultAxes = computed(() => props.setup.axes?.show ?? props.setup.base !== 'blank')
@@ -16,23 +17,17 @@ const step = computed(() => {
   return base * 2 ** Math.max(0, Math.ceil(Math.log2(multiple)))
 })
 const isometric = computed(() => props.setup.grid?.style === 'isometric')
-const height = computed(() => isometric.value ? step.value * Math.sqrt(3) : step.value)
-const gridPath = computed(() => {
-  const w = step.value
-  const h = height.value
-  return isometric.value
-    ? `M0 0H${w}M0 ${h / 2}H${w}M0 0L${w} ${h}M${w} 0L0 ${h}`
-    : `M0 ${h}V0H${w}`
-})
+const isoPath = computed(() => props.grid && isometric.value
+  ? isometricGridPath(props.bounds, visibleGridStep(props.setup.grid?.step ?? 10, props.scale), props.setup.grid?.orientation === 'vertical')
+  : '')
 const patternId = useId()
 </script>
 
 <template>
-  <defs>
-    <pattern :id="patternId" :width="step" :height="height" patternUnits="userSpaceOnUse"
-      :patternTransform="isometric && setup.grid?.orientation === 'vertical' ? 'rotate(90)' : undefined">
+  <defs v-if="grid && !isometric">
+    <pattern :id="patternId" :width="step" :height="step" patternUnits="userSpaceOnUse">
       <circle v-if="setup.grid?.style === 'dots'" :r="scale" class="paper-grid-dot" />
-      <path v-else :d="gridPath" class="paper-grid-line" />
+      <path v-else :d="`M0 ${step}V0H${step}`" class="paper-grid-line" />
     </pattern>
   </defs>
   <rect
@@ -40,8 +35,9 @@ const patternId = useId()
     :width="bounds.maxX - bounds.minX" :height="bounds.maxY - bounds.minY"
     class="technical-paper"
   />
+  <path v-if="isoPath" class="paper-grid-line paper-grid-isometric" :d="isoPath" pointer-events="none" />
   <rect
-    v-if="grid" :x="bounds.minX" :y="bounds.minY"
+    v-else-if="grid && !isometric" :x="bounds.minX" :y="bounds.minY"
     :width="bounds.maxX - bounds.minX" :height="bounds.maxY - bounds.minY"
     :fill="`url(#${patternId})`"
   />

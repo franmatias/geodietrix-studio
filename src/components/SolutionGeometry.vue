@@ -105,10 +105,10 @@ function pathLength(stroke: Stroke) {
 }
 const guide = computed<Instrument>(() => {
   if (activeStroke.value?.radius) return 'compass'
-  if (!props.instrument && activeStroke.value?.entity.type === 'segment') {
+  if (!props.instrument && activeStroke.value && ['segment', 'line'].includes(activeStroke.value.entity.type)) {
     const id = activeStroke.value.id
     const operation = props.project.operations.find((item) => item.outputs.some((output) => output.id === id))
-    if (operation?.type === 'parallel-segment' || operation?.type === 'perpendicular-segment') return 'set-square'
+    if (operation?.type === 'parallel-segment' || operation?.type === 'perpendicular-segment' || operation?.type === 'parallel-line') return 'set-square'
   }
   return props.instrument === 'set-square' || props.instrument === 'bevel-square' || props.instrument === 'pencil'
     ? props.instrument : 'ruler'

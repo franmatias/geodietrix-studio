@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "id": "parabola-ordenadas-14",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Parábola por ordenadas con foco a 14 mm"
+    },
+    "category": "conicas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "conicas"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye la parábola de vértice V y foco F, situado a 14 mm sobre el eje horizontal hacia la derecha. Localiza pares de puntos para las ordenadas ±14, ±28, ±35 y ±42."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "V": {
+        "type": "point",
+        "role": "data",
+        "label": "V",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "F": {
+        "type": "point",
+        "role": "data",
+        "label": "F",
+        "at": [
+          14,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Identificar el eje focal"
+          },
+          "instruction": {
+            "es": "Traza la recta VF."
+          },
+          "hints": [
+            {
+              "es": "La parábola es simétrica respecto del eje."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "V",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar la directriz"
+          },
+          "instruction": {
+            "es": "Marca D, 14 mm a la izquierda de V. La directriz pasa por D y es perpendicular a VF."
+          },
+          "hints": [
+            {
+              "es": "V queda a mitad de camino entre el foco y la directriz."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-E",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14,
+                  34
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "E"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz",
+              "type": "line",
+              "inputs": [
+                "D",
+                "E"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "D",
+            "E",
+            "directriz"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Localizar P1 a la ordenada 14 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = 14² ÷ 56 = 3,5 mm y marca P1."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  3.5,
+                  14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "P1"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P1"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Localizar Q1 a la ordenada -14 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = -14² ÷ 56 = 3,5 mm y marca Q1."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Q1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  3.5,
+                  -14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q1",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "Q1"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda0",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "Q1"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda0",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Q1",
+            "cuerda0"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Localizar P2 a la ordenada 28 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = 28² ÷ 56 = 14 mm y marca P2."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14,
+                  28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "P2"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Localizar Q2 a la ordenada -28 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = -28² ÷ 56 = 14 mm y marca Q2."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Q2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14,
+                  -28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q2",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "Q2"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda1",
+              "type": "segment",
+              "inputs": [
+                "P2",
+                "Q2"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Q2",
+            "cuerda1"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Localizar P3 a la ordenada 35 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = 35² ÷ 56 = 21,88 mm y marca P3."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21.875,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "P3"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Localizar Q3 a la ordenada -35 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = -35² ÷ 56 = 21,88 mm y marca Q3."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Q3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21.875,
+                  -35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q3",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "Q3"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda2",
+              "type": "segment",
+              "inputs": [
+                "P3",
+                "Q3"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Q3",
+            "cuerda2"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Localizar P4 a la ordenada 42 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = 42² ÷ 56 = 31,5 mm y marca P4."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  31.5,
+                  42
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "P4"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Localizar Q4 a la ordenada -42 mm"
+          },
+          "instruction": {
+            "es": "Calcula x = -42² ÷ 56 = 31,5 mm y marca Q4."
+          },
+          "hints": [
+            {
+              "es": "Comprueba la simetría con el punto de ordenada opuesta."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Q4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  31.5,
+                  -42
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q4",
+                  "type": "point",
+                  "role": "solution",
+                  "label": "Q4"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda3",
+              "type": "segment",
+              "inputs": [
+                "P4",
+                "Q4"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Q4",
+            "cuerda3"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Dibujar la curva"
+          },
+          "instruction": {
+            "es": "Traza la parábola por V y los ocho puntos."
+          },
+          "hints": [
+            {
+              "es": "La distancia al foco coincide con la distancia a la directriz."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-parabola",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "parabola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "p": 14,
+                "extent": 43.4
+              },
+              "outputs": [
+                {
+                  "id": "parabola",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "parabola"
+          ]
+        }
+      ]
+    }
+  ]
+}

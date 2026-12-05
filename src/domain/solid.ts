@@ -1,3 +1,5 @@
+import { spatialProjector, type Orbit } from './dihedral-camera'
+
 export type Cell = [number, number, number]
 export type Axis = 0 | 1 | 2
 export type Point2 = [number, number]
@@ -52,7 +54,6 @@ export function sameSolid(a: Cell[], b: Cell[]) {
   const other = new Set(b.map(cellKey))
   return keys.size === other.size && [...other].every(key => keys.has(key))
 }
-
 type Edge = [Cell, Cell]
 type Face = { cell: Cell; axis: Axis; dir: 1 | -1; cap: boolean; corners: Cell[]; edges: Edge[] }
 const keyOfEdge = ([start, end]: Edge) => [cellKey(start), cellKey(end)].sort().join('|')
@@ -118,10 +119,27 @@ export function orthographicDrawing(surface: Surface, view: OrthoView) {
     lines: [...lines.values()],
   }
 }
-export function isometricDrawing(surface: Surface, flip?: Axis) {
-  const project = (point: Cell) => isoPoint(point, flip)
-  const depth = (face: Face) => face.cell.reduce((sum, n, axis) => sum + n * (axis === flip ? -1 : 1), 0)
-  return surface.faces.filter(({ dir, axis }) => dir === (axis === flip ? -1 : 1))
+export const initialSolidOrbit: Orbit = { azimuth: -Math.PI / 4, elevation: Math.atan(1 / Math.sqrt(2)) }
+
+export function solidCamera(orbit: Orbit, flip?: Axis) {
+  const project = spatialProjector(orbit)
+  const scale = Math.sqrt(3 / 2)
+  const transform = (point: Cell): Cell => flip === undefined ? point : displaced(point, flip, size - 2 * point[flip])
+  const depth = (point: Cell) => project(transform(point)).depth
+  const forward = axisIndices.map(axis => depth(displaced([0, 0, 0], axis, 1)) - depth([0, 0, 0]))
+  const pivot = project([size / 2, size / 2, size / 2])
+  const point = (location: Cell): Point2 => {
+    const { x, y } = project(transform(location))
+    return [(x - pivot.x) * scale, (pivot.y - y) * scale]
+  }
+  return { point, depth, forward }
+}
+
+export function isometricDrawing(surface: Surface, flip?: Axis, orbit = initialSolidOrbit) {
+  const camera = solidCamera(orbit, flip)
+  const project = camera.point
+  const depth = (face: Face) => face.corners.reduce((sum, point) => sum + camera.depth(point) / 4, 0)
+  return surface.faces.filter(({ dir, axis }) => dir * camera.forward[axis] > 1e-8)
     .sort((a, b) => depth(a) - depth(b)).map(face => ({
     key: `${cellKey(face.cell)}:${face.axis}`,
     ...face,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import {
-  axes, cellKey, displaced, isometricDrawing, isoPoint, ortho, orthoCell, orthographicDrawing, size, validCell,
+  axes, cellKey, displaced, initialSolidOrbit, isometricDrawing, solidCamera, ortho, orthoCell, orthographicDrawing, size, validCell,
   type Cell, type OrthoView, type Section, type solidSurface,
 } from '../domain/solid'
 
@@ -15,7 +15,85 @@ const focusCell = ref(0)
 const projection = computed(() => props.view === 'iso' ? null : ortho[props.view])
 const drawing = computed(() => props.view === 'iso' ? null : orthographicDrawing(props.surface, props.view))
 const flip = computed(() => props.section?.keep === 'high' ? props.section.axis : undefined)
-const iso = computed(() => props.view === 'iso' ? isometricDrawing(props.surface, flip.value) : [])
+const orbit = ref({ ...initialSolidOrbit })
+const camera = computed(() => solidCamera(orbit.value, flip.value))
+const iso = computed(() => props.view === 'iso' ? isometricDrawing(props.surface, flip.value, orbit.value) : [])
+const isoSvg = ref<SVGSVGElement | null>(null)
+const panMode = ref(false)
+const dragging = ref(false)
+const viewCenter = ref<[number, number]>([0, 0])
+const span = ref(13)
+const viewBox = computed(() => `${viewCenter.value[0] - span.value / 2} ${viewCenter.value[1] - span.value / 2} ${span.value} ${span.value}`)
+const marker = ref<{ x: number; y: number; r: number } | null>(null)
+let markerTimer: ReturnType<typeof setTimeout> | undefined
+let drag: { id: number; x: number; y: number; mode: 'orbit' | 'pan' } | undefined
+let discardClick = false
+function zoom(factor: number) {
+  span.value = Math.max(.7, Math.min(42, span.value / factor))
+}
+function fit() {
+  const pts = iso.value.flatMap(face => face.corners.map(camera.value.point))
+  if (!pts.length) {
+    viewCenter.value = [0, 0]
+    span.value = 13
+    return
+  }
+  const xs = pts.map(point => point[0]), ys = pts.map(point => point[1])
+  const minX = Math.min(...xs), maxX = Math.max(...xs)
+  const minY = Math.min(...ys), maxY = Math.max(...ys)
+  viewCenter.value = [(minX + maxX) / 2, (minY + maxY) / 2]
+  span.value = Math.max(1.5, maxX - minX, maxY - minY) * 1.2
+}
+function resetOrbit() {
+  orbit.value = { ...initialSolidOrbit }
+  fit()
+}
+watch(flip, resetOrbit)
+function startDrag(event: PointerEvent) {
+  discardClick = false
+  if (![0, 1, 2].includes(event.button)) return
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    mode: panMode.value || event.shiftKey || event.button !== 0 ? 'pan' : 'orbit' }
+  if (event.button !== 0) event.preventDefault()
+}
+function moveDrag(event: PointerEvent) {
+  if (!drag || drag.id !== event.pointerId || !event.buttons) return
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y
+  if (!dragging.value && Math.hypot(dx, dy) < 4) return
+  if (!dragging.value) isoSvg.value?.setPointerCapture?.(event.pointerId)
+  dragging.value = discardClick = true
+  drag.x = event.clientX
+  drag.y = event.clientY
+  if (drag.mode === 'orbit') {
+    orbit.value = { azimuth: orbit.value.azimuth + dx * .012,
+      elevation: Math.max(-1.45, Math.min(1.45, orbit.value.elevation + dy * .012)) }
+  } else {
+    const bounds = isoSvg.value?.getBoundingClientRect()
+    if (!bounds || !bounds.width || !bounds.height) return
+    const unit = span.value / Math.min(bounds.width, bounds.height)
+    viewCenter.value = [viewCenter.value[0] - dx * unit, viewCenter.value[1] - dy * unit]
+  }
+}
+function endDrag() {
+  drag = undefined
+  dragging.value = false
+}
+function editIso(event: MouseEvent, cell: Cell) {
+  if (!props.editable || discardClick || panMode.value || !validCell(cell) ||
+    props.cells.has(cellKey(cell)) !== props.remove) return
+  emit('edit', cell)
+  const bounds = isoSvg.value?.getBoundingClientRect()
+  if (!bounds || !bounds.width || !bounds.height) return
+  const unit = span.value / Math.min(bounds.width, bounds.height)
+  marker.value = {
+    x: viewCenter.value[0] + (event.clientX - bounds.left - bounds.width / 2) * unit,
+    y: viewCenter.value[1] + (event.clientY - bounds.top - bounds.height / 2) * unit,
+    r: 4 * unit,
+  }
+  clearTimeout(markerTimer)
+  markerTimer = setTimeout(() => { marker.value = null }, 320)
+}
+onUnmounted(() => clearTimeout(markerTimer))
 const hatch = useId()
 const grid = computed(() => Array.from({ length: size * size }, (_, i) => {
   const row = Math.floor(i / size)
@@ -46,12 +124,11 @@ function navigate(event: KeyboardEvent, index: number, u: number, v: number) {
 function gridTile(u: number, v: number) {
   const cell: Cell = [u, v, 0]
   return [cell, displaced(cell, 0, 1), [u + 1, v + 1, 0] as Cell, displaced(cell, 1, 1)]
-    .map(point => isoPoint(point, flip.value).join(',')).join(' ')
+    .map(point => camera.value.point(point).join(',')).join(' ')
 }
-function changeFace(face: (typeof iso.value)[number]) {
-  if (!props.editable) return
+function changeFace(event: MouseEvent, face: (typeof iso.value)[number]) {
   const cell = props.remove ? face.cell : displaced(face.cell, face.axis, face.dir)
-  if (validCell(cell)) emit('edit', cell)
+  editIso(event, cell)
 }
 </script>
 
@@ -59,6 +136,13 @@ function changeFace(face: (typeof iso.value)[number]) {
   <section class="solid-projection panel" :class="`solid-${view}`">
     <header>
       <h2>{{ projection?.name ?? 'Isométrica' }}</h2>
+      <div v-if="view === 'iso'" class="button-segments iso-controls" role="group" aria-label="Cámara de la vista isométrica">
+        <button type="button" aria-label="Alejar isométrica" @click="zoom(1 / 1.25)">−</button>
+        <button type="button" aria-label="Acercar isométrica" @click="zoom(1.25)">+</button>
+        <button type="button" @click="fit">Ajustar</button>
+        <button type="button" :aria-pressed="panMode" @click="panMode = !panMode">Mano</button>
+        <button type="button" title="Volver a la orientación isométrica" @click="resetOrbit">Isométrica</button>
+      </div>
       <label v-if="editable && projection">Capa {{ axes[projection.depth] }}
         <select v-model.number="layer" :aria-label="`Capa de ${projection.name.toLowerCase()}`">
           <option v-for="(_, index) in size" :key="index" :value="index">{{ index }}</option>
@@ -92,20 +176,25 @@ function changeFace(face: (typeof iso.value)[number]) {
           @keydown="navigate($event, i, u, v)" />
       </g>
     </svg>
-    <svg v-else viewBox="-5.75 -6.5 11.5 13" class="solid-drawing" aria-label="Perspectiva isométrica">
+    <svg v-else ref="isoSvg" :viewBox="viewBox" class="solid-drawing iso-drawing"
+      :class="{ 'iso-moving': dragging, 'iso-pan': panMode }" aria-label="Perspectiva isométrica"
+      @wheel.prevent="zoom($event.deltaY < 0 ? 1.15 : 1 / 1.15)" @contextmenu.prevent
+      @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag"
+      @pointercancel="endDrag" @lostpointercapture="endDrag">
       <defs>
         <pattern :id="hatch" width=".19" height=".19" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
           <rect width=".19" height=".19" class="solid-cap-base" /><path d="M0 0v.19" class="solid-hatch-line" />
         </pattern>
       </defs>
       <polygon v-for="({ u, v }, index) in grid" :key="index" :points="gridTile(u, v)"
-        :class="['iso-floor', { 'iso-editable': editable }]" @click="editable && emit('edit', fromView(u, v))" />
+        :class="['iso-floor', { 'iso-editable': editable && !panMode }]" @click="editIso($event, fromView(u, v))" />
       <g v-for="face in iso" :key="face.key">
         <polygon :points="face.polygon" :fill="face.cap ? `url(#${hatch})` : undefined"
-          :class="[face.cap ? 'iso-cap' : `iso-axis-${face.axis}`, { 'iso-editable': editable }]"
-          @click="changeFace(face)" />
+          :class="[face.cap ? 'iso-cap' : `iso-axis-${face.axis}`, { 'iso-editable': editable && !panMode }]"
+          @click="changeFace($event, face)" />
         <path :d="face.outline" class="solid-edge" pointer-events="none" />
       </g>
+      <circle v-if="marker" class="iso-feedback" :cx="marker.x" :cy="marker.y" :r="marker.r" />
     </svg>
   </section>
 </template>

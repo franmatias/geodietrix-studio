@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { localizeText, normalizeExerciseSearch } from '../domain/exercise'
+import { searchTerms } from '../domain/exercise-search'
 import { solidExercises } from '../content/solid-exercises'
 import { usePlayerStore } from '../stores/player'
 
@@ -18,21 +19,17 @@ const entries = computed(() => [
   ...player.exercises.map(({ id, meta }) => ({
     url: `/ejercicio/${id}`, title: localizeText(meta.title, locale.value),
     detail: id.startsWith('local-') ? 'Ejercicio local' : 'Banco de ejercicios',
-    keywords: [id, meta.category, ...Object.values(meta.title), ...meta.tags].join(' '),
+    keywords: player.searchIndex.get(id) ?? '',
   })),
   ...solidExercises.map(({ id, title, section }) => ({
     url: `/piezas/${id}`, title, detail: section ? 'Piezas · Cortes' : 'Piezas · Construcción',
-    keywords: `${title} piezas isométrica ${section ? 'corte sección' : 'construcción'}`,
+    keywords: normalizeExerciseSearch(`${title} piezas isométrica ${section ? 'corte sección' : 'construcción'}`),
   })),
 ])
 const results = computed(() => {
-  const search = normalizeExerciseSearch(query.value.trim())
-  if (!search) return entries.value.slice(0, 8)
-  const words = search.split(/\s+/)
-  return entries.value.filter(entry => {
-    const text = normalizeExerciseSearch(entry.keywords)
-    return words.every(word => text.includes(word))
-  })
+  const words = searchTerms(query.value)
+  if (!words.length) return entries.value.slice(0, 8)
+  return entries.value.filter(entry => words.every(word => entry.keywords.includes(word)))
 })
 
 function openSearch() {

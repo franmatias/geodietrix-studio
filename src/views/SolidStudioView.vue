@@ -17,6 +17,8 @@ const drawing = ref<Cell[]>([])
 const undoStack = ref<Cell[][]>([])
 const redoStack = ref<Cell[][]>([])
 const source = ref<'drawing' | 'reference' | 'solution'>('drawing')
+const guideIndex = ref(0)
+const guide = computed(() => source.value === 'solution' ? exercise.value?.guide?.[guideIndex.value] : undefined)
 const remove = ref(false)
 const hidden = ref(false)
 const cut = ref(false)
@@ -36,6 +38,7 @@ watch(storage, () => {
     if (Array.isArray(saved) && saved.every(validCell)) drawing.value = unique(saved)
   } catch { /* Start from the exercise when there is no usable draft. */ }
   source.value = 'drawing'
+  guideIndex.value = 0
   undoStack.value = []
   redoStack.value = []
   cut.value = false
@@ -46,8 +49,8 @@ watch(storage, () => {
   status.value = ''
 }, { immediate: true })
 
-const model = computed(() => source.value === 'drawing' ? drawing.value : exercise.value?.model ?? [])
-const modelSection = computed(() => source.value === 'solution' ? exercise.value?.section ?? null :
+const model = computed(() => source.value === 'drawing' ? drawing.value : guide.value?.cells ?? exercise.value?.model ?? [])
+const modelSection = computed(() => source.value === 'solution' ? (guide.value ? guide.value.section : exercise.value?.section) ?? null :
   source.value === 'reference' ? null : section.value)
 const surface = computed(() => solidSurface(model.value, modelSection.value))
 const visibleCells = computed(() => new Set(model.value.filter(cell => kept(cell, modelSection.value)).map(cellKey)))
@@ -150,13 +153,21 @@ watch([source, cut, axis, at, keep], () => { status.value = '' })
         <span>Las caras cortadas se rayan. Desactiva el corte para seguir editando la pieza.</span>
       </div>
       <p v-if="status" class="solid-status" role="status">{{ status }}</p>
-      <div class="solid-views" aria-label="Vistas de la pieza">
+      <section v-if="guide && exercise?.guide" class="solid-statement solid-guide panel" aria-label="Solución guiada de la pieza">
+        <div class="button-segments">
+          <button type="button" aria-label="Paso anterior de la pieza" :disabled="guideIndex === 0" @click="guideIndex--">←</button>
+          <button type="button" aria-label="Paso siguiente de la pieza" :disabled="guideIndex === exercise.guide.length - 1" @click="guideIndex++">→</button>
+          <button type="button" @click="guideIndex = exercise.guide.length - 1">Ver final</button>
+        </div>
+        <p aria-live="polite"><strong>Paso {{ guideIndex + 1 }} de {{ exercise.guide.length }}.</strong> {{ guide.text }}</p>
+      </section>
+      <div class="solid-views" aria-label="Vistas de la pieza" :data-guided-view="guide?.view">
         <SolidProjection v-model:layer="layers.front" view="front" :surface="surface" :cells="visibleCells"
-          :hidden="hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
+          :hidden="hidden || !!guide?.hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
         <SolidProjection v-model:layer="layers.left" view="left" :surface="surface" :cells="visibleCells"
-          :hidden="hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
+          :hidden="hidden || !!guide?.hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
         <SolidProjection v-model:layer="layers.top" view="top" :surface="surface" :cells="visibleCells"
-          :hidden="hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
+          :hidden="hidden || !!guide?.hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
         <SolidProjection v-if="source !== 'reference'" view="iso" :surface="surface" :cells="visibleCells"
           :hidden="hidden" :editable="editable" :remove="remove" :section="modelSection" @edit="edit" />
         <section v-else class="solid-iso solid-reference-note panel">

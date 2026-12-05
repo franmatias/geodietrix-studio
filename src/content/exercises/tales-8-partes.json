@@ -1,0 +1,939 @@
+{
+  "schemaVersion": 1,
+  "id": "tales-8-partes",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dividir un segmento en 8 partes con Tales"
+    },
+    "category": "construcciones-fundamentales",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "construcciones-fundamentales"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Divide AB, de 80 mm, en 8 tramos iguales. Usa una semirrecta auxiliar vertical, intervalos de 7 mm y paralelas."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        28
+      ],
+      "zoom": 0.95
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          -40,
+          0
+        ]
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          40,
+          0
+        ]
+      },
+      "AB": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Marcar el intervalo 1"
+          },
+          "instruction": {
+            "es": "Sitúa R1 en la semirrecta, 7 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "A a R1 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  7
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R1"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo1",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "R1"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R1",
+            "tramo1"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar el intervalo 2"
+          },
+          "instruction": {
+            "es": "Sitúa R2 en la semirrecta, 14 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R1 a R2 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R2"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo2",
+              "type": "segment",
+              "inputs": [
+                "R1",
+                "R2"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R2",
+            "tramo2"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Marcar el intervalo 3"
+          },
+          "instruction": {
+            "es": "Sitúa R3 en la semirrecta, 21 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R2 a R3 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  21
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R3"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo3",
+              "type": "segment",
+              "inputs": [
+                "R2",
+                "R3"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R3",
+            "tramo3"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar el intervalo 4"
+          },
+          "instruction": {
+            "es": "Sitúa R4 en la semirrecta, 28 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R3 a R4 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R4"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo4",
+              "type": "segment",
+              "inputs": [
+                "R3",
+                "R4"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo4",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R4",
+            "tramo4"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Marcar el intervalo 5"
+          },
+          "instruction": {
+            "es": "Sitúa R5 en la semirrecta, 35 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R4 a R5 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R5"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo5",
+              "type": "segment",
+              "inputs": [
+                "R4",
+                "R5"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo5",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R5",
+            "tramo5"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Marcar el intervalo 6"
+          },
+          "instruction": {
+            "es": "Sitúa R6 en la semirrecta, 42 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R5 a R6 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  42
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R6",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R6"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo6",
+              "type": "segment",
+              "inputs": [
+                "R5",
+                "R6"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo6",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R6",
+            "tramo6"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Marcar el intervalo 7"
+          },
+          "instruction": {
+            "es": "Sitúa R7 en la semirrecta, 49 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R6 a R7 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  49
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R7",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R7"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo7",
+              "type": "segment",
+              "inputs": [
+                "R6",
+                "R7"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo7",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R7",
+            "tramo7"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Marcar el intervalo 8"
+          },
+          "instruction": {
+            "es": "Sitúa R8 en la semirrecta, 56 mm por encima de A."
+          },
+          "hints": [
+            {
+              "es": "R7 a R8 mide 7 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R8",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R8"
+                }
+              ]
+            },
+            {
+              "id": "op-tramo8",
+              "type": "segment",
+              "inputs": [
+                "R7",
+                "R8"
+              ],
+              "outputs": [
+                {
+                  "id": "tramo8",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R8",
+            "tramo8"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Trazar la dirección de referencia"
+          },
+          "instruction": {
+            "es": "Une R8 con B. Conserva la dirección de ese segmento para todas las proyectantes."
+          },
+          "hints": [
+            {
+              "es": "Las proyectantes son paralelas entre sí."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-referencia",
+              "type": "segment",
+              "inputs": [
+                "R8",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "referencia",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "referencia"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Proyectar la división 1"
+          },
+          "instruction": {
+            "es": "Por R1 traza la paralela a R8B hasta cortar AB en P1."
+          },
+          "hints": [
+            {
+              "es": "AP1 mide 10 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P1"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante1",
+              "type": "segment",
+              "inputs": [
+                "R1",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P1",
+            "proyectante1"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Proyectar la división 2"
+          },
+          "instruction": {
+            "es": "Por R2 traza la paralela a R8B hasta cortar AB en P2."
+          },
+          "hints": [
+            {
+              "es": "AP2 mide 20 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -20,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P2"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante2",
+              "type": "segment",
+              "inputs": [
+                "R2",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2",
+            "proyectante2"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Proyectar la división 3"
+          },
+          "instruction": {
+            "es": "Por R3 traza la paralela a R8B hasta cortar AB en P3."
+          },
+          "hints": [
+            {
+              "es": "AP3 mide 30 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P3"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante3",
+              "type": "segment",
+              "inputs": [
+                "R3",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3",
+            "proyectante3"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Proyectar la división 4"
+          },
+          "instruction": {
+            "es": "Por R4 traza la paralela a R8B hasta cortar AB en P4."
+          },
+          "hints": [
+            {
+              "es": "AP4 mide 40 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P4"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante4",
+              "type": "segment",
+              "inputs": [
+                "R4",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante4",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4",
+            "proyectante4"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Proyectar la división 5"
+          },
+          "instruction": {
+            "es": "Por R5 traza la paralela a R8B hasta cortar AB en P5."
+          },
+          "hints": [
+            {
+              "es": "AP5 mide 50 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P5"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante5",
+              "type": "segment",
+              "inputs": [
+                "R5",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante5",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5",
+            "proyectante5"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Proyectar la división 6"
+          },
+          "instruction": {
+            "es": "Por R6 traza la paralela a R8B hasta cortar AB en P6."
+          },
+          "hints": [
+            {
+              "es": "AP6 mide 60 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  20,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P6"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante6",
+              "type": "segment",
+              "inputs": [
+                "R6",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante6",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P6",
+            "proyectante6"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Proyectar la división 7"
+          },
+          "instruction": {
+            "es": "Por R7 traza la paralela a R8B hasta cortar AB en P7."
+          },
+          "hints": [
+            {
+              "es": "AP7 mide 70 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P7",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P7"
+                }
+              ]
+            },
+            {
+              "id": "op-proyectante7",
+              "type": "segment",
+              "inputs": [
+                "R7",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "proyectante7",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P7",
+            "proyectante7"
+          ]
+        }
+      ]
+    }
+  ]
+}

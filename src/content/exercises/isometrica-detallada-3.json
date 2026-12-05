@@ -1,0 +1,1682 @@
+{
+  "schemaVersion": 1,
+  "id": "isometrica-detallada-3",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Isométrica guiada: apoyo en L a escala 4:3"
+    },
+    "category": "axonometria",
+    "levels": [
+      "bachillerato"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "isométrica",
+      "vistas acotadas",
+      "escala 4:3",
+      "construcción guiada"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye la pieza a partir de las tres vistas acotadas. Aplica la escala 4:3 en los tres ejes y traza únicamente las aristas visibles en isométrica. Interpreta el perímetro en L de la cara elevada."
+    },
+    "views": [
+      {
+        "kind": "front",
+        "edges": [
+          {
+            "from": [
+              0,
+              -30
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              40,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -30
+            ],
+            "to": [
+              40,
+              -30
+            ]
+          },
+          {
+            "from": [
+              20,
+              -30
+            ],
+            "to": [
+              20,
+              -20
+            ]
+          },
+          {
+            "from": [
+              20,
+              -20
+            ],
+            "to": [
+              40,
+              -20
+            ]
+          },
+          {
+            "from": [
+              40,
+              -30
+            ],
+            "to": [
+              40,
+              0
+            ]
+          }
+        ],
+        "dimensions": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              40,
+              0
+            ],
+            "offset": 8.75
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              -30
+            ],
+            "offset": -18.75
+          },
+          {
+            "from": [
+              0,
+              -20
+            ],
+            "to": [
+              0,
+              0
+            ],
+            "offset": -8.75
+          }
+        ]
+      },
+      {
+        "kind": "top",
+        "edges": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              0,
+              40
+            ]
+          },
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              40,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              40
+            ],
+            "to": [
+              40,
+              40
+            ]
+          },
+          {
+            "from": [
+              20,
+              10
+            ],
+            "to": [
+              20,
+              40
+            ]
+          },
+          {
+            "from": [
+              20,
+              10
+            ],
+            "to": [
+              40,
+              10
+            ]
+          },
+          {
+            "from": [
+              40,
+              0
+            ],
+            "to": [
+              40,
+              40
+            ]
+          }
+        ],
+        "dimensions": [
+          {
+            "from": [
+              40,
+              0
+            ],
+            "to": [
+              40,
+              40
+            ],
+            "offset": 18.75
+          },
+          {
+            "from": [
+              0,
+              40
+            ],
+            "to": [
+              20,
+              40
+            ],
+            "offset": 8.75
+          },
+          {
+            "from": [
+              40,
+              0
+            ],
+            "to": [
+              40,
+              10
+            ],
+            "offset": 8.75
+          }
+        ]
+      },
+      {
+        "kind": "left",
+        "edges": [
+          {
+            "from": [
+              0,
+              0
+            ],
+            "to": [
+              40,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -30
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              0,
+              -30
+            ],
+            "to": [
+              40,
+              -30
+            ]
+          },
+          {
+            "from": [
+              40,
+              -30
+            ],
+            "to": [
+              40,
+              0
+            ]
+          },
+          {
+            "from": [
+              10,
+              -20
+            ],
+            "to": [
+              40,
+              -20
+            ],
+            "hidden": true
+          },
+          {
+            "from": [
+              10,
+              -30
+            ],
+            "to": [
+              10,
+              -20
+            ],
+            "hidden": true
+          }
+        ],
+        "dimensions": []
+      }
+    ]
+  },
+  "canvas": {
+    "base": "blank",
+    "grid": {
+      "style": "isometric",
+      "orientation": "vertical",
+      "step": 13.333333333333332,
+      "snap": true
+    },
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.0350000000000001
+    }
+  },
+  "scene": {
+    "entities": {
+      "o": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "eje-x": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          57.7350269,
+          -33.3333333
+        ],
+        "label": "X"
+      },
+      "eje-y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -57.7350269,
+          -33.3333333
+        ],
+        "label": "Y"
+      },
+      "eje-z": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          53.3333333
+        ],
+        "label": "Z"
+      },
+      "guia-x": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-x",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      },
+      "guia-y": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-y",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      },
+      "guia-z": {
+        "type": "segment",
+        "role": "data",
+        "from": "o",
+        "to": "eje-z",
+        "style": {
+          "tone": "aux",
+          "dash": "dash-dot",
+          "weight": "thin"
+        }
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trasladar la anchura"
+          },
+          "instruction": {
+            "es": "Dibuja la guía paralela al eje X de 53,33 mm desde O."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (46,19; -26,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  46.1880215,
+                  -26.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-1",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-1",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-1"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-1",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-1"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trasladar la profundidad"
+          },
+          "instruction": {
+            "es": "Dibuja la guía paralela al eje Y de 53,33 mm desde O."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (-46,19; -26,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -46.1880215,
+                  -26.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-2",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-2",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-2"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-2",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-2"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Trasladar la altura"
+          },
+          "instruction": {
+            "es": "Dibuja la guía vertical de 40 mm desde O."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; 40) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-3",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-3",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "vertice-3"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-3",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-3"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Cerrar la primera dirección de la base"
+          },
+          "instruction": {
+            "es": "Dibuja la guía paralela al eje Y de 53,33 mm desde el punto proyectado (46,19; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; -53,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -53.3333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-4",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-4",
+              "type": "segment",
+              "inputs": [
+                "vertice-1",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-4",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-4"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Cerrar el paralelogramo de la base"
+          },
+          "instruction": {
+            "es": "Dibuja la guía paralela al eje X de 53,33 mm desde el punto proyectado (-46,19; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; -53,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-5",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-5",
+                  "type": "segment",
+                  "role": "aux",
+                  "style": {
+                    "tone": "aux",
+                    "dash": "dashed",
+                    "weight": "thin"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-5"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Arista visible 1: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 53,33 mm desde el punto proyectado (-46,19; 13,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; 40) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -46.1880215,
+                  13.3333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-5",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-6",
+              "type": "segment",
+              "inputs": [
+                "vertice-5",
+                "vertice-3"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-6",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-6"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Arista visible 2: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 53,33 mm desde el punto proyectado (0; 40)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (46,19; 13,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  46.1880215,
+                  13.3333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-6",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-7",
+              "type": "segment",
+              "inputs": [
+                "vertice-3",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-7",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-7"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Arista visible 3: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 53,33 mm desde el punto proyectado (-46,19; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; -53,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-8",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-4"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-8",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-8"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Arista visible 4: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 26,67 mm desde el punto proyectado (-46,19; 13,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (-23,09; 0) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23.0940108,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-7",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-9",
+              "type": "segment",
+              "inputs": [
+                "vertice-5",
+                "vertice-7"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-9",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-9"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Arista visible 5: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 40 mm desde el punto proyectado (-23,09; -13,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (11,55; 6,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23.0940108,
+                  -13.3333333
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-8",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "situar-vertice-9",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  11.5470054,
+                  6.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-9",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-10",
+              "type": "segment",
+              "inputs": [
+                "vertice-8",
+                "vertice-9"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-10",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-10"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Arista visible 6: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 40 mm desde el punto proyectado (-23,09; 0)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (11,55; 20) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-10",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  11.5470054,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-10",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-11",
+              "type": "segment",
+              "inputs": [
+                "vertice-7",
+                "vertice-10"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-11",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-11"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Arista visible 7: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 26,67 mm desde el punto proyectado (11,55; 6,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (34,64; -6,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-11",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  34.6410162,
+                  -6.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-11",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-12",
+              "type": "segment",
+              "inputs": [
+                "vertice-9",
+                "vertice-11"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-12",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-12"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Arista visible 8: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 26,67 mm desde el punto proyectado (11,55; 20)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (34,64; 6,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-12",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  34.6410162,
+                  6.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-12",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-13",
+              "type": "segment",
+              "inputs": [
+                "vertice-10",
+                "vertice-12"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-13",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-13"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Arista visible 9: paralela al eje X"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje X de 26,67 mm desde el punto proyectado (-23,09; -13,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; -26,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "situar-vertice-13",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -26.6666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "vertice-13",
+                  "type": "point",
+                  "role": "aux",
+                  "visible": false
+                }
+              ],
+              "animation": {
+                "durationMs": 160
+              }
+            },
+            {
+              "id": "trazar-arista-14",
+              "type": "segment",
+              "inputs": [
+                "vertice-8",
+                "vertice-13"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-14",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-14"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Arista visible 10: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 53,33 mm desde el punto proyectado (0; -53,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (46,19; -26,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-15",
+              "type": "segment",
+              "inputs": [
+                "vertice-4",
+                "vertice-1"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-15",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-15"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Arista visible 11: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 13,33 mm desde el punto proyectado (34,64; 6,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (46,19; 13,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-16",
+              "type": "segment",
+              "inputs": [
+                "vertice-12",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-16",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-16"
+          ]
+        },
+        {
+          "id": "paso-17",
+          "order": 17,
+          "title": {
+            "es": "Arista visible 12: paralela al eje Y"
+          },
+          "instruction": {
+            "es": "Traza la arista visible paralela al eje Y de 40 mm desde el punto proyectado (0; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (34,64; -6,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-17",
+              "type": "segment",
+              "inputs": [
+                "vertice-13",
+                "vertice-11"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-17",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-17"
+          ]
+        },
+        {
+          "id": "paso-18",
+          "order": 18,
+          "title": {
+            "es": "Arista visible 13: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 40 mm desde el punto proyectado (-46,19; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (-46,19; 13,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-18",
+              "type": "segment",
+              "inputs": [
+                "vertice-2",
+                "vertice-5"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-18",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-18"
+          ]
+        },
+        {
+          "id": "paso-19",
+          "order": 19,
+          "title": {
+            "es": "Arista visible 14: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 13,33 mm desde el punto proyectado (11,55; 6,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (11,55; 20) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-19",
+              "type": "segment",
+              "inputs": [
+                "vertice-9",
+                "vertice-10"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-19",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-19"
+          ]
+        },
+        {
+          "id": "paso-20",
+          "order": 20,
+          "title": {
+            "es": "Arista visible 15: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 13,33 mm desde el punto proyectado (-23,09; -13,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (-23,09; 0) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-20",
+              "type": "segment",
+              "inputs": [
+                "vertice-8",
+                "vertice-7"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-20",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-20"
+          ]
+        },
+        {
+          "id": "paso-21",
+          "order": 21,
+          "title": {
+            "es": "Arista visible 16: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 40 mm desde el punto proyectado (46,19; -26,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (46,19; 13,33) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-21",
+              "type": "segment",
+              "inputs": [
+                "vertice-1",
+                "vertice-6"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-21",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-21"
+          ]
+        },
+        {
+          "id": "paso-22",
+          "order": 22,
+          "title": {
+            "es": "Arista visible 17: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 13,33 mm desde el punto proyectado (34,64; -6,67)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (34,64; 6,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-22",
+              "type": "segment",
+              "inputs": [
+                "vertice-11",
+                "vertice-12"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-22",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-22"
+          ]
+        },
+        {
+          "id": "paso-23",
+          "order": 23,
+          "title": {
+            "es": "Arista visible 18: vertical"
+          },
+          "instruction": {
+            "es": "Traza la arista visible vertical de 26,67 mm desde el punto proyectado (0; -53,33)."
+          },
+          "hints": [
+            {
+              "es": "El extremo proyectado queda en (0; -26,67) mm. Usa el ajuste a la retícula."
+            }
+          ],
+          "operations": [
+            {
+              "id": "trazar-arista-23",
+              "type": "segment",
+              "inputs": [
+                "vertice-4",
+                "vertice-13"
+              ],
+              "outputs": [
+                {
+                  "id": "arista-23",
+                  "type": "segment",
+                  "role": "result",
+                  "style": {
+                    "tone": "result",
+                    "weight": "thick"
+                  }
+                }
+              ],
+              "animation": {
+                "instrument": "bevel-square",
+                "durationMs": 330
+              }
+            }
+          ],
+          "highlight": [
+            "arista-23"
+          ]
+        }
+      ]
+    }
+  ]
+}

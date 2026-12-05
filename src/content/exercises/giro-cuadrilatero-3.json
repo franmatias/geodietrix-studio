@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 1,
+  "id": "giro-cuadrilatero-3",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Giro de un cuadrilátero 60° antihorario"
+    },
+    "category": "transformaciones",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "transformaciones"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Gira el cuadrilátero ABCD 60° en sentido antihorario alrededor de O. Dibuja la figura imagen."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "A": {
+        "type": "point",
+        "role": "data",
+        "label": "A",
+        "at": [
+          15,
+          5
+        ]
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "label": "B",
+        "at": [
+          42,
+          8
+        ]
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "label": "C",
+        "at": [
+          33,
+          29
+        ]
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "label": "D",
+        "at": [
+          12,
+          24
+        ]
+      },
+      "originalA": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      },
+      "originalB": {
+        "type": "segment",
+        "role": "data",
+        "from": "B",
+        "to": "C"
+      },
+      "originalC": {
+        "type": "segment",
+        "role": "data",
+        "from": "C",
+        "to": "D"
+      },
+      "originalD": {
+        "type": "segment",
+        "role": "data",
+        "from": "D",
+        "to": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Preparar el radio OA"
+          },
+          "instruction": {
+            "es": "Une O con A para medir el radio de giro."
+          },
+          "hints": [
+            {
+              "es": "OA y OA′ deben medir lo mismo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-radioA",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "radioA",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "radioA"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar la imagen A′"
+          },
+          "instruction": {
+            "es": "Desde OA gira 60° en el sentido del enunciado y traslada la longitud."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el arco entre los dos radios es menor de 180°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Ag",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  3.169873,
+                  15.4903811
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Ag",
+                  "type": "point",
+                  "role": "result",
+                  "label": "A′"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Ag"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Comprobar el giro de A"
+          },
+          "instruction": {
+            "es": "Traza el arco desde A hasta A′ con centro O."
+          },
+          "hints": [
+            {
+              "es": "El compás mantiene constante la distancia al centro."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arcoA",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "A",
+                "Ag"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arcoA",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arcoA"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Preparar el radio OB"
+          },
+          "instruction": {
+            "es": "Une O con B para medir el radio de giro."
+          },
+          "hints": [
+            {
+              "es": "OB y OB′ deben medir lo mismo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-radioB",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "radioB",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "radioB"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Situar la imagen B′"
+          },
+          "instruction": {
+            "es": "Desde OB gira 60° en el sentido del enunciado y traslada la longitud."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el arco entre los dos radios es menor de 180°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Bg",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14.0717968,
+                  40.373067
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Bg",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B′"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Bg"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Comprobar el giro de B"
+          },
+          "instruction": {
+            "es": "Traza el arco desde B hasta B′ con centro O."
+          },
+          "hints": [
+            {
+              "es": "El compás mantiene constante la distancia al centro."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arcoB",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "B",
+                "Bg"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arcoB",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arcoB"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Preparar el radio OC"
+          },
+          "instruction": {
+            "es": "Une O con C para medir el radio de giro."
+          },
+          "hints": [
+            {
+              "es": "OC y OC′ deben medir lo mismo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-radioC",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "radioC",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "radioC"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Situar la imagen C′"
+          },
+          "instruction": {
+            "es": "Desde OC gira 60° en el sentido del enunciado y traslada la longitud."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el arco entre los dos radios es menor de 180°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Cg",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -8.6147367,
+                  43.0788383
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Cg",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C′"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Cg"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Comprobar el giro de C"
+          },
+          "instruction": {
+            "es": "Traza el arco desde C hasta C′ con centro O."
+          },
+          "hints": [
+            {
+              "es": "El compás mantiene constante la distancia al centro."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arcoC",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "C",
+                "Cg"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arcoC",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arcoC"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Preparar el radio OD"
+          },
+          "instruction": {
+            "es": "Une O con D para medir el radio de giro."
+          },
+          "hints": [
+            {
+              "es": "OD y OD′ deben medir lo mismo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-radioD",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "radioD",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "radioD"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Situar la imagen D′"
+          },
+          "instruction": {
+            "es": "Desde OD gira 60° en el sentido del enunciado y traslada la longitud."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el arco entre los dos radios es menor de 180°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-Dg",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14.7846097,
+                  22.3923048
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Dg",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D′"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Dg"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Comprobar el giro de D"
+          },
+          "instruction": {
+            "es": "Traza el arco desde D hasta D′ con centro O."
+          },
+          "hints": [
+            {
+              "es": "El compás mantiene constante la distancia al centro."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arcoD",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "D",
+                "Dg"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arcoD",
+                  "type": "arc",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arcoD"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Cerrar el lado A′B′"
+          },
+          "instruction": {
+            "es": "Une las imágenes consecutivas de los vértices A y B."
+          },
+          "hints": [
+            {
+              "es": "La longitud debe coincidir con la del lado original."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-imagenA",
+              "type": "segment",
+              "inputs": [
+                "Ag",
+                "Bg"
+              ],
+              "outputs": [
+                {
+                  "id": "imagenA",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "imagenA"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Cerrar el lado B′C′"
+          },
+          "instruction": {
+            "es": "Une las imágenes consecutivas de los vértices B y C."
+          },
+          "hints": [
+            {
+              "es": "La longitud debe coincidir con la del lado original."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-imagenB",
+              "type": "segment",
+              "inputs": [
+                "Bg",
+                "Cg"
+              ],
+              "outputs": [
+                {
+                  "id": "imagenB",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "imagenB"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Cerrar el lado C′D′"
+          },
+          "instruction": {
+            "es": "Une las imágenes consecutivas de los vértices C y D."
+          },
+          "hints": [
+            {
+              "es": "La longitud debe coincidir con la del lado original."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-imagenC",
+              "type": "segment",
+              "inputs": [
+                "Cg",
+                "Dg"
+              ],
+              "outputs": [
+                {
+                  "id": "imagenC",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "imagenC"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Cerrar el lado D′A′"
+          },
+          "instruction": {
+            "es": "Une las imágenes consecutivas de los vértices D y A."
+          },
+          "hints": [
+            {
+              "es": "La longitud debe coincidir con la del lado original."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-imagenD",
+              "type": "segment",
+              "inputs": [
+                "Dg",
+                "Ag"
+              ],
+              "outputs": [
+                {
+                  "id": "imagenD",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "imagenD"
+          ]
+        }
+      ]
+    }
+  ]
+}

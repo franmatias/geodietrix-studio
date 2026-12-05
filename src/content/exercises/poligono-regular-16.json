@@ -1,0 +1,1486 @@
+{
+  "schemaVersion": 1,
+  "id": "poligono-regular-16",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Polígono regular de 16 lados sobre una circunferencia"
+    },
+    "category": "poligonos",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "construcción guiada",
+      "poligonos"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "statement": {
+    "text": {
+      "es": "Inscribe un polígono regular de 16 lados en la circunferencia de radio 46 mm. Empieza por P₁ y traslada ángulos centrales iguales en sentido antihorario."
+    }
+  },
+  "canvas": {
+    "base": "blank"
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "label": "O",
+        "at": [
+          0,
+          0
+        ]
+      },
+      "P1": {
+        "type": "point",
+        "role": "data",
+        "label": "P₁",
+        "at": [
+          46,
+          0
+        ]
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar la circunferencia directriz"
+          },
+          "instruction": {
+            "es": "Dibuja la circunferencia con centro O y radio OP₁."
+          },
+          "hints": [
+            {
+              "es": "Todos los vértices deben estar sobre esta circunferencia."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-directriz",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "directriz"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Situar el vértice P2"
+          },
+          "instruction": {
+            "es": "Marca P2 a 22,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  42.4984585,
+                  17.6034379
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P2"
+                }
+              ]
+            },
+            {
+              "id": "op-radio1",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2",
+            "radio1"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Situar el vértice P3"
+          },
+          "instruction": {
+            "es": "Marca P3 a 45° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32.5269119,
+                  32.5269119
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P3"
+                }
+              ]
+            },
+            {
+              "id": "op-radio2",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "radio2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3",
+            "radio2"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Situar el vértice P4"
+          },
+          "instruction": {
+            "es": "Marca P4 a 67,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  17.6034379,
+                  42.4984585
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P4"
+                }
+              ]
+            },
+            {
+              "id": "op-radio3",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "radio3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4",
+            "radio3"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Situar el vértice P5"
+          },
+          "instruction": {
+            "es": "Marca P5 a 90° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  46
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P5"
+                }
+              ]
+            },
+            {
+              "id": "op-radio4",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "radio4",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5",
+            "radio4"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Situar el vértice P6"
+          },
+          "instruction": {
+            "es": "Marca P6 a 112,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17.6034379,
+                  42.4984585
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P6"
+                }
+              ]
+            },
+            {
+              "id": "op-radio5",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "radio5",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P6",
+            "radio5"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Situar el vértice P7"
+          },
+          "instruction": {
+            "es": "Marca P7 a 135° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -32.5269119,
+                  32.5269119
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P7",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P7"
+                }
+              ]
+            },
+            {
+              "id": "op-radio6",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "radio6",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P7",
+            "radio6"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Situar el vértice P8"
+          },
+          "instruction": {
+            "es": "Marca P8 a 157,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -42.4984585,
+                  17.6034379
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P8",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P8"
+                }
+              ]
+            },
+            {
+              "id": "op-radio7",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P8"
+              ],
+              "outputs": [
+                {
+                  "id": "radio7",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P8",
+            "radio7"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Situar el vértice P9"
+          },
+          "instruction": {
+            "es": "Marca P9 a 180° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P9",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -46,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P9",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P9"
+                }
+              ]
+            },
+            {
+              "id": "op-radio8",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P9"
+              ],
+              "outputs": [
+                {
+                  "id": "radio8",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P9",
+            "radio8"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Situar el vértice P10"
+          },
+          "instruction": {
+            "es": "Marca P10 a 202,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P10",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -42.4984585,
+                  -17.6034379
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P10",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P10"
+                }
+              ]
+            },
+            {
+              "id": "op-radio9",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P10"
+              ],
+              "outputs": [
+                {
+                  "id": "radio9",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P10",
+            "radio9"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Situar el vértice P11"
+          },
+          "instruction": {
+            "es": "Marca P11 a 225° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P11",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -32.5269119,
+                  -32.5269119
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P11",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P11"
+                }
+              ]
+            },
+            {
+              "id": "op-radio10",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P11"
+              ],
+              "outputs": [
+                {
+                  "id": "radio10",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P11",
+            "radio10"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Situar el vértice P12"
+          },
+          "instruction": {
+            "es": "Marca P12 a 247,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P12",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17.6034379,
+                  -42.4984585
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P12",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P12"
+                }
+              ]
+            },
+            {
+              "id": "op-radio11",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P12"
+              ],
+              "outputs": [
+                {
+                  "id": "radio11",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P12",
+            "radio11"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Situar el vértice P13"
+          },
+          "instruction": {
+            "es": "Marca P13 a 270° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P13",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -46
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P13",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P13"
+                }
+              ]
+            },
+            {
+              "id": "op-radio12",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P13"
+              ],
+              "outputs": [
+                {
+                  "id": "radio12",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P13",
+            "radio12"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Situar el vértice P14"
+          },
+          "instruction": {
+            "es": "Marca P14 a 292,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P14",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  17.6034379,
+                  -42.4984585
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P14",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P14"
+                }
+              ]
+            },
+            {
+              "id": "op-radio13",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P14"
+              ],
+              "outputs": [
+                {
+                  "id": "radio13",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P14",
+            "radio13"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Situar el vértice P15"
+          },
+          "instruction": {
+            "es": "Marca P15 a 315° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P15",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32.5269119,
+                  -32.5269119
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P15",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P15"
+                }
+              ]
+            },
+            {
+              "id": "op-radio14",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P15"
+              ],
+              "outputs": [
+                {
+                  "id": "radio14",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P15",
+            "radio14"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Situar el vértice P16"
+          },
+          "instruction": {
+            "es": "Marca P16 a 337,5° desde OP₁ en sentido antihorario."
+          },
+          "hints": [
+            {
+              "es": "El ángulo entre radios consecutivos es 360°/16."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-P16",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  42.4984585,
+                  -17.6034379
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P16",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P16"
+                }
+              ]
+            },
+            {
+              "id": "op-radio15",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "P16"
+              ],
+              "outputs": [
+                {
+                  "id": "radio15",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P16",
+            "radio15"
+          ]
+        },
+        {
+          "id": "paso-17",
+          "order": 17,
+          "title": {
+            "es": "Unir P1 con P2"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P1P2."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado1",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado1"
+          ]
+        },
+        {
+          "id": "paso-18",
+          "order": 18,
+          "title": {
+            "es": "Unir P2 con P3"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P2P3."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado2",
+              "type": "segment",
+              "inputs": [
+                "P2",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "lado2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado2"
+          ]
+        },
+        {
+          "id": "paso-19",
+          "order": 19,
+          "title": {
+            "es": "Unir P3 con P4"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P3P4."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado3",
+              "type": "segment",
+              "inputs": [
+                "P3",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "lado3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado3"
+          ]
+        },
+        {
+          "id": "paso-20",
+          "order": 20,
+          "title": {
+            "es": "Unir P4 con P5"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P4P5."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado4",
+              "type": "segment",
+              "inputs": [
+                "P4",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "lado4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado4"
+          ]
+        },
+        {
+          "id": "paso-21",
+          "order": 21,
+          "title": {
+            "es": "Unir P5 con P6"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P5P6."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado5",
+              "type": "segment",
+              "inputs": [
+                "P5",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "lado5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado5"
+          ]
+        },
+        {
+          "id": "paso-22",
+          "order": 22,
+          "title": {
+            "es": "Unir P6 con P7"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P6P7."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado6",
+              "type": "segment",
+              "inputs": [
+                "P6",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "lado6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado6"
+          ]
+        },
+        {
+          "id": "paso-23",
+          "order": 23,
+          "title": {
+            "es": "Unir P7 con P8"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P7P8."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado7",
+              "type": "segment",
+              "inputs": [
+                "P7",
+                "P8"
+              ],
+              "outputs": [
+                {
+                  "id": "lado7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado7"
+          ]
+        },
+        {
+          "id": "paso-24",
+          "order": 24,
+          "title": {
+            "es": "Unir P8 con P9"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P8P9."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado8",
+              "type": "segment",
+              "inputs": [
+                "P8",
+                "P9"
+              ],
+              "outputs": [
+                {
+                  "id": "lado8",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado8"
+          ]
+        },
+        {
+          "id": "paso-25",
+          "order": 25,
+          "title": {
+            "es": "Unir P9 con P10"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P9P10."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado9",
+              "type": "segment",
+              "inputs": [
+                "P9",
+                "P10"
+              ],
+              "outputs": [
+                {
+                  "id": "lado9",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado9"
+          ]
+        },
+        {
+          "id": "paso-26",
+          "order": 26,
+          "title": {
+            "es": "Unir P10 con P11"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P10P11."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado10",
+              "type": "segment",
+              "inputs": [
+                "P10",
+                "P11"
+              ],
+              "outputs": [
+                {
+                  "id": "lado10",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado10"
+          ]
+        },
+        {
+          "id": "paso-27",
+          "order": 27,
+          "title": {
+            "es": "Unir P11 con P12"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P11P12."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado11",
+              "type": "segment",
+              "inputs": [
+                "P11",
+                "P12"
+              ],
+              "outputs": [
+                {
+                  "id": "lado11",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado11"
+          ]
+        },
+        {
+          "id": "paso-28",
+          "order": 28,
+          "title": {
+            "es": "Unir P12 con P13"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P12P13."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado12",
+              "type": "segment",
+              "inputs": [
+                "P12",
+                "P13"
+              ],
+              "outputs": [
+                {
+                  "id": "lado12",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado12"
+          ]
+        },
+        {
+          "id": "paso-29",
+          "order": 29,
+          "title": {
+            "es": "Unir P13 con P14"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P13P14."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado13",
+              "type": "segment",
+              "inputs": [
+                "P13",
+                "P14"
+              ],
+              "outputs": [
+                {
+                  "id": "lado13",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado13"
+          ]
+        },
+        {
+          "id": "paso-30",
+          "order": 30,
+          "title": {
+            "es": "Unir P14 con P15"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P14P15."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado14",
+              "type": "segment",
+              "inputs": [
+                "P14",
+                "P15"
+              ],
+              "outputs": [
+                {
+                  "id": "lado14",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado14"
+          ]
+        },
+        {
+          "id": "paso-31",
+          "order": 31,
+          "title": {
+            "es": "Unir P15 con P16"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P15P16."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado15",
+              "type": "segment",
+              "inputs": [
+                "P15",
+                "P16"
+              ],
+              "outputs": [
+                {
+                  "id": "lado15",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado15"
+          ]
+        },
+        {
+          "id": "paso-32",
+          "order": 32,
+          "title": {
+            "es": "Unir P16 con P1"
+          },
+          "instruction": {
+            "es": "Traza la cuerda P16P1."
+          },
+          "hints": [
+            {
+              "es": "Cuerdas que abarcan el mismo ángulo central tienen igual longitud."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-lado16",
+              "type": "segment",
+              "inputs": [
+                "P16",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "lado16",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado16"
+          ]
+        }
+      ]
+    }
+  ]
+}
