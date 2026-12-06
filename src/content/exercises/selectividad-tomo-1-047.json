@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-047",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Homología de un cuadrado y de su centro"
+    },
+    "category": "transformaciones",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 047",
+      "homología",
+      "cuadrado",
+      "diagonales"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "En milímetros, el centro de la homología es V(−24; 80) y su eje es la recta y = 0. El cuadrado tiene vértices 1(−24; 36), 2(−4; 36), 4(−4; 16) y 3(−24; 16). El homólogo de 1 es 1′(−24; −80). Construye el cuadrilátero homólogo y la imagen del centro M del cuadrado."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        3,
+        0
+      ],
+      "zoom": 0.72
+    }
+  },
+  "scene": {
+    "entities": {
+      "V": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -24,
+          80
+        ],
+        "label": "V"
+      },
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -24,
+          36
+        ],
+        "label": "1"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -4,
+          36
+        ],
+        "label": "2"
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -4,
+          16
+        ],
+        "label": "4"
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -24,
+          16
+        ],
+        "label": "3"
+      },
+      "A2": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -24,
+          -80
+        ],
+        "label": "1′"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -75,
+          0
+        ],
+        "label": ""
+      },
+      "Y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          75,
+          0
+        ],
+        "label": ""
+      },
+      "eje": {
+        "type": "line",
+        "role": "data",
+        "from": "X",
+        "to": "Y"
+      },
+      "lado-1": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      },
+      "lado-2": {
+        "type": "segment",
+        "role": "data",
+        "from": "B",
+        "to": "C"
+      },
+      "lado-3": {
+        "type": "segment",
+        "role": "data",
+        "from": "C",
+        "to": "D"
+      },
+      "lado-4": {
+        "type": "segment",
+        "role": "data",
+        "from": "D",
+        "to": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar los rayos desde V"
+          },
+          "instruction": {
+            "es": "Une V con los vértices 2 y 4. Sus homólogos estarán en esas direcciones."
+          },
+          "operations": [
+            {
+              "id": "op-rayo-2",
+              "type": "line",
+              "inputs": [
+                "V",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "rayo-2",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-rayo-4",
+              "type": "line",
+              "inputs": [
+                "V",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "rayo-4",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "rayo-2",
+            "rayo-4"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener el vértice 2′"
+          },
+          "instruction": {
+            "es": "La recta 1–2 es paralela al eje, por lo que su homóloga también lo es. Traza por 1′ la horizontal hasta el rayo V–2."
+          },
+          "operations": [
+            {
+              "id": "op-B2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  48.72727272727275,
+                  -80.00000000000003
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "2′"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-imagen-superior",
+              "type": "segment",
+              "inputs": [
+                "A2",
+                "B2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-imagen-superior",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "B2",
+            "lado-imagen-superior"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Fijar la intersección invariante"
+          },
+          "instruction": {
+            "es": "Prolonga el lado 2–4 hasta cortar el eje en J. Este punto es el mismo antes y después de la homología."
+          },
+          "operations": [
+            {
+              "id": "op-J",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -4,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "J",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J"
+                }
+              ]
+            },
+            {
+              "id": "op-prolongacion-2-4",
+              "type": "line",
+              "inputs": [
+                "B",
+                "J"
+              ],
+              "outputs": [
+                {
+                  "id": "prolongacion-2-4",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "J",
+            "prolongacion-2-4"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Obtener el vértice 4′"
+          },
+          "instruction": {
+            "es": "Une 2′ con J y corta el rayo V–4."
+          },
+          "operations": [
+            {
+              "id": "op-C2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  5.508196721311474,
+                  -14.426229508196721
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "4′"
+                }
+              ]
+            },
+            {
+              "id": "op-prolongacion-2-4-imagen",
+              "type": "line",
+              "inputs": [
+                "B2",
+                "J"
+              ],
+              "outputs": [
+                {
+                  "id": "prolongacion-2-4-imagen",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-imagen-derecho",
+              "type": "segment",
+              "inputs": [
+                "B2",
+                "C2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-imagen-derecho",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C2",
+            "prolongacion-2-4-imagen",
+            "lado-imagen-derecho"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Obtener el vértice 3′"
+          },
+          "instruction": {
+            "es": "Traza por 4′ la paralela al eje y corta la recta V–1, que también contiene 3."
+          },
+          "operations": [
+            {
+              "id": "op-D2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  -14.426229508196721
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "3′"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-imagen-inferior",
+              "type": "segment",
+              "inputs": [
+                "C2",
+                "D2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-imagen-inferior",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "D2",
+            "lado-imagen-inferior"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Cerrar el cuadrilátero"
+          },
+          "instruction": {
+            "es": "Une 3′ con 1′ para completar la figura homóloga."
+          },
+          "operations": [
+            {
+              "id": "op-lado-imagen-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "D2",
+                "A2"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-imagen-izquierdo",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "lado-imagen-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Construir M y M′"
+          },
+          "instruction": {
+            "es": "Traza las diagonales de los dos cuadriláteros. Los respectivos cruces son los puntos homólogos M y M′."
+          },
+          "operations": [
+            {
+              "id": "op-diagonal-original-1",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-original-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-original-2",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-original-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "A",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-imagen-1",
+              "type": "segment",
+              "inputs": [
+                "A2",
+                "C2"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-imagen-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-imagen-2",
+              "type": "segment",
+              "inputs": [
+                "B2",
+                "D2"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-imagen-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -3.0087463556851297,
+                  -33.352769679300295
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "M2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "M′"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "diagonal-original-1",
+            "diagonal-original-2",
+            "M",
+            "diagonal-imagen-1",
+            "diagonal-imagen-2",
+            "M2"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Comprobar la alineación"
+          },
+          "instruction": {
+            "es": "Traza VM y verifica que también pasa por M′."
+          },
+          "operations": [
+            {
+              "id": "op-comprobacion-centro",
+              "type": "line",
+              "inputs": [
+                "V",
+                "M"
+              ],
+              "outputs": [
+                {
+                  "id": "comprobacion-centro",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "comprobacion-centro"
+          ]
+        }
+      ]
+    }
+  ]
+}

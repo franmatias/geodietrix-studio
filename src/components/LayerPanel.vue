@@ -7,7 +7,7 @@ const emit = defineEmits<{ select: [id: string]; change: [id: string, changes: P
 const roleNames: Record<Role, string> = { data: 'Datos', aux: 'Auxiliares', solution: 'Solución', result: 'Resultado' }
 const entityNames: Record<Entity['type'], string> = {
   point: 'Punto', segment: 'Segmento', line: 'Recta', ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', 'd-point': 'Punto diédrico',
-  'd-plane': 'Plano', conic: 'Cónica', 'closed-curve': 'Curva cerrada', label: 'Etiqueta',
+  'd-plane': 'Plano', conic: 'Cónica', spiral: 'Espiral', 'closed-curve': 'Curva cerrada', label: 'Etiqueta',
 }
 const groups = computed(() => {
   const grouped = new Map<string, [string, Entity, string][]>()

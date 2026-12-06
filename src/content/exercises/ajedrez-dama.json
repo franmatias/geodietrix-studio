@@ -1,0 +1,1124 @@
+{
+  "schemaVersion": 1,
+  "id": "ajedrez-dama",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Dama de ajedrez"
+    },
+    "category": "ajedrez",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "ajedrez",
+      "dama",
+      "silueta",
+      "dibujo técnico"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja el perfil en milímetros. Toma O como origen, con x hacia la derecha e y hacia arriba. El pedestal parte de los extremos (±23, 0), sube hasta (±23, 8) y se estrecha hasta (±18, 16). Desde ahí, une en orden los puntos del lado derecho (15, 22), (7, 40), (12, 46), (10, 51), (17, 64) y refleja esos tramos respecto al eje vertical. Construye las cinco puntas de la corona. Desde la punta exterior derecha, une (9, 59), (6, 67), (3, 60), (0, 72), (-3, 60), (-6, 67), (-9, 59) hasta (−17, 64)."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "grid": {
+      "step": 2,
+      "style": "dots"
+    },
+    "view": {
+      "center": [
+        0,
+        36
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          2,
+          0
+        ],
+        "label": ""
+      },
+      "Y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          2
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar la línea de apoyo"
+          },
+          "instruction": {
+            "es": "Traza la horizontal por O. Toma ese punto como origen de las cotas."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-apoyo",
+              "type": "line",
+              "inputs": [
+                "O",
+                "X"
+              ],
+              "outputs": [
+                {
+                  "id": "apoyo",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "apoyo"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar el eje de referencia"
+          },
+          "instruction": {
+            "es": "Traza por O la vertical que pasa por el centro del pedestal."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "O",
+                "Y"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la base del pedestal"
+          },
+          "instruction": {
+            "es": "Marca A y B a 23 mm de O y une ambos extremos."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-R0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  23,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-borde-base",
+              "type": "segment",
+              "inputs": [
+                "L0",
+                "R0"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-base",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L0",
+            "R0",
+            "borde-base"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Levantar las caras del pedestal"
+          },
+          "instruction": {
+            "es": "Levanta las dos verticales del pedestal. Sitúa los extremos a ±23 mm del eje y 8 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -23,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  23,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-1",
+              "type": "segment",
+              "inputs": [
+                "L1",
+                "L0"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-1",
+              "type": "segment",
+              "inputs": [
+                "R0",
+                "R1"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L1",
+            "R1",
+            "izquierda-1",
+            "derecha-1"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar el bisel del pedestal"
+          },
+          "instruction": {
+            "es": "Une los extremos de las caras con los nuevos puntos para formar dos biseles. Sitúa los extremos a ±18 mm del eje y 16 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-2",
+              "type": "segment",
+              "inputs": [
+                "L2",
+                "L1"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-2",
+              "type": "segment",
+              "inputs": [
+                "R1",
+                "R2"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L2",
+            "R2",
+            "izquierda-2",
+            "derecha-2"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Trazar el arranque del fuste"
+          },
+          "instruction": {
+            "es": "Une los biseles con el pie del fuste. Sitúa los extremos a ±15 mm del eje y 22 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -15,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  15,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-3",
+              "type": "segment",
+              "inputs": [
+                "L3",
+                "L2"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-3",
+              "type": "segment",
+              "inputs": [
+                "R2",
+                "R3"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L3",
+            "R3",
+            "izquierda-3",
+            "derecha-3"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Estrechar el cuerpo"
+          },
+          "instruction": {
+            "es": "Inclina los dos lados hacia el eje. Sitúa los extremos a ±7 mm del eje y 40 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -7,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  7,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-4",
+              "type": "segment",
+              "inputs": [
+                "L4",
+                "L3"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-4",
+              "type": "segment",
+              "inputs": [
+                "R3",
+                "R4"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L4",
+            "R4",
+            "izquierda-4",
+            "derecha-4"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Abrir el collar"
+          },
+          "instruction": {
+            "es": "Ensánchalo bajo la corona. Sitúa los extremos a ±12 mm del eje y 46 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  46
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  46
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-5",
+              "type": "segment",
+              "inputs": [
+                "L5",
+                "L4"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-5",
+              "type": "segment",
+              "inputs": [
+                "R4",
+                "R5"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L5",
+            "R5",
+            "izquierda-5",
+            "derecha-5"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Formar la copa de la corona"
+          },
+          "instruction": {
+            "es": "Reduce ligeramente la anchura antes de levantar la corona. Sitúa los extremos a ±10 mm del eje y 51 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10,
+                  51
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10,
+                  51
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-6",
+              "type": "segment",
+              "inputs": [
+                "L6",
+                "L5"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-6",
+              "type": "segment",
+              "inputs": [
+                "R5",
+                "R6"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L6",
+            "R6",
+            "izquierda-6",
+            "derecha-6"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Levantar las puntas exteriores"
+          },
+          "instruction": {
+            "es": "Abre ambos lados hasta las puntas del borde. Sitúa los extremos a ±17 mm del eje y 64 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L7",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  17,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R7",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-7",
+              "type": "segment",
+              "inputs": [
+                "L7",
+                "L6"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-7",
+              "type": "segment",
+              "inputs": [
+                "R6",
+                "R7"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L7",
+            "R7",
+            "izquierda-7",
+            "derecha-7"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Construir las puntas derechas"
+          },
+          "instruction": {
+            "es": "Marca los dos valles y la punta intermedia del lado derecho. Únelos con segmentos."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  9,
+                  59
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P0",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  6,
+                  67
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  3,
+                  60
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-0",
+              "type": "segment",
+              "inputs": [
+                "R7",
+                "P0"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-0",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-1",
+              "type": "segment",
+              "inputs": [
+                "P0",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-2",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P0",
+            "P1",
+            "P2",
+            "corona-0",
+            "corona-1",
+            "corona-2"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Levantar la punta central"
+          },
+          "instruction": {
+            "es": "Lleva los dos valles interiores a la punta P, situada a 72 mm de altura."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  72
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -3,
+                  60
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-3",
+              "type": "segment",
+              "inputs": [
+                "P2",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-4",
+              "type": "segment",
+              "inputs": [
+                "P3",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3",
+            "P4",
+            "corona-3",
+            "corona-4"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Cerrar la corona por simetría"
+          },
+          "instruction": {
+            "es": "Refleja el lado derecho respecto al eje y une los puntos hasta la punta exterior izquierda."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -6,
+                  67
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -9,
+                  59
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-5",
+              "type": "segment",
+              "inputs": [
+                "P4",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-6",
+              "type": "segment",
+              "inputs": [
+                "P5",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-corona-7",
+              "type": "segment",
+              "inputs": [
+                "P6",
+                "L7"
+              ],
+              "outputs": [
+                {
+                  "id": "corona-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5",
+            "P6",
+            "corona-5",
+            "corona-6",
+            "corona-7"
+          ]
+        }
+      ]
+    }
+  ]
+}

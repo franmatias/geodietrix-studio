@@ -1,0 +1,1396 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-011",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Botella con hombros de arcos tangentes"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 011",
+      "tangencias",
+      "enlaces",
+      "botella",
+      "perfil",
+      "escala 1:1",
+      "R30",
+      "R10"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja el perfil simétrico de una botella a escala 1:1. Usa O como origen en el centro de la base y mide todas las alturas desde ahí. La botella mide 157 mm de alto. El cuerpo mide 56 mm de ancho, con paredes verticales desde la cota 12 hasta la 86 y esquinas inferiores R12. El cuello tiene 24 mm de ancho bajo el reborde, a la cota 152. Prolonga sus rectas inclinadas hasta una anchura teórica de 32 mm a la cota 110. Enlaza cada pared vertical con su recta de cuello mediante un arco R30 seguido de otro R10. Remata la boca con dos tramos horizontales de 24 mm separados 5 mm y extremos semicirculares de radio 2,5 mm. Marca los centros y puntos de tangencia."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        78
+      ],
+      "zoom": 0.7
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "Z": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          157
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje y la línea de apoyo"
+          },
+          "instruction": {
+            "es": "Dibuja el eje vertical de 157 mm y marca los extremos de la parte recta inferior entre −16 y +16 mm."
+          },
+          "operations": [
+            {
+              "id": "op-SueloD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "SueloD",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-SueloI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -16,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "SueloI",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "O",
+                "Z"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-base",
+              "type": "segment",
+              "inputs": [
+                "SueloI",
+                "SueloD"
+              ],
+              "outputs": [
+                {
+                  "id": "base",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "SueloD",
+            "SueloI",
+            "eje",
+            "base"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Fijar el arranque de las paredes"
+          },
+          "instruction": {
+            "es": "Marca los extremos a 28 mm del eje y 12 mm sobre la base. La horizontal que los une marca el inicio del cuerpo."
+          },
+          "operations": [
+            {
+              "id": "op-PieD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  28,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "PieD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₁"
+                }
+              ]
+            },
+            {
+              "id": "op-PieI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -28,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "PieI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₂"
+                }
+              ]
+            },
+            {
+              "id": "op-limite-base",
+              "type": "segment",
+              "inputs": [
+                "PieI",
+                "PieD"
+              ],
+              "outputs": [
+                {
+                  "id": "limite-base",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "PieD",
+            "PieI",
+            "limite-base"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Redondear la base con R12"
+          },
+          "instruction": {
+            "es": "Ubica los centros 12 mm hacia el interior desde cada arranque. Une el suelo y las paredes con dos cuartos de circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-CBD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CBD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K₁"
+                }
+              ]
+            },
+            {
+              "id": "op-CBI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -16,
+                  12
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CBI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K₂"
+                }
+              ]
+            },
+            {
+              "id": "op-pie-derecho",
+              "type": "arc",
+              "inputs": [
+                "CBD",
+                "SueloD",
+                "PieD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "pie-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-pie-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "CBI",
+                "PieI",
+                "SueloI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "pie-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "CBD",
+            "CBI",
+            "pie-derecho",
+            "pie-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Levantar las paredes del cuerpo"
+          },
+          "instruction": {
+            "es": "Desde los arranques, sube 74 mm por cada lado. Conserva los 56 mm de ancho."
+          },
+          "operations": [
+            {
+              "id": "op-HombroD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  28,
+                  86
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "HombroD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H₁"
+                }
+              ]
+            },
+            {
+              "id": "op-HombroI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -28,
+                  86
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "HombroI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H₂"
+                }
+              ]
+            },
+            {
+              "id": "op-pared-derecho",
+              "type": "segment",
+              "inputs": [
+                "PieD",
+                "HombroD"
+              ],
+              "outputs": [
+                {
+                  "id": "pared-derecho",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-pared-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "HombroI",
+                "PieI"
+              ],
+              "outputs": [
+                {
+                  "id": "pared-izquierdo",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "HombroD",
+            "HombroI",
+            "pared-derecho",
+            "pared-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Situar las directrices del cuello"
+          },
+          "instruction": {
+            "es": "Marca los semianchos de 16 mm a la cota 110 y de 12 mm a la cota 152. Los pares del mismo lado definen las rectas del cuello."
+          },
+          "operations": [
+            {
+              "id": "op-GuiaD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  110
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "GuiaD",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-GuiaI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -16,
+                  110
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "GuiaI",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-BocaD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  152
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "BocaD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B₁"
+                }
+              ]
+            },
+            {
+              "id": "op-BocaI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  152
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "BocaI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B₂"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz-derecha",
+              "type": "line",
+              "inputs": [
+                "GuiaD",
+                "BocaD"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz-derecha",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz-izquierda",
+              "type": "line",
+              "inputs": [
+                "GuiaI",
+                "BocaI"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz-izquierda",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "GuiaD",
+            "GuiaI",
+            "BocaD",
+            "BocaI",
+            "directriz-derecha",
+            "directriz-izquierda"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Situar los centros de los hombros R30"
+          },
+          "instruction": {
+            "es": "Desde los extremos superiores del cuerpo, lleva 30 mm hacia el interior sobre su horizontal. Así el radio inicial queda perpendicular a la pared."
+          },
+          "operations": [
+            {
+              "id": "op-C30D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -2,
+                  86
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C30D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "S₁"
+                }
+              ]
+            },
+            {
+              "id": "op-C30I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  2,
+                  86
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C30I",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "S₂"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-hombro-derecho",
+              "type": "segment",
+              "inputs": [
+                "C30D",
+                "HombroD"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-hombro-derecho",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-hombro-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "C30I",
+                "HombroI"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-hombro-izquierdo",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C30D",
+            "C30I",
+            "radio-hombro-derecho",
+            "radio-hombro-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Trazar las paralelas exteriores a 10 mm"
+          },
+          "instruction": {
+            "es": "Desplaza hacia fuera las rectas del cuello 10 mm medidos en perpendicular. Los centros R10 deben estar sobre esas paralelas."
+          },
+          "operations": [
+            {
+              "id": "op-Offset1D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21.954954725939523,
+                  152.94809092627995
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset1D",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset1I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21.954954725939523,
+                  152.94809092627995
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset1I",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset2D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.954954725939523,
+                  110.94809092627996
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset2D",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset2I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.954954725939523,
+                  110.94809092627996
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset2I",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela-cuello-derecha",
+              "type": "line",
+              "inputs": [
+                "Offset1D",
+                "Offset2D"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela-cuello-derecha",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela-cuello-izquierda",
+              "type": "line",
+              "inputs": [
+                "Offset1I",
+                "Offset2I"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela-cuello-izquierda",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "Offset1D",
+            "Offset1I",
+            "Offset2D",
+            "Offset2I",
+            "paralela-cuello-derecha",
+            "paralela-cuello-izquierda"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Encontrar los centros de los enlaces R10"
+          },
+          "instruction": {
+            "es": "Cruza las paralelas con las circunferencias auxiliares de radio 40 mm centradas en los centros de los hombros. Elige los cruces situados por encima del arranque del hombro."
+          },
+          "operations": [
+            {
+              "id": "op-Radio40D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -2,
+                  126
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Radio40D",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Radio40I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  2,
+                  126
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Radio40I",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-lugar-derecho",
+              "type": "circle",
+              "inputs": [
+                "C30D",
+                "Radio40D"
+              ],
+              "outputs": [
+                {
+                  "id": "lugar-derecho",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-lugar-izquierdo",
+              "type": "circle",
+              "inputs": [
+                "C30I",
+                "Radio40I"
+              ],
+              "outputs": [
+                {
+                  "id": "lugar-izquierdo",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-C10D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.570960534336134,
+                  114.98002993811565
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C10D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J₁"
+                }
+              ]
+            },
+            {
+              "id": "op-C10I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25.570960534336134,
+                  114.98002993811565
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C10I",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J₂"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Los arcos se tocan exteriormente. La distancia entre sus centros es 30 + 10 mm."
+            }
+          ],
+          "highlight": [
+            "Radio40D",
+            "Radio40I",
+            "lugar-derecho",
+            "lugar-izquierdo",
+            "C10D",
+            "C10I"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Marcar los contactos entre arcos y cuello"
+          },
+          "instruction": {
+            "es": "Une los centros R30 y R10. El primer contacto queda a 30 mm del centro del hombro. Proyecta el centro R10 sobre la recta del cuello para obtener el segundo contacto."
+          },
+          "operations": [
+            {
+              "id": "op-EmpalmeD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18.6782204007521,
+                  107.73502245358674
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "EmpalmeD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-EmpalmeI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18.6782204007521,
+                  107.73502245358674
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "EmpalmeI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-CuelloD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  15.616005808396611,
+                  114.03193901183569
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CuelloD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "N₁"
+                }
+              ]
+            },
+            {
+              "id": "op-CuelloI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -15.616005808396611,
+                  114.03193901183569
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CuelloI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "N₂"
+                }
+              ]
+            },
+            {
+              "id": "op-union-centros-derecha",
+              "type": "segment",
+              "inputs": [
+                "C30D",
+                "C10D"
+              ],
+              "outputs": [
+                {
+                  "id": "union-centros-derecha",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-union-centros-izquierda",
+              "type": "segment",
+              "inputs": [
+                "C30I",
+                "C10I"
+              ],
+              "outputs": [
+                {
+                  "id": "union-centros-izquierda",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-cuello-derecho",
+              "type": "segment",
+              "inputs": [
+                "C10D",
+                "CuelloD"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-cuello-derecho",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-cuello-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "C10I",
+                "CuelloI"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-cuello-izquierdo",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "EmpalmeD",
+            "EmpalmeI",
+            "CuelloD",
+            "CuelloI",
+            "union-centros-derecha",
+            "union-centros-izquierda",
+            "radio-cuello-derecho",
+            "radio-cuello-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Dibujar los hombros de radio 30"
+          },
+          "instruction": {
+            "es": "Traza ambos arcos desde las paredes rectas hasta los contactos T."
+          },
+          "operations": [
+            {
+              "id": "op-hombro-derecho",
+              "type": "arc",
+              "inputs": [
+                "C30D",
+                "HombroD",
+                "EmpalmeD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "hombro-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-hombro-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "C30I",
+                "EmpalmeI",
+                "HombroI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "hombro-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "hombro-derecho",
+            "hombro-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Enlazar los hombros con el cuello"
+          },
+          "instruction": {
+            "es": "Traza los arcos R10 de T a N y los segmentos inclinados desde N hasta la boca."
+          },
+          "operations": [
+            {
+              "id": "op-enlace-cuello-derecho",
+              "type": "arc",
+              "inputs": [
+                "C10D",
+                "EmpalmeD",
+                "CuelloD"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "enlace-cuello-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-enlace-cuello-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "C10I",
+                "CuelloI",
+                "EmpalmeI"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "enlace-cuello-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-cuello-derecho",
+              "type": "segment",
+              "inputs": [
+                "CuelloD",
+                "BocaD"
+              ],
+              "outputs": [
+                {
+                  "id": "cuello-derecho",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-cuello-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "BocaI",
+                "CuelloI"
+              ],
+              "outputs": [
+                {
+                  "id": "cuello-izquierdo",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "enlace-cuello-derecho",
+            "enlace-cuello-izquierdo",
+            "cuello-derecho",
+            "cuello-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Coronar la boca con el reborde"
+          },
+          "instruction": {
+            "es": "Marca la cara alta a 157 mm y une sus extremos. Usa los centros intermedios a 154,5 mm para cerrar los dos extremos semicirculares R2,5."
+          },
+          "operations": [
+            {
+              "id": "op-BordeD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  157
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "BordeD",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-BordeI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  157
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "BordeI",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-CRD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  154.5
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CRD",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-CRI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  154.5
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CRI",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-reborde-superior",
+              "type": "segment",
+              "inputs": [
+                "BordeD",
+                "BordeI"
+              ],
+              "outputs": [
+                {
+                  "id": "reborde-superior",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-extremo-reborde-derecho",
+              "type": "arc",
+              "inputs": [
+                "CRD",
+                "BocaD",
+                "BordeD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "extremo-reborde-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-extremo-reborde-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "CRI",
+                "BordeI",
+                "BocaI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "extremo-reborde-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "BordeD",
+            "BordeI",
+            "CRD",
+            "CRI",
+            "reborde-superior",
+            "extremo-reborde-derecho",
+            "extremo-reborde-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Dibujar las tres divisiones horizontales"
+          },
+          "instruction": {
+            "es": "Repasa las líneas de cambio de sección que separan la base, el cuerpo y el reborde."
+          },
+          "operations": [
+            {
+              "id": "op-junta-base",
+              "type": "segment",
+              "inputs": [
+                "PieI",
+                "PieD"
+              ],
+              "outputs": [
+                {
+                  "id": "junta-base",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-junta-hombro",
+              "type": "segment",
+              "inputs": [
+                "HombroI",
+                "HombroD"
+              ],
+              "outputs": [
+                {
+                  "id": "junta-hombro",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-junta-boca",
+              "type": "segment",
+              "inputs": [
+                "BocaI",
+                "BocaD"
+              ],
+              "outputs": [
+                {
+                  "id": "junta-boca",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "junta-base",
+            "junta-hombro",
+            "junta-boca"
+          ]
+        }
+      ]
+    }
+  ]
+}

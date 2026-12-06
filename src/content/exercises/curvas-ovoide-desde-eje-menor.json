@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "id": "curvas-ovoide-desde-eje-menor",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Ovoide a partir del eje menor"
+    },
+    "category": "curvas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "ovoide",
+      "eje menor",
+      "cuatro centros",
+      "tangencia",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dado el eje menor AB de 36 mm, construye un ovoide simétrico respecto a la mediatriz de AB. La parte inferior es una semicircunferencia de diámetro AB. Usa A y B para los flancos y el extremo superior de la circunferencia de referencia como centro del remate."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        8
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -18,
+          0
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          18,
+          0
+        ],
+        "label": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje menor"
+          },
+          "instruction": {
+            "es": "Dibuja el segmento AB de 36 mm."
+          },
+          "operations": [
+            {
+              "id": "op-eje-menor",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-menor",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje-menor"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Hallar el centro de la base"
+          },
+          "instruction": {
+            "es": "Biseca AB y marca su punto medio O."
+          },
+          "operations": [
+            {
+              "id": "op-O",
+              "type": "midpoint",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "O"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Levantar el eje de simetría"
+          },
+          "instruction": {
+            "es": "Levanta la perpendicular por O y marca C a 18 mm por encima de AB."
+          },
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-simetria",
+              "type": "line",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-simetria",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "C",
+            "eje-simetria"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Trazar la guía del flanco derecho"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta de A hacia C. El enlace del remate con el flanco derecho se encuentra más allá de C."
+          },
+          "operations": [
+            {
+              "id": "op-guia-derecha",
+              "type": "ray",
+              "inputs": [
+                "A",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-derecha",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-derecha"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Trazar la guía del flanco izquierdo"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta de B hacia C. Encuentra en ella el enlace simétrico del flanco izquierdo."
+          },
+          "operations": [
+            {
+              "id": "op-guia-izquierda",
+              "type": "ray",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-izquierda",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-izquierda"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Hallar el enlace del flanco derecho"
+          },
+          "instruction": {
+            "es": "Abre el compás a 36 mm. Desde A, marca T₁ en la prolongación de AC."
+          },
+          "operations": [
+            {
+              "id": "op-T1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  7.455844122715714,
+                  25.455844122715714
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-derecho",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "T1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-derecho",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T1",
+            "radio-derecho"
+          ],
+          "hints": [
+            {
+              "es": "A y C quedan alineados con T₁, por lo que ambos arcos pueden compartir tangente en T₁."
+            }
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Hallar el enlace del flanco izquierdo"
+          },
+          "instruction": {
+            "es": "Con la misma abertura y centro B, marca T₂ en la prolongación de BC."
+          },
+          "operations": [
+            {
+              "id": "op-T2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -7.455844122715714,
+                  25.455844122715714
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "T2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-izquierdo",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T2",
+            "radio-izquierdo"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Dibujar la base semicircular"
+          },
+          "instruction": {
+            "es": "Con centro O y radio 18 mm, une A con B por debajo de AB."
+          },
+          "operations": [
+            {
+              "id": "op-base",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "A",
+                "B"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "base",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "base"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Dibujar el flanco derecho"
+          },
+          "instruction": {
+            "es": "Con centro A y radio 36 mm, continúa la base desde B hasta T₁."
+          },
+          "operations": [
+            {
+              "id": "op-flanco-derecho",
+              "type": "arc",
+              "inputs": [
+                "A",
+                "B",
+                "T1"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "flanco-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "flanco-derecho"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Dibujar el remate"
+          },
+          "instruction": {
+            "es": "Con centro C y abertura CT₁, une T₁ y T₂ por encima de C."
+          },
+          "operations": [
+            {
+              "id": "op-remate",
+              "type": "arc",
+              "inputs": [
+                "C",
+                "T1",
+                "T2"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "remate",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "remate"
+          ],
+          "hints": [
+            {
+              "es": "La abertura del remate es 36 − 18√2 mm, aproximadamente 10,54 mm."
+            }
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Cerrar el ovoide"
+          },
+          "instruction": {
+            "es": "Con centro B y radio 36 mm, une T₂ con A y comprueba la continuidad de los cuatro enlaces."
+          },
+          "operations": [
+            {
+              "id": "op-flanco-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "B",
+                "T2",
+                "A"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "flanco-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "flanco-izquierdo"
+          ],
+          "hints": [
+            {
+              "es": "La base y los flancos tienen tangente vertical en A y B."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

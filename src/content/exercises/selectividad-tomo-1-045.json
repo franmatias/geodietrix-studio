@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-045",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Hipérbola equilátera con focos, tangente y normal"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 045",
+      "hipérbola",
+      "asíntotas",
+      "tangente",
+      "normal"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Se dan los vértices A(−20, 0) y B(20, 0) de una hipérbola equilátera y un punto M(30, 30) de una asíntota. Construye las asíntotas, los focos y las dos ramas. Traza la tangente y la normal en P(25, 15). Las medidas están en milímetros."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.9
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -20,
+          0
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          20,
+          0
+        ],
+        "label": "B"
+      },
+      "M": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          30,
+          30
+        ],
+        "label": "M"
+      },
+      "P": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          25,
+          15
+        ],
+        "label": "P"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar el centro"
+          },
+          "instruction": {
+            "es": "Biseca AB para situar O en el cruce de las asíntotas."
+          },
+          "operations": [
+            {
+              "id": "op-O",
+              "type": "midpoint",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-real",
+              "type": "line",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-real",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "O",
+            "eje-real"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar las dos asíntotas"
+          },
+          "instruction": {
+            "es": "Traza OM y su perpendicular por O. Las asíntotas de una hipérbola equilátera se cruzan en ángulo recto."
+          },
+          "operations": [
+            {
+              "id": "op-asintota-1",
+              "type": "line",
+              "inputs": [
+                "O",
+                "M"
+              ],
+              "outputs": [
+                {
+                  "id": "asintota-1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-N",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "N",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-asintota-2",
+              "type": "line",
+              "inputs": [
+                "O",
+                "N"
+              ],
+              "outputs": [
+                {
+                  "id": "asintota-2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "asintota-1",
+            "N",
+            "asintota-2"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Encontrar los focos"
+          },
+          "instruction": {
+            "es": "La distancia de O a cada foco es 20√2 mm. Trasládala a ambos lados de O sobre el eje real."
+          },
+          "operations": [
+            {
+              "id": "op-F",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -28.284271247461902,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F"
+                }
+              ]
+            },
+            {
+              "id": "op-F2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  28.284271247461902,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "F′"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "F",
+            "F2"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Trazar las dos ramas"
+          },
+          "instruction": {
+            "es": "Dibuja la hipérbola con semiejes iguales de 20 mm. La rama derecha pasa por P."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "hyperbola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 20,
+                "b": 20,
+                "extent": 1.55
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "curva"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Construir la tangente en P"
+          },
+          "instruction": {
+            "es": "Traza por P la bisectriz interior del ángulo de los dos radios focales que terminan en P."
+          },
+          "operations": [
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "F2",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-T",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "P",
+                "T"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-1",
+            "radio-2",
+            "T",
+            "tangente"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Trazar la normal"
+          },
+          "instruction": {
+            "es": "Dibuja por P la perpendicular a la tangente."
+          },
+          "operations": [
+            {
+              "id": "op-S",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "S",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-normal",
+              "type": "line",
+              "inputs": [
+                "P",
+                "S"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "S",
+            "normal"
+          ]
+        }
+      ]
+    }
+  ]
+}

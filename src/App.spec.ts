@@ -87,15 +87,25 @@ describe('portada, lienzo y autoría', () => {
   it('filtra el banco y conserva el patrón al ocultar auxiliares en la solución', async () => {
     running = await mountApp('/ejercicios')
     const { host, router } = running
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(127)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(160)
     const [theme, difficulty] = host.querySelectorAll<HTMLSelectElement>('.gallery-filters select')
+    theme.value = 'ajedrez'
+    theme.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(6)
+    theme.value = 'simbolos'
+    theme.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect([...host.querySelectorAll('.exercise-card h3')].map((card) => card.textContent)).toEqual(expect.arrayContaining([
+      'Símbolo del euro (€) con compás', 'Símbolo del dólar ($) con arcos tangentes',
+    ]))
     theme.value = 'diedrico'
     theme.dispatchEvent(new Event('change'))
     difficulty.value = 'avanzado'
     difficulty.dispatchEvent(new Event('change'))
     await nextTick()
     const cards = [...host.querySelectorAll('.exercise-card h3')].map((card) => card.textContent)
-    expect(cards).toHaveLength(14)
+    expect(cards).toHaveLength(15)
     expect(cards).toContain('Resolver la ambigüedad de dos pares de proyecciones')
     await router.push('/ejercicio/rombo-diagonal/paso/3')
     await nextTick()
@@ -106,6 +116,26 @@ describe('portada, lienzo y autoría', () => {
     await nextTick()
     expect(host.querySelector('.solution-canvas .role-aux')).toBeNull()
     expect(host.querySelectorAll('.solution-canvas .role-result line')).toHaveLength(4)
+  })
+
+  it('muestra la espiral áurea abierta en el último paso de la solución', async () => {
+    running = await mountApp('/ejercicio/curvas-espiral-aurea-seis-cuadrantes/paso/11')
+    const { host, router } = running
+    const path = () => host.querySelector('.solution-canvas .role-result path')?.getAttribute('d')
+    expect(path()).toBeUndefined()
+    await router.push('/ejercicio/curvas-espiral-aurea-seis-cuadrantes/paso/12')
+    await nextTick()
+    expect(path()).toMatch(/^M4\.00000 0\.00000L/)
+    expect(path()).not.toContain('Z')
+  })
+
+  it('incluye el enunciado y los datos de Selectividad dentro del ejercicio', async () => {
+    running = await mountApp('/ejercicio/selectividad-tomo-1-001/paso/8')
+    const statement = running.host.querySelector('.shared-statement')
+    expect(statement?.textContent).toContain('razón 2')
+    expect(statement?.querySelector('a')).toBeNull()
+    expect(running.player.activeExercise?.scene.entities.c).toMatchObject({ type: 'circle', radius: 14 })
+    expect(running.host.querySelector('.solution-canvas .role-result circle')).toBeTruthy()
   })
 
   it('edita un ejercicio local con Guardar y lo elimina solo tras confirmar', async () => {
@@ -154,7 +184,7 @@ describe('portada, lienzo y autoría', () => {
       manage().find(({ textContent }) => textContent === 'Eliminar')?.click()
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/editor'))
       expect(player.exercises.some(({ id }) => id === savedId)).toBe(false)
-      expect(player.exercises).toHaveLength(127)
+      expect(player.exercises).toHaveLength(160)
     } finally { confirm.mockRestore() }
   })
 

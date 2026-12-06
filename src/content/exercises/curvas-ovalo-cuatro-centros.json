@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "curvas-ovalo-cuatro-centros",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Óvalo de cuatro centros y radios R10 y R40"
+    },
+    "category": "curvas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "óvalos",
+      "cuatro centros",
+      "tangencia",
+      "compás"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye un óvalo de 68 × 44 mm. Los centros horizontales A y B están a 24 mm de O y los verticales C y D a 18 mm. Utiliza radio 10 mm en los extremos y 40 mm arriba y abajo. Localiza los enlaces alineando los centros de los arcos consecutivos."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -24,
+          0
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          24,
+          0
+        ],
+        "label": "B"
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          -18
+        ],
+        "label": "C"
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          18
+        ],
+        "label": "D"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje mayor"
+          },
+          "instruction": {
+            "es": "Une A y B con una recta para definir la simetría horizontal."
+          },
+          "operations": [
+            {
+              "id": "op-eje-mayor",
+              "type": "line",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-mayor",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje-mayor"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el eje menor"
+          },
+          "instruction": {
+            "es": "Une C y D con una recta. Los ejes son perpendiculares y se cruzan en O."
+          },
+          "operations": [
+            {
+              "id": "op-eje-menor",
+              "type": "line",
+              "inputs": [
+                "C",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-menor",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje-menor"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Hallar el enlace superior izquierdo"
+          },
+          "instruction": {
+            "es": "Prolonga CA más allá de A y lleva 10 mm desde A hasta T₁."
+          },
+          "operations": [
+            {
+              "id": "op-T1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -32,
+                  6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "T1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T1",
+            "radio-1"
+          ],
+          "hints": [
+            {
+              "es": "El punto de tangencia interna queda sobre la línea de los centros, más allá del centro de radio menor."
+            }
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Hallar el enlace superior derecho"
+          },
+          "instruction": {
+            "es": "Prolonga CB más allá de B y lleva 10 mm desde B hasta T₂."
+          },
+          "operations": [
+            {
+              "id": "op-T2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32,
+                  6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "T2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T2",
+            "radio-2"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Hallar el enlace inferior derecho"
+          },
+          "instruction": {
+            "es": "Prolonga DB más allá de B y lleva 10 mm desde B hasta T₃."
+          },
+          "operations": [
+            {
+              "id": "op-T3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32,
+                  -6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₃"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-3",
+              "type": "segment",
+              "inputs": [
+                "D",
+                "T3"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T3",
+            "radio-3"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Hallar el enlace inferior izquierdo"
+          },
+          "instruction": {
+            "es": "Prolonga DA más allá de A y lleva 10 mm desde A hasta T₄."
+          },
+          "operations": [
+            {
+              "id": "op-T4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -32,
+                  -6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₄"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-4",
+              "type": "segment",
+              "inputs": [
+                "D",
+                "T4"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-4",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T4",
+            "radio-4"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Comprobar el radio de enlace"
+          },
+          "instruction": {
+            "es": "La distancia CA es 30 mm. Al prolongarla 10 mm hasta T₁, el radio superior es 40 mm."
+          },
+          "operations": [
+            {
+              "id": "op-entre-centros",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "entre-centros",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "entre-centros"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Dibujar el arco superior"
+          },
+          "instruction": {
+            "es": "Con centro C y radio 40 mm, traza el arco superior de T₁ a T₂."
+          },
+          "operations": [
+            {
+              "id": "op-arco-superior",
+              "type": "arc",
+              "inputs": [
+                "C",
+                "T1",
+                "T2"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco-superior",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-superior"
+          ],
+          "hints": [
+            {
+              "es": "Para trazar la parte superior se usa el centro situado debajo del eje mayor."
+            }
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Dibujar el extremo derecho"
+          },
+          "instruction": {
+            "es": "Con centro B y radio 10 mm, enlaza T₂ con T₃ por el lado derecho."
+          },
+          "operations": [
+            {
+              "id": "op-arco-derecho",
+              "type": "arc",
+              "inputs": [
+                "B",
+                "T2",
+                "T3"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-derecho"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Dibujar el arco inferior"
+          },
+          "instruction": {
+            "es": "Con centro D y radio 40 mm, enlaza T₃ con T₄ por debajo del eje mayor."
+          },
+          "operations": [
+            {
+              "id": "op-arco-inferior",
+              "type": "arc",
+              "inputs": [
+                "D",
+                "T3",
+                "T4"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco-inferior",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-inferior"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Cerrar el extremo izquierdo"
+          },
+          "instruction": {
+            "es": "Con centro A y radio 10 mm, traza el último arco hasta T₁."
+          },
+          "operations": [
+            {
+              "id": "op-arco-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "A",
+                "T4",
+                "T1"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-izquierdo"
+          ],
+          "hints": [
+            {
+              "es": "Los extremos de los ejes quedan a 34 mm y 22 mm de O."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

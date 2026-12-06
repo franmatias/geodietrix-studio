@@ -1,0 +1,1051 @@
+{
+  "schemaVersion": 1,
+  "id": "ajedrez-alfil",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Alfil de ajedrez"
+    },
+    "category": "ajedrez",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "ajedrez",
+      "alfil",
+      "silueta",
+      "dibujo técnico"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja el perfil en milímetros. Toma O como origen, con x hacia la derecha e y hacia arriba. El pedestal parte de los extremos (±21, 0), sube hasta (±21, 8) y se estrecha hasta (±16, 16). Desde ahí, une en orden los puntos del lado derecho (13, 22), (6, 35), (10, 39), (10, 44), (12, 47) y refleja esos tramos respecto al eje vertical. Cierra la mitra con dos arcos de radio 30 mm. Usa el centro (−18, 47) para el lado derecho y (18, 47) para el izquierdo. Ambos arcos concurren en (0, 71). Traza la incisión de (6, 65) a (0, 55)."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "grid": {
+      "step": 2,
+      "style": "dots"
+    },
+    "view": {
+      "center": [
+        0,
+        35.5
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          2,
+          0
+        ],
+        "label": ""
+      },
+      "Y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          2
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar la línea de apoyo"
+          },
+          "instruction": {
+            "es": "Traza la horizontal por O. Toma ese punto como origen de las cotas."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-apoyo",
+              "type": "line",
+              "inputs": [
+                "O",
+                "X"
+              ],
+              "outputs": [
+                {
+                  "id": "apoyo",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "apoyo"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar el eje de referencia"
+          },
+          "instruction": {
+            "es": "Traza por O la vertical que pasa por el centro del pedestal."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "O",
+                "Y"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la base del pedestal"
+          },
+          "instruction": {
+            "es": "Marca A y B a 21 mm de O y une ambos extremos."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-R0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-borde-base",
+              "type": "segment",
+              "inputs": [
+                "L0",
+                "R0"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-base",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L0",
+            "R0",
+            "borde-base"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Levantar las caras del pedestal"
+          },
+          "instruction": {
+            "es": "Levanta las dos verticales del pedestal. Sitúa los extremos a ±21 mm del eje y 8 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-1",
+              "type": "segment",
+              "inputs": [
+                "L1",
+                "L0"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-1",
+              "type": "segment",
+              "inputs": [
+                "R0",
+                "R1"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L1",
+            "R1",
+            "izquierda-1",
+            "derecha-1"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar el bisel del pedestal"
+          },
+          "instruction": {
+            "es": "Une los extremos de las caras con los nuevos puntos para formar dos biseles. Sitúa los extremos a ±16 mm del eje y 16 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -16,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  16,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-2",
+              "type": "segment",
+              "inputs": [
+                "L2",
+                "L1"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-2",
+              "type": "segment",
+              "inputs": [
+                "R1",
+                "R2"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L2",
+            "R2",
+            "izquierda-2",
+            "derecha-2"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Formar el pie del fuste"
+          },
+          "instruction": {
+            "es": "Continúa el pedestal con los dos tramos inclinados. Sitúa los extremos a ±13 mm del eje y 22 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -13,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  13,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-3",
+              "type": "segment",
+              "inputs": [
+                "L3",
+                "L2"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-3",
+              "type": "segment",
+              "inputs": [
+                "R2",
+                "R3"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L3",
+            "R3",
+            "izquierda-3",
+            "derecha-3"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Estrechar el fuste"
+          },
+          "instruction": {
+            "es": "Lleva el perfil hacia el eje. Sitúa los extremos a ±6 mm del eje y 35 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -6,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  6,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-4",
+              "type": "segment",
+              "inputs": [
+                "L4",
+                "L3"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-4",
+              "type": "segment",
+              "inputs": [
+                "R3",
+                "R4"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L4",
+            "R4",
+            "izquierda-4",
+            "derecha-4"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Abrir el collar"
+          },
+          "instruction": {
+            "es": "Ensánchalo con dos tramos oblicuos. Sitúa los extremos a ±10 mm del eje y 39 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10,
+                  39
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10,
+                  39
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-5",
+              "type": "segment",
+              "inputs": [
+                "L5",
+                "L4"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-5",
+              "type": "segment",
+              "inputs": [
+                "R4",
+                "R5"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L5",
+            "R5",
+            "izquierda-5",
+            "derecha-5"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Completar el collar"
+          },
+          "instruction": {
+            "es": "Eleva sus caras en vertical. Sitúa los extremos a ±10 mm del eje y 44 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10,
+                  44
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10,
+                  44
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-6",
+              "type": "segment",
+              "inputs": [
+                "L6",
+                "L5"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-6",
+              "type": "segment",
+              "inputs": [
+                "R5",
+                "R6"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L6",
+            "R6",
+            "izquierda-6",
+            "derecha-6"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Arrancar la mitra"
+          },
+          "instruction": {
+            "es": "Dibuja los hombros y deja preparados los arranques de los arcos. Sitúa los extremos a ±12 mm del eje y 47 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L7",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R7",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-7",
+              "type": "segment",
+              "inputs": [
+                "L7",
+                "L6"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-7",
+              "type": "segment",
+              "inputs": [
+                "R6",
+                "R7"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L7",
+            "R7",
+            "izquierda-7",
+            "derecha-7"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Localizar los centros de la mitra"
+          },
+          "instruction": {
+            "es": "Marca los centros C₁ y C₂ en la horizontal que pasa por los hombros y el vértice P en el eje."
+          },
+          "hints": [
+            {
+              "es": "Los puntos (−18, 47), (0, 71) y su proyección horizontal forman un triángulo 18–24–30."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-CD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C₁"
+                }
+              ]
+            },
+            {
+              "id": "op-CI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "CI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C₂"
+                }
+              ]
+            },
+            {
+              "id": "op-P",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  71
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-centros",
+              "type": "line",
+              "inputs": [
+                "CD",
+                "CI"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-centros",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "CD",
+            "CI",
+            "P",
+            "eje-centros"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Trazar la mitad derecha de la mitra"
+          },
+          "instruction": {
+            "es": "Pincha en C₁ y lleva el arco de radio 30 mm desde el hombro derecho hasta P."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-mitra-derecha",
+              "type": "arc",
+              "inputs": [
+                "CD",
+                "R7",
+                "P"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "mitra-derecha",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "mitra-derecha"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Cerrar la mitra"
+          },
+          "instruction": {
+            "es": "Pincha en C₂ y continúa con el arco de radio 30 mm desde P hasta el hombro izquierdo."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-mitra-izquierda",
+              "type": "arc",
+              "inputs": [
+                "CI",
+                "P",
+                "L7"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "mitra-izquierda",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "mitra-izquierda"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Dibujar el corte del alfil"
+          },
+          "instruction": {
+            "es": "Desde la curva derecha, dibuja el corte oblicuo de (6, 65) a (0, 55)."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-I1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  6,
+                  65
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-I2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  55
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-corte-mitra",
+              "type": "segment",
+              "inputs": [
+                "I1",
+                "I2"
+              ],
+              "outputs": [
+                {
+                  "id": "corte-mitra",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "I1",
+            "I2",
+            "corte-mitra"
+          ]
+        }
+      ]
+    }
+  ]
+}

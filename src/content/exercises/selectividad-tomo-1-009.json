@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-009",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Trapecio isósceles inscrito con diagonales a 45°"
+    },
+    "category": "poligonos",
+    "difficulty": "intermedio",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 009",
+      "trapecio",
+      "ángulos",
+      "cuadrilátero inscrito"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "En la circunferencia dada, toma la cuerda AB como base mayor. Inscribe un trapecio isósceles cuyas diagonales formen 45° con AB. Determina el ángulo agudo que forman con la base menor."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.95
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -40,
+          -30
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          40,
+          -30
+        ],
+        "label": "B"
+      },
+      "base": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      },
+      "c": {
+        "type": "circle",
+        "role": "data",
+        "center": "O",
+        "radius": 50
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Fijar la primera dirección a 45°"
+          },
+          "instruction": {
+            "es": "Por A, traza una semirrecta de 45° respecto de AB que penetre en la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-Q1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  -14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-a",
+              "type": "ray",
+              "inputs": [
+                "A",
+                "Q1"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-a",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "Q1",
+            "diagonal-a"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Encontrar el vértice derecho"
+          },
+          "instruction": {
+            "es": "Marca D en el segundo corte de la semirrecta con la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D",
+                  "type": "point",
+                  "role": "result",
+                  "label": "D"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "D"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Fijar la dirección simétrica"
+          },
+          "instruction": {
+            "es": "Por B, traza la semirrecta de 45° respecto a BA hacia el interior de la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-Q2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24,
+                  -14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-b",
+              "type": "ray",
+              "inputs": [
+                "B",
+                "Q2"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-b",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "Q2",
+            "diagonal-b"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Encontrar el vértice izquierdo"
+          },
+          "instruction": {
+            "es": "Marca C en el otro corte con la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -30,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar la base menor"
+          },
+          "instruction": {
+            "es": "Une C con D. Comprueba que CD es paralela a AB y que mide 60 mm."
+          },
+          "operations": [
+            {
+              "id": "op-base-menor",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "base-menor",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "base-menor"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Cerrar los lados del trapecio"
+          },
+          "instruction": {
+            "es": "Une A con C y B con D. Ambos lados tienen la misma longitud por simetría."
+          },
+          "operations": [
+            {
+              "id": "op-lado-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-izquierdo",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-derecho",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-derecho",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "lado-izquierdo",
+            "lado-derecho"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Repasar las diagonales"
+          },
+          "instruction": {
+            "es": "Limita ambas diagonales a los vértices del trapecio."
+          },
+          "operations": [
+            {
+              "id": "op-diagonal-ad",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-ad",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-diagonal-bc",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "diagonal-bc",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "diagonal-ad",
+            "diagonal-bc"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Leer el ángulo con la base menor"
+          },
+          "instruction": {
+            "es": "Las bases son paralelas. El ángulo agudo que forma cada diagonal con CD también mide 45°."
+          },
+          "operations": [
+            {
+              "id": "op-angulo-superior",
+              "type": "label",
+              "inputs": [],
+              "params": {
+                "at": [
+                  5,
+                  46
+                ],
+                "text": "45° con CD"
+              },
+              "outputs": [
+                {
+                  "id": "angulo-superior",
+                  "type": "label",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "angulo-superior"
+          ]
+        }
+      ]
+    }
+  ]
+}

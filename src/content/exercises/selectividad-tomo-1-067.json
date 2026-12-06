@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-067",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Plano a 45° y lugar a distancia de la línea de tierra"
+    },
+    "category": "diedrico",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 067",
+      "plano",
+      "distancias",
+      "trazas",
+      "perfil"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Se da A con abscisa −25 mm, alejamiento 22 mm y cota 14 mm. Por A pasa un plano paralelo a la línea de tierra e inclinado 45° respecto al plano horizontal. Corta los cuadrantes I, II y IV. Dibuja sus trazas y representa las rectas del plano cuyos puntos distan 30 mm de la línea de tierra."
+    }
+  },
+  "canvas": {
+    "base": "ground-line",
+    "view": {
+      "center": [
+        39,
+        0
+      ],
+      "zoom": 0.8
+    },
+    "dihedral": {
+      "profile": true,
+      "show3d": true
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "d-point",
+        "role": "data",
+        "coords": [
+          -25,
+          22,
+          14
+        ],
+        "label": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Leer las proyecciones de A"
+          },
+          "instruction": {
+            "es": "Identifica el alzado, la planta y el perfil del punto dado."
+          },
+          "operations": [
+            {
+              "id": "op-B",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  25,
+                  22,
+                  14
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "B tiene la misma cota y alejamiento que A. AB es paralela a la línea de tierra."
+            }
+          ],
+          "highlight": [
+            "B"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Elegir la inclinación del plano en perfil"
+          },
+          "instruction": {
+            "es": "La sección del plano por un plano de perfil tiene pendiente −1 cuando la cota se expresa en función del alejamiento."
+          },
+          "operations": [
+            {
+              "id": "op-H",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  0,
+                  36,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-plano-p",
+              "type": "d-plane",
+              "inputs": [
+                "A",
+                "B",
+                "H"
+              ],
+              "outputs": [
+                {
+                  "id": "plano-p",
+                  "type": "d-plane",
+                  "role": "aux",
+                  "label": "P"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Como pasa por A, alejamiento + cota = 36 mm."
+            }
+          ],
+          "highlight": [
+            "H",
+            "plano-p"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Construir la traza horizontal"
+          },
+          "instruction": {
+            "es": "Haz cero la cota. El alejamiento queda en 36 mm y dibujas la traza horizontal en planta."
+          },
+          "operations": [
+            {
+              "id": "op-H1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-H2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-traza-horizontal",
+              "type": "line",
+              "inputs": [
+                "H1",
+                "H2"
+              ],
+              "outputs": [
+                {
+                  "id": "traza-horizontal",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "H1",
+            "H2",
+            "traza-horizontal"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Construir la traza vertical"
+          },
+          "instruction": {
+            "es": "Haz cero el alejamiento. La cota es 36 mm y la traza vertical se dibuja en alzado."
+          },
+          "operations": [
+            {
+              "id": "op-V1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "V1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-V2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "V2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-traza-vertical",
+              "type": "line",
+              "inputs": [
+                "V1",
+                "V2"
+              ],
+              "outputs": [
+                {
+                  "id": "traza-vertical",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "V1",
+            "V2",
+            "traza-vertical"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Reducir la distancia a un problema en perfil"
+          },
+          "instruction": {
+            "es": "En perfil, cruza la sección del plano con la circunferencia de radio 30 mm centrada en el origen del perfil."
+          },
+          "operations": [
+            {
+              "id": "op-OP",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  112,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "OP",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O″"
+                }
+              ]
+            },
+            {
+              "id": "op-P30",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  142,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P30",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-circunferencia-perfil",
+              "type": "circle",
+              "inputs": [
+                "OP",
+                "P30"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia-perfil",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-PH",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  148,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "PH",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-PV",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  112,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "PV",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-seccion-perfil",
+              "type": "segment",
+              "inputs": [
+                "PH",
+                "PV"
+              ],
+              "outputs": [
+                {
+                  "id": "seccion-perfil",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "La distancia a la línea de tierra se conserva en esta vista."
+            }
+          ],
+          "highlight": [
+            "OP",
+            "P30",
+            "circunferencia-perfil",
+            "PH",
+            "PV",
+            "seccion-perfil"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Proyectar la recta 1 del lugar"
+          },
+          "instruction": {
+            "es": "Traslada al alzado la cota 29,22 mm y a la planta el alejamiento 6,78 mm. Traza las dos proyecciones paralelas a la línea de tierra."
+          },
+          "operations": [
+            {
+              "id": "op-R1",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -30,
+                  6.775027839678176,
+                  29.224972160321826
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R1",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "R1"
+                }
+              ]
+            },
+            {
+              "id": "op-A1v",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  29.224972160321826
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A1v",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B1v",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  29.224972160321826
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B1v",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-alzado-1",
+              "type": "line",
+              "inputs": [
+                "A1v",
+                "B1v"
+              ],
+              "outputs": [
+                {
+                  "id": "alzado-1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-A1h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  -6.775027839678176
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A1h",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B1h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  -6.775027839678176
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B1h",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-planta-1",
+              "type": "line",
+              "inputs": [
+                "A1h",
+                "B1h"
+              ],
+              "outputs": [
+                {
+                  "id": "planta-1",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "R1",
+            "A1v",
+            "B1v",
+            "alzado-1",
+            "A1h",
+            "B1h",
+            "planta-1"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Proyectar la recta 2 del lugar"
+          },
+          "instruction": {
+            "es": "Traslada al alzado la cota 6,78 mm y a la planta el alejamiento 29,22 mm. Traza las dos proyecciones paralelas a la línea de tierra."
+          },
+          "operations": [
+            {
+              "id": "op-R2",
+              "type": "d-point",
+              "inputs": [],
+              "params": {
+                "coords": [
+                  -30,
+                  29.224972160321826,
+                  6.775027839678176
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R2",
+                  "type": "d-point",
+                  "role": "aux",
+                  "label": "R2"
+                }
+              ]
+            },
+            {
+              "id": "op-A2v",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  6.775027839678176
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A2v",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B2v",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  6.775027839678176
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B2v",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-alzado-2",
+              "type": "line",
+              "inputs": [
+                "A2v",
+                "B2v"
+              ],
+              "outputs": [
+                {
+                  "id": "alzado-2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-A2h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -40,
+                  -29.224972160321826
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A2h",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B2h",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  40,
+                  -29.224972160321826
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B2h",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-planta-2",
+              "type": "line",
+              "inputs": [
+                "A2h",
+                "B2h"
+              ],
+              "outputs": [
+                {
+                  "id": "planta-2",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "R2",
+            "A2v",
+            "B2v",
+            "alzado-2",
+            "A2h",
+            "B2h",
+            "planta-2"
+          ]
+        }
+      ]
+    }
+  ]
+}

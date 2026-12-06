@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LineStyleSchema } from './line-style'
 import { ConicSchema } from './conic'
+import { SpiralSchema } from './spiral'
 import { ClosedCurveSchema, CoordinateSchema, SegmentMarksSchema } from './annotations'
 
 const RoleSchema = z.enum(['data', 'aux', 'solution', 'result'])
@@ -79,6 +80,10 @@ const ConicEntitySchema = z.object({
   ...presentation, type: z.literal('conic'), role: RoleSchema, label: z.string().optional(), curve: ConicSchema,
 }).passthrough()
 
+const SpiralEntitySchema = z.object({
+  ...presentation, type: z.literal('spiral'), role: RoleSchema, label: z.string().optional(), curve: SpiralSchema,
+}).passthrough()
+
 const LabelSchema = z.object({
   ...presentation, type: z.literal('label'), role: RoleSchema, at: CoordinateSchema,
   text: z.string().trim().min(1).max(120),
@@ -98,13 +103,14 @@ export const EntitySchema = z.discriminatedUnion('type', [
   DihedralPointSchema,
   DihedralPlaneSchema,
   ConicEntitySchema,
+  SpiralEntitySchema,
   LabelSchema,
   ClosedCurveEntitySchema,
 ])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'label', 'closed-curve', 'parallel-segment', 'perpendicular-segment', 'parallel-line']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'parallel-segment', 'perpendicular-segment', 'parallel-line']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   branch: z.number().int().nonnegative().optional(),
@@ -113,7 +119,7 @@ export const OperationSchema = z.object({
     z.object({
       ...presentation,
       id: z.string(),
-      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'label', 'closed-curve']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
@@ -262,7 +268,7 @@ export function canDeleteEntity(project: Project, id: string): boolean {
 export function projectHasValidReferences(project: Project): boolean {
   const entities = project.scene.entities
   for (const entity of Object.values(entities)) {
-    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'label' || entity.type === 'closed-curve') continue
+    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'spiral' || entity.type === 'label' || entity.type === 'closed-curve') continue
     if (entity.type === 'd-plane') {
       if (new Set(entity.by.points).size !== 3 || entity.by.points.some((id) => !Object.hasOwn(entities, id) || entities[id].type !== 'd-point')) return false
       continue

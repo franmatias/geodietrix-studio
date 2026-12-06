@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-041",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse dada por el eje menor y un foco"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 041",
+      "elipse",
+      "semiejes",
+      "focos"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "El eje menor de una elipse une C(−32, 0) con D(32, 0). Uno de sus focos es F(0, 24). Halla el otro foco y los extremos del eje mayor. Dibuja la elipse. Las dimensiones están en milímetros."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.9
+    }
+  },
+  "scene": {
+    "entities": {
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -32,
+          0
+        ],
+        "label": "C"
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          32,
+          0
+        ],
+        "label": "D"
+      },
+      "F": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          24
+        ],
+        "label": "F"
+      },
+      "menor": {
+        "type": "segment",
+        "role": "data",
+        "from": "C",
+        "to": "D"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Hallar el centro"
+          },
+          "instruction": {
+            "es": "Biseca CD. Su punto medio O es el centro de la elipse."
+          },
+          "operations": [
+            {
+              "id": "op-O",
+              "type": "midpoint",
+              "inputs": [
+                "C",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "O"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Encontrar el segundo foco"
+          },
+          "instruction": {
+            "es": "Refleja F respecto a O y traza el eje mayor por los dos focos."
+          },
+          "operations": [
+            {
+              "id": "op-F2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "F′"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-focal",
+              "type": "line",
+              "inputs": [
+                "F",
+                "F2"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-focal",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "F2",
+            "eje-focal"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Medir el radio focal desde C"
+          },
+          "instruction": {
+            "es": "Traza CF. En C las dos distancias focales son iguales, así que cada una mide lo mismo que el semieje mayor."
+          },
+          "operations": [
+            {
+              "id": "op-hipotenusa",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "hipotenusa",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-cateto-focal",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "cateto-focal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "hipotenusa",
+            "cateto-focal"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar los extremos del eje mayor"
+          },
+          "instruction": {
+            "es": "Lleva la longitud del semieje mayor desde O en ambos sentidos."
+          },
+          "operations": [
+            {
+              "id": "op-A",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-B",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -40
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-mayor",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-mayor",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "A",
+            "B",
+            "eje-mayor"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar la elipse vertical"
+          },
+          "instruction": {
+            "es": "Usa un semieje vertical de 40 mm y otro horizontal de 32 mm."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 40,
+                "b": 32,
+                "angle": 1.5707963267948966
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "curva"
+          ]
+        }
+      ]
+    }
+  ]
+}

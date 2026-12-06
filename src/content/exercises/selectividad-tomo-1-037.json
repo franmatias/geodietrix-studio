@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-037",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Parábola por foco y vértice con tangente a cota dada"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 037",
+      "parábola",
+      "tangente",
+      "normal"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "En milímetros, el vértice de una parábola es V(0, 0) y su foco F(18, 0). Construye el eje, la directriz y la curva. Localiza el punto P situado 50 mm por encima del eje y construye su tangente y su normal."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        14,
+        0
+      ],
+      "zoom": 0.9
+    }
+  },
+  "scene": {
+    "entities": {
+      "F": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          18,
+          0
+        ],
+        "label": "F"
+      },
+      "V": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "V"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje"
+          },
+          "instruction": {
+            "es": "Traza la recta que pasa por el vértice V y el foco F."
+          },
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "V",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Construir la directriz"
+          },
+          "instruction": {
+            "es": "Refleja F respecto a V y levanta por D la perpendicular al eje."
+          },
+          "operations": [
+            {
+              "id": "op-D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-E",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-directriz",
+              "type": "line",
+              "inputs": [
+                "D",
+                "E"
+              ],
+              "outputs": [
+                {
+                  "id": "directriz",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "D",
+            "E",
+            "directriz"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Construir el primer par de puntos"
+          },
+          "instruction": {
+            "es": "Para una abscisa igual a la distancia focal, marca los puntos a ambos lados del eje usando la propiedad de equidistancia."
+          },
+          "operations": [
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-cuerda-focal",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "cuerda-focal",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "P1",
+            "P2",
+            "cuerda-focal"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Trazar la parábola"
+          },
+          "instruction": {
+            "es": "Dibuja la parábola por el vértice y los puntos anteriores. Su abertura se orienta hacia F."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "parabola",
+                "origin": [
+                  0,
+                  0
+                ],
+                "p": 18,
+                "extent": 56
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "curva"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Localizar P"
+          },
+          "instruction": {
+            "es": "Interseca la curva con la horizontal situada 50 mm por encima del eje."
+          },
+          "operations": [
+            {
+              "id": "op-P",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  34.72222222222222,
+                  50
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P",
+                  "type": "point",
+                  "role": "result",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-H",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  50
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-distancia-directriz",
+              "type": "segment",
+              "inputs": [
+                "H",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "distancia-directriz",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-distancia-foco",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "distancia-foco",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "P",
+            "H",
+            "distancia-directriz",
+            "distancia-foco"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Trazar la tangente"
+          },
+          "instruction": {
+            "es": "Usa la bisectriz del ángulo que forman los segmentos desde P hasta F y hasta el pie H de su perpendicular a la directriz."
+          },
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "H",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "P",
+                "M"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "M",
+            "tangente"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Trazar la normal"
+          },
+          "instruction": {
+            "es": "Por P, dibuja la perpendicular a la tangente."
+          },
+          "operations": [
+            {
+              "id": "op-N",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22.72222222222222,
+                  66.66666666666667
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "N",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-normal",
+              "type": "line",
+              "inputs": [
+                "P",
+                "N"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "N",
+            "normal"
+          ]
+        }
+      ]
+    }
+  ]
+}

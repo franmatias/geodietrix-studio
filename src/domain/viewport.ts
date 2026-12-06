@@ -2,6 +2,7 @@ import { circularArc, type GeometryBounds } from './geometry'
 import { getCircleRadius, type Coordinates, type Project } from './project'
 import { profileOrigin, projectDihedralPoint } from './dihedral'
 import { sampleConic } from './conic'
+import { sampleSpiral } from './spiral'
 
 export type Camera = { center: Coordinates; zoom: number }
 export type AxesMode = 'exercise' | 'none' | 'x' | 'y' | 'positive' | 'full'
@@ -74,6 +75,8 @@ export function centerCamera(camera: Camera, project: Project, showProfile = fal
       }
     } else if (entity.type === 'conic') {
       for (const branch of sampleConic(entity.curve)) branch.forEach(include)
+    } else if (entity.type === 'spiral') {
+      sampleSpiral(entity.curve).forEach(include)
     } else if (entity.type === 'circle') {
       const origin = point(entity.center)
       const radius = getCircleRadius(project, entity)

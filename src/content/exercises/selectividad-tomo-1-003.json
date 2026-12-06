@@ -1,0 +1,1624 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-003",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Reflexión y giro horario de una figura en F"
+    },
+    "category": "transformaciones",
+    "difficulty": "intermedio",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 003",
+      "simetría axial",
+      "giro",
+      "90 grados"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Refleja la figura en F respecto al eje oblicuo dado. Aplica después un giro horario de 90° a la figura reflejada, con centro en O. Incluye los dos contornos obtenidos."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        21,
+        -20
+      ],
+      "zoom": 0.74
+    }
+  },
+  "scene": {
+    "entities": {
+      "inicio-eje": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -50,
+          -25
+        ],
+        "label": ""
+      },
+      "fin-eje": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          50,
+          50
+        ],
+        "label": ""
+      },
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          -42
+        ],
+        "label": "O"
+      },
+      "eje": {
+        "type": "line",
+        "role": "data",
+        "from": "inicio-eje",
+        "to": "fin-eje"
+      },
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -45,
+          42
+        ],
+        "label": "A"
+      },
+      "original-1": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          42
+        ],
+        "label": "B"
+      },
+      "original-2": {
+        "type": "segment",
+        "role": "data",
+        "from": "B",
+        "to": "C"
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          34
+        ],
+        "label": "C"
+      },
+      "original-3": {
+        "type": "segment",
+        "role": "data",
+        "from": "C",
+        "to": "D"
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          34
+        ],
+        "label": "D"
+      },
+      "original-4": {
+        "type": "segment",
+        "role": "data",
+        "from": "D",
+        "to": "E"
+      },
+      "E": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          25
+        ],
+        "label": "E"
+      },
+      "original-5": {
+        "type": "segment",
+        "role": "data",
+        "from": "E",
+        "to": "F"
+      },
+      "F": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -14,
+          25
+        ],
+        "label": "F"
+      },
+      "original-6": {
+        "type": "segment",
+        "role": "data",
+        "from": "F",
+        "to": "G"
+      },
+      "G": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -14,
+          17
+        ],
+        "label": "G"
+      },
+      "original-7": {
+        "type": "segment",
+        "role": "data",
+        "from": "G",
+        "to": "H"
+      },
+      "H": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          17
+        ],
+        "label": "H"
+      },
+      "original-8": {
+        "type": "segment",
+        "role": "data",
+        "from": "H",
+        "to": "I"
+      },
+      "I": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -36,
+          -2
+        ],
+        "label": "I"
+      },
+      "original-9": {
+        "type": "segment",
+        "role": "data",
+        "from": "I",
+        "to": "J"
+      },
+      "J": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -45,
+          -2
+        ],
+        "label": "J"
+      },
+      "original-10": {
+        "type": "segment",
+        "role": "data",
+        "from": "J",
+        "to": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Reflejar los vértices A y B"
+          },
+          "instruction": {
+            "es": "Traza las perpendiculares al eje y lleva cada vértice a la misma distancia al otro lado."
+          },
+          "operations": [
+            {
+              "id": "op-A1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  15.719999999999999,
+                  -38.959999999999994
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-A",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "A1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-A",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24.959999999999994,
+                  -7.280000000000001
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-B",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "B1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-B",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "A1",
+            "mediatriz-A",
+            "B1",
+            "mediatriz-B"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Reflejar los vértices C y D"
+          },
+          "instruction": {
+            "es": "Traza las perpendiculares al eje y lleva cada vértice a la misma distancia al otro lado."
+          },
+          "operations": [
+            {
+              "id": "op-C1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  17.28,
+                  -5.040000000000006
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-C",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "C1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-C",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-D1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10.560000000000002,
+                  -28.08
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-D",
+              "type": "segment",
+              "inputs": [
+                "D",
+                "D1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-D",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C1",
+            "mediatriz-C",
+            "D1",
+            "mediatriz-D"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Reflejar los vértices E y F"
+          },
+          "instruction": {
+            "es": "Traza las perpendiculares al eje y lleva cada vértice a la misma distancia al otro lado."
+          },
+          "operations": [
+            {
+              "id": "op-E1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  1.9200000000000017,
+                  -25.560000000000002
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "E′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-E",
+              "type": "segment",
+              "inputs": [
+                "E",
+                "E1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-E",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-F1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  8.079999999999998,
+                  -4.439999999999998
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "F′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-F",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "F1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-F",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "E1",
+            "mediatriz-E",
+            "F1",
+            "mediatriz-F"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Reflejar los vértices G y H"
+          },
+          "instruction": {
+            "es": "Traza las perpendiculares al eje y lleva cada vértice a la misma distancia al otro lado."
+          },
+          "operations": [
+            {
+              "id": "op-G1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0.4000000000000057,
+                  -2.200000000000003
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "G1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "G′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-G",
+              "type": "segment",
+              "inputs": [
+                "G",
+                "G1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-G",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-H1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -5.759999999999998,
+                  -23.32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-H",
+              "type": "segment",
+              "inputs": [
+                "H",
+                "H1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-H",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "G1",
+            "mediatriz-G",
+            "H1",
+            "mediatriz-H"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Reflejar los vértices I y J"
+          },
+          "instruction": {
+            "es": "Traza las perpendiculares al eje y lleva cada vértice a la misma distancia al otro lado."
+          },
+          "operations": [
+            {
+              "id": "op-I1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  -18
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "I′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-I",
+              "type": "segment",
+              "inputs": [
+                "I",
+                "I1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-I",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-J1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -26.519999999999996,
+                  -26.64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "J1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J′"
+                }
+              ]
+            },
+            {
+              "id": "op-mediatriz-J",
+              "type": "segment",
+              "inputs": [
+                "J",
+                "J1"
+              ],
+              "outputs": [
+                {
+                  "id": "mediatriz-J",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "I1",
+            "mediatriz-I",
+            "J1",
+            "mediatriz-J"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Cerrar el contorno reflejado"
+          },
+          "instruction": {
+            "es": "Une los diez puntos reflejados en el mismo orden del contorno original."
+          },
+          "operations": [
+            {
+              "id": "op-reflejado-1",
+              "type": "segment",
+              "inputs": [
+                "A1",
+                "B1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-1",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-2",
+              "type": "segment",
+              "inputs": [
+                "B1",
+                "C1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-2",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-3",
+              "type": "segment",
+              "inputs": [
+                "C1",
+                "D1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-3",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-4",
+              "type": "segment",
+              "inputs": [
+                "D1",
+                "E1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-4",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-5",
+              "type": "segment",
+              "inputs": [
+                "E1",
+                "F1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-5",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-6",
+              "type": "segment",
+              "inputs": [
+                "F1",
+                "G1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-6",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-7",
+              "type": "segment",
+              "inputs": [
+                "G1",
+                "H1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-7",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-8",
+              "type": "segment",
+              "inputs": [
+                "H1",
+                "I1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-8",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-9",
+              "type": "segment",
+              "inputs": [
+                "I1",
+                "J1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-9",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            },
+            {
+              "id": "op-reflejado-10",
+              "type": "segment",
+              "inputs": [
+                "J1",
+                "A1"
+              ],
+              "outputs": [
+                {
+                  "id": "reflejado-10",
+                  "type": "segment",
+                  "role": "solution"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "reflejado-1",
+            "reflejado-2",
+            "reflejado-3",
+            "reflejado-4",
+            "reflejado-5",
+            "reflejado-6",
+            "reflejado-7",
+            "reflejado-8",
+            "reflejado-9",
+            "reflejado-10"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Girar los vértices A′ y B′"
+          },
+          "instruction": {
+            "es": "Gira los radios 90° en sentido horario alrededor de O y conserva su longitud."
+          },
+          "operations": [
+            {
+              "id": "op-radio-origen-A",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "A1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-A",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-A2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -8.959999999999994,
+                  -69.72
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-A",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "A2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-A",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-origen-B",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "B1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-B",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-B2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22.72,
+                  -78.96
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-B",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "B2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-B",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-origen-A",
+            "A2",
+            "radio-final-A",
+            "radio-origen-B",
+            "B2",
+            "radio-final-B"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Girar los vértices C′ y D′"
+          },
+          "instruction": {
+            "es": "Gira los radios 90° en sentido horario alrededor de O y conserva su longitud."
+          },
+          "operations": [
+            {
+              "id": "op-radio-origen-C",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-C",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-C2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  24.959999999999994,
+                  -71.28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-C",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-C",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-origen-D",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "D1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-D",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-D2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  1.9200000000000017,
+                  -64.56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-D",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "D2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-D",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-origen-C",
+            "C2",
+            "radio-final-C",
+            "radio-origen-D",
+            "D2",
+            "radio-final-D"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Girar los vértices E′ y F′"
+          },
+          "instruction": {
+            "es": "Gira los radios 90° en sentido horario alrededor de O y conserva su longitud."
+          },
+          "operations": [
+            {
+              "id": "op-radio-origen-E",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "E1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-E",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-E2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  4.439999999999998,
+                  -55.92
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "E″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-E",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "E2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-E",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-origen-F",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "F1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-F",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-F2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  25.560000000000002,
+                  -62.08
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "F2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "F″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-F",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "F2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-F",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-origen-E",
+            "E2",
+            "radio-final-E",
+            "radio-origen-F",
+            "F2",
+            "radio-final-F"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Girar los vértices G′ y H′"
+          },
+          "instruction": {
+            "es": "Gira los radios 90° en sentido horario alrededor de O y conserva su longitud."
+          },
+          "operations": [
+            {
+              "id": "op-radio-origen-G",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "G1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-G",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-G2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  27.799999999999997,
+                  -54.400000000000006
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "G2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "G″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-G",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "G2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-G",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-origen-H",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "H1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-H",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-H2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  6.68,
+                  -48.24
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-H",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "H2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-H",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-origen-G",
+            "G2",
+            "radio-final-G",
+            "radio-origen-H",
+            "H2",
+            "radio-final-H"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Girar los vértices I′ y J′"
+          },
+          "instruction": {
+            "es": "Gira los radios 90° en sentido horario alrededor de O y conserva su longitud."
+          },
+          "operations": [
+            {
+              "id": "op-radio-origen-I",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "I1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-I",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-I2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  -30
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "I″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-I",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "I2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-I",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-origen-J",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "J1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-origen-J",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-J2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  3.3599999999999994,
+                  -27.480000000000004
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "J2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J″"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-final-J",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "J2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-final-J",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-origen-I",
+            "I2",
+            "radio-final-I",
+            "radio-origen-J",
+            "J2",
+            "radio-final-J"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Cerrar el contorno girado"
+          },
+          "instruction": {
+            "es": "Une los vértices girados en el orden de la figura reflejada."
+          },
+          "operations": [
+            {
+              "id": "op-girado-1",
+              "type": "segment",
+              "inputs": [
+                "A2",
+                "B2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-2",
+              "type": "segment",
+              "inputs": [
+                "B2",
+                "C2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-3",
+              "type": "segment",
+              "inputs": [
+                "C2",
+                "D2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-4",
+              "type": "segment",
+              "inputs": [
+                "D2",
+                "E2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-5",
+              "type": "segment",
+              "inputs": [
+                "E2",
+                "F2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-6",
+              "type": "segment",
+              "inputs": [
+                "F2",
+                "G2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-7",
+              "type": "segment",
+              "inputs": [
+                "G2",
+                "H2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-8",
+              "type": "segment",
+              "inputs": [
+                "H2",
+                "I2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-8",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-9",
+              "type": "segment",
+              "inputs": [
+                "I2",
+                "J2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-9",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-girado-10",
+              "type": "segment",
+              "inputs": [
+                "J2",
+                "A2"
+              ],
+              "outputs": [
+                {
+                  "id": "girado-10",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "girado-1",
+            "girado-2",
+            "girado-3",
+            "girado-4",
+            "girado-5",
+            "girado-6",
+            "girado-7",
+            "girado-8",
+            "girado-9",
+            "girado-10"
+          ]
+        }
+      ]
+    }
+  ]
+}

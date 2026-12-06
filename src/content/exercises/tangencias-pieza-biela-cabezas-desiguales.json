@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 1,
+  "id": "tangencias-pieza-biela-cabezas-desiguales",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Biela con cabezas desiguales y dos taladros"
+    },
+    "category": "tangencias",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "difficulty": "avanzado",
+    "tags": [
+      "tangencias",
+      "pieza",
+      "enlaces",
+      "biela",
+      "tangentes exteriores comunes",
+      "radios desiguales",
+      "taladros"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la vista frontal de una biela plana. Sus centros O y C distan 60 mm. Las cabezas exteriores tienen radios R20 y R12, unidas por sus dos tangentes exteriores comunes. Añade dos taladros concéntricos de Ø12 y Ø8, respectivamente."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -30,
+          0
+        ],
+        "label": "O"
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          30,
+          0
+        ],
+        "label": "C"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Unir los centros"
+          },
+          "instruction": {
+            "es": "Traza OC como eje longitudinal de la biela."
+          },
+          "hints": [
+            {
+              "es": "El perfil y los taladros son simétricos respecto de OC."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Hallar las direcciones normales"
+          },
+          "instruction": {
+            "es": "Reduce la cabeza mayor en 12 mm. La circunferencia de radio 8 mm centrada en O corta a la de diámetro OC en K y J."
+          },
+          "hints": [
+            {
+              "es": "Al desplazar las tangentes hacia dentro 12 mm, ambas pasan por C."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-R",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "R"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-reducido",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "R"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-reducido",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "O",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-circunferencia-oc",
+              "type": "circle",
+              "inputs": [
+                "M",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia-oc",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-K",
+              "type": "intersect",
+              "inputs": [
+                "radio-reducido",
+                "circunferencia-oc"
+              ],
+              "outputs": [
+                {
+                  "id": "K",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K"
+                }
+              ],
+              "branch": 0
+            },
+            {
+              "id": "op-J",
+              "type": "intersect",
+              "inputs": [
+                "radio-reducido",
+                "circunferencia-oc"
+              ],
+              "outputs": [
+                {
+                  "id": "J",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J"
+                }
+              ],
+              "branch": 1
+            },
+            {
+              "id": "op-normal-K",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "K"
+              ],
+              "outputs": [
+                {
+                  "id": "normal-K",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-normal-J",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "J"
+              ],
+              "outputs": [
+                {
+                  "id": "normal-J",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "R",
+            "radio-reducido",
+            "M",
+            "circunferencia-oc",
+            "K",
+            "J",
+            "normal-K",
+            "normal-J"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Localizar los contactos de la cabeza mayor"
+          },
+          "instruction": {
+            "es": "Sobre las semirrectas OK y OJ marca T y V a 20 mm de O."
+          },
+          "hints": [
+            {
+              "es": "Ambos puntos quedan en la circunferencia exterior mayor."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-T",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -27.33333333,
+                  19.821425
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T"
+                }
+              ]
+            },
+            {
+              "id": "op-V",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -27.33333333,
+                  -19.821425
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "V",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "V"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-T",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "T"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-T",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-V",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "V"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-V",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T",
+            "V",
+            "radio-T",
+            "radio-V"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Localizar los contactos de la cabeza menor"
+          },
+          "instruction": {
+            "es": "Por C traza las paralelas a OK y OJ, y marca U y W a 12 mm de C en los mismos sentidos."
+          },
+          "hints": [
+            {
+              "es": "CU es paralelo a OT. CW es paralelo a OV."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-U",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  31.6,
+                  11.892855
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "U",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "U"
+                }
+              ]
+            },
+            {
+              "id": "op-W",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  31.6,
+                  -11.892855
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "W",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "W"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-U",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "U"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-U",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-W",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "W"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-W",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "U",
+            "W",
+            "radio-U",
+            "radio-W"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar la tangente superior"
+          },
+          "instruction": {
+            "es": "Une T y U para formar el límite superior del cuerpo."
+          },
+          "hints": [
+            {
+              "es": "TU es perpendicular a OT y a CU."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-superior",
+              "type": "segment",
+              "inputs": [
+                "T",
+                "U"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-superior",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-superior"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Cerrar la cabeza menor"
+          },
+          "instruction": {
+            "es": "Dibuja el arco horario de U a W con centro C, por el extremo derecho de la biela."
+          },
+          "hints": [
+            {
+              "es": "El arco que mira hacia O quedaría dentro del cuerpo."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-cabeza-menor",
+              "type": "arc",
+              "inputs": [
+                "C",
+                "U",
+                "W"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-menor",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "cabeza-menor"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Dibujar la tangente inferior"
+          },
+          "instruction": {
+            "es": "Une W y V para formar el límite inferior del cuerpo."
+          },
+          "hints": [
+            {
+              "es": "Es el reflejo del tramo TU respecto del eje OC."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-inferior",
+              "type": "segment",
+              "inputs": [
+                "W",
+                "V"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-inferior",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-inferior"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Cerrar la cabeza mayor"
+          },
+          "instruction": {
+            "es": "Dibuja el arco horario de V a T con centro O, por el extremo izquierdo de la biela."
+          },
+          "hints": [
+            {
+              "es": "El arco exterior de la cabeza mayor supera 180°."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-cabeza-mayor",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "V",
+                "T"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-mayor",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "cabeza-mayor"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Preparar los taladros"
+          },
+          "instruction": {
+            "es": "Sobre OC marca G a 6 mm de O y H a 4 mm de C, ambos hacia la derecha."
+          },
+          "hints": [
+            {
+              "es": "El radio de cada taladro es la mitad de su diámetro."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-G",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -24,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "G",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "G"
+                }
+              ]
+            },
+            {
+              "id": "op-H",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  34,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "G",
+            "H"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Dibujar el taladro mayor"
+          },
+          "instruction": {
+            "es": "Traza la circunferencia con centro O y radio OG."
+          },
+          "hints": [
+            {
+              "es": "Su diámetro debe ser 12 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-taladro-mayor",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "G"
+              ],
+              "outputs": [
+                {
+                  "id": "taladro-mayor",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "taladro-mayor"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Dibujar el taladro menor"
+          },
+          "instruction": {
+            "es": "Traza la circunferencia con centro C y radio CH."
+          },
+          "hints": [
+            {
+              "es": "Su diámetro debe ser 8 mm."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-taladro-menor",
+              "type": "circle",
+              "inputs": [
+                "C",
+                "H"
+              ],
+              "outputs": [
+                {
+                  "id": "taladro-menor",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "taladro-menor"
+          ]
+        }
+      ]
+    }
+  ]
+}

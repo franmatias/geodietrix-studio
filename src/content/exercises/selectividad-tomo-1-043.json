@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-043",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Elipse por dos focos y un punto con tangente"
+    },
+    "category": "conicas",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 043",
+      "elipse",
+      "radios focales",
+      "tangente"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "En milímetros, toma F(−27; 0), F′(27; 0) y P(36; 21,6). Determina los ejes de la elipse que pasa por P, dibuja la curva y traza su tangente en P."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0.9
+    }
+  },
+  "scene": {
+    "entities": {
+      "F": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -27,
+          0
+        ],
+        "label": "F"
+      },
+      "F2": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          27,
+          0
+        ],
+        "label": "F′"
+      },
+      "P": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          36,
+          21.6
+        ],
+        "label": "P"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Localizar el centro"
+          },
+          "instruction": {
+            "es": "Traza el eje focal y biseca FF′ para obtener O."
+          },
+          "operations": [
+            {
+              "id": "op-eje-focal",
+              "type": "line",
+              "inputs": [
+                "F",
+                "F2"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-focal",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-O",
+              "type": "midpoint",
+              "inputs": [
+                "F",
+                "F2"
+              ],
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "eje-focal",
+            "O"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Obtener el eje mayor"
+          },
+          "instruction": {
+            "es": "Traza los radios focales de P. Miden 66,6 mm y 23,4 mm. Su suma es la longitud del eje mayor."
+          },
+          "operations": [
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "F2",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-1",
+            "radio-2"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Marcar los extremos del eje mayor"
+          },
+          "instruction": {
+            "es": "Lleva la longitud del semieje mayor desde O en ambos sentidos."
+          },
+          "operations": [
+            {
+              "id": "op-A",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  45,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "A",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-B",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -45,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-mayor",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-mayor",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "A",
+            "B",
+            "eje-mayor"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar los extremos del eje menor"
+          },
+          "instruction": {
+            "es": "Sobre la perpendicular por O, lleva la longitud del otro semieje en ambos sentidos."
+          },
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -36
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "D"
+                }
+              ]
+            },
+            {
+              "id": "op-eje-menor",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "eje-menor",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C",
+            "D",
+            "eje-menor"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar la elipse"
+          },
+          "instruction": {
+            "es": "Traza la elipse con semiejes de 45 y 36 mm."
+          },
+          "operations": [
+            {
+              "id": "op-curva",
+              "type": "conic",
+              "inputs": [],
+              "params": {
+                "kind": "ellipse",
+                "origin": [
+                  0,
+                  0
+                ],
+                "a": 45,
+                "b": 36
+              },
+              "outputs": [
+                {
+                  "id": "curva",
+                  "type": "conic",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "curva"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Construir la normal en P"
+          },
+          "instruction": {
+            "es": "Encuentra la bisectriz interior de los radios focales que llegan a P."
+          },
+          "operations": [
+            {
+              "id": "op-N",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  20,
+                  6.6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "N",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-normal",
+              "type": "line",
+              "inputs": [
+                "P",
+                "N"
+              ],
+              "outputs": [
+                {
+                  "id": "normal",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "N",
+            "normal"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Trazar la tangente"
+          },
+          "instruction": {
+            "es": "Dibuja la perpendicular a la normal que pasa por P."
+          },
+          "operations": [
+            {
+              "id": "op-T",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  51,
+                  5.6
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente",
+              "type": "line",
+              "inputs": [
+                "P",
+                "T"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente",
+                  "type": "line",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "T",
+            "tangente"
+          ]
+        }
+      ]
+    }
+  ]
+}

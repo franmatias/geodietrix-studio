@@ -3,6 +3,7 @@ import { ExerciseSchema, getExerciseSolutionState } from './exercise'
 import { dihedralQuadrant, projectDihedralPoint } from './dihedral'
 import { resolvePlane } from './dihedral-plane'
 import { circularArc } from './geometry'
+import { sampleSpiral } from './spiral'
 import type { Coordinates, Entity, SpatialCoordinates } from './project'
 
 const addedIds = [
@@ -69,6 +70,262 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('cierra la botella y la cuchara con arcos de los radios pedidos y transiciones tangentes', () => {
+    const fixtures = [
+      ['011', [2.5, 2.5, 10, 10, 12, 12, 30, 30]],
+      ['013', [10, 10, 12, 45 - 22.5 * Math.SQRT2, 22.5, 22.5, 45, 45]],
+    ] as const
+    type Edge = Extract<Entity, { type: 'arc' | 'segment' }>
+    for (const [number, expectedRadii] of fixtures) {
+      const id = `selectividad-tomo-1-${number}`
+      const item = exercise(id)
+      expect(item.meta.category).toBe('tangencias')
+      expect(item.solutions[0].steps.length).toBeGreaterThan(10)
+      const entities = solution(id)
+      const edges = Object.entries(entities).flatMap(([key, entity]) =>
+        entity.role === 'result' && !key.startsWith('junta-') && (entity.type === 'arc' || entity.type === 'segment') ? [entity] : [])
+      const outgoing = new Map(edges.map(edge => [edge.from, edge]))
+      const radii: number[] = []
+      const tangent = (edge: Edge, at: string): Coordinates => {
+        if (edge.type === 'segment') {
+          const [sx, sy] = point(entities, edge.from)
+          const [ex, ey] = point(entities, edge.to)
+          return [ex - sx, ey - sy]
+        }
+        const [cx, cy] = point(entities, edge.center)
+        const [px, py] = point(entities, at)
+        const sign = edge.ccw ? 1 : -1
+        return [-sign * (py - cy), sign * (px - cx)]
+      }
+      const first = edges[0].from
+      let end = first
+      for (let i = 0; i < edges.length; i++) {
+        const edge = outgoing.get(end)
+        if (!edge) throw new Error(`El perfil de la lámina ${number} no es continuo`)
+        const start = point(entities, edge.from)
+        const target = point(entities, edge.to)
+        if (edge.type === 'arc') {
+          const center = point(entities, edge.center)
+          const radius = distance(center, start)
+          expect(distance(center, target)).toBeCloseTo(radius, 8)
+          expect(circularArc(center, start, target, edge.ccw)).not.toBeNull()
+          radii.push(radius)
+        }
+        // The bottle's projecting rim meets the neck at two intentional corners.
+        if (number !== '011' || !edge.to.startsWith('Boca')) {
+          const next = edge.to === first ? edges[0] : outgoing.get(edge.to)
+          if (!next) throw new Error(`La lámina ${number} tiene un enlace abierto`)
+          const [ax, ay] = tangent(edge, edge.to)
+          const [bx, by] = tangent(next, edge.to)
+          expect(ax * by - ay * bx).toBeCloseTo(0, 7)
+          expect(ax * bx + ay * by).toBeGreaterThan(0)
+        }
+        outgoing.delete(end)
+        end = edge.to
+      }
+      expect(end).toBe(first)
+      expect(radii.sort((a, b) => a - b)).toHaveLength(expectedRadii.length)
+      radii.forEach((radius, index) => expect(radius).toBeCloseTo(expectedRadii[index], 8))
+    }
+  })
+
+  it('resuelve las tangentes de Selectividad en puntos pertenecientes a sus cónicas', () => {
+    for (const number of ['035', '037', '043', '045']) {
+      const entities = solution(`selectividad-tomo-1-${number}`)
+      const curve = entities.curva
+      const tangent = entities.tangente
+      const normal = entities.normal
+      if (curve?.type !== 'conic' || tangent?.type !== 'line' || normal?.type !== 'line') {
+        throw new Error(`La lámina ${number} no contiene la curva y sus rectas`)
+      }
+      const [x, y] = point(entities, 'P')
+      const [tx, ty] = point(entities, tangent.to)
+      const [nx, ny] = point(entities, normal.to)
+      const params = curve.curve
+      const factor = params.kind === 'hyperbola' ? -1 : 1
+      const [level, gx, gy] = params.kind === 'parabola'
+        ? [y ** 2 / (4 * params.p * x), -2 * params.p, y]
+        : [x ** 2 / params.a ** 2 + factor * y ** 2 / params.b ** 2, x / params.a ** 2, factor * y / params.b ** 2]
+      expect(level).toBeCloseTo(1, 8)
+      expect(gx * (tx - x) + gy * (ty - y)).toBeCloseTo(0, 8)
+      expect((nx - x) * (ty - y) - (ny - y) * (tx - x)).not.toBeCloseTo(0)
+      expect((nx - x) * (tx - x) + (ny - y) * (ty - y)).toBeCloseTo(0, 8)
+    }
+  })
+
+  it('cierra un contorno continuo para cada una de las seis piezas de ajedrez', () => {
+    const pieces = ['peon', 'torre', 'alfil', 'dama', 'rey', 'caballo']
+    const details = new Set(['junta-cornisa', 'corte-mitra'])
+    for (const piece of pieces) {
+      const id = `ajedrez-${piece}`
+      const item = exercise(id)
+      expect(item.meta.category).toBe('ajedrez')
+      expect(item.solutions[0].steps.length).toBeGreaterThan(10)
+      const entities = solution(id)
+      const edges = Object.entries(entities).flatMap(([key, entity]) =>
+        entity.role === 'result' && !details.has(key) && (entity.type === 'arc' || entity.type === 'segment') ? [entity] : [])
+      const next = new Map(edges.map(({ from, to }) => [from, to]))
+      expect(next.size).toBe(edges.length)
+      const first = edges[0].from
+      let end = first
+      for (let i = 0; i < edges.length; i++) {
+        expect(next.has(end)).toBe(true)
+        const from = end
+        end = next.get(from)!
+        next.delete(from)
+      }
+      expect(end).toBe(first)
+      for (const edge of edges) {
+        const start = point(entities, edge.from)
+        const end = point(entities, edge.to)
+        expect(distance(start, end)).toBeGreaterThan(0)
+        if (edge.type === 'arc') {
+          const center = point(entities, edge.center)
+          expect(distance(center, start)).toBeCloseTo(distance(center, end), 8)
+          expect(circularArc(center, start, end, edge.ccw)).not.toBeNull()
+        }
+      }
+    }
+  })
+
+  it('construye las barras del euro y enlaza los dos lóbulos tangentes del dólar', () => {
+    const euro = solution('simbolo-euro-compas')
+    for (const [id, y, width] of [['barra-superior', 5, 48], ['barra-inferior', -5, 44]] as const) {
+      const bar = euro[id]
+      if (bar?.type !== 'segment') throw new Error(`Falta la barra ${id}`)
+      const start = point(euro, bar.from)
+      const end = point(euro, bar.to)
+      expect(start[1]).toBe(y)
+      expect(end[1]).toBe(y)
+      expect(end[0] - start[0]).toBe(width)
+    }
+    const dollar = solution('simbolo-dolar-arcos')
+    const top = dollar['arco-l-o']
+    const bottom = dollar['arco-o-r']
+    if (top?.type !== 'arc' || bottom?.type !== 'arc') throw new Error('Faltan los arcos del dólar')
+    expect(top.to).toBe(bottom.from)
+    expect(top.ccw).toBe(true)
+    expect(bottom.ccw).toBe(false)
+    const [x, y] = point(dollar, top.to)
+    expect(point(dollar, top.center)).toEqual([x, y + 20])
+    expect(point(dollar, bottom.center)).toEqual([x, y - 20])
+    const bar = dollar['barra-vertical']
+    if (bar?.type !== 'segment') throw new Error('Falta la barra del dólar')
+    expect(point(dollar, bar.from)).toEqual([x, y - 47])
+    expect(point(dollar, bar.to)).toEqual([x, y + 47])
+  })
+
+  it('construye la voluta, el óvalo y el ovoide con arcos tangentes', () => {
+    const profiles = [
+      ['curvas-voluta-dos-centros', false, [10, 20, 30, 40, 50]],
+      ['curvas-ovalo-cuatro-centros', true, [40, 10, 40, 10]],
+      ['curvas-ovoide-desde-eje-menor', true, [18, 36, 36 - 18 * Math.SQRT2, 36]],
+    ] as const
+    for (const [id, closed, radii] of profiles) {
+      const item = exercise(id)
+      expect(item.meta.category).toBe('curvas')
+      expect(item.solutions[0].steps.length).toBeGreaterThan(10)
+      const entities = solution(id)
+      const arcs = Object.values(entities).filter((entity): entity is Extract<Entity, { type: 'arc' }> =>
+        entity.type === 'arc' && entity.role === 'result')
+      expect(arcs).toHaveLength(radii.length)
+      for (const [index, arc] of arcs.entries()) {
+        const [center, start, end] = [arc.center, arc.from, arc.to].map(key => point(entities, key))
+        expect(circularArc(center, start, end, arc.ccw)).not.toBeNull()
+        expect(distance(center, start)).toBeCloseTo(radii[index], 8)
+        expect(distance(center, end)).toBeCloseTo(radii[index], 8)
+        const next = arcs[index + 1] ?? (closed ? arcs[0] : undefined)
+        if (!next) continue
+        expect(arc.to).toBe(next.from)
+        const nextCenter = point(entities, next.center)
+        const nextRadius = radii[(index + 1) % arcs.length]
+        const currentDirection = arc.ccw ? 1 : -1
+        const nextDirection = next.ccw ? 1 : -1
+        expect(currentDirection * (end[0] - center[0]) / radii[index])
+          .toBeCloseTo(nextDirection * (end[0] - nextCenter[0]) / nextRadius, 8)
+        expect(currentDirection * (end[1] - center[1]) / radii[index])
+          .toBeCloseTo(nextDirection * (end[1] - nextCenter[1]) / nextRadius, 8)
+      }
+      if (!closed) expect(arcs.at(-1)?.to).not.toBe(arcs[0].from)
+    }
+  })
+
+  it('reproduce ambas espirales pasando por sus referencias cada 90 grados', () => {
+    const phi = (1 + Math.sqrt(5)) / 2
+    const spirals = [
+      ['curvas-espiral-arquimedes-dos-vueltas', 'archimedean', 8, (quarter: number) => 7 * quarter],
+      ['curvas-espiral-aurea-seis-cuadrantes', 'golden', 6, (quarter: number) => 4 * phi ** quarter],
+    ] as const
+    for (const [id, kind, quarters, radius] of spirals) {
+      const item = exercise(id)
+      const steps = item.solutions[0].steps.length
+      expect(item.meta.category).toBe('curvas')
+      expect(steps).toBeGreaterThan(10)
+      expect(getExerciseSolutionState(item, steps - 1).scene.entities.espiral).toBeUndefined()
+      const entities = getExerciseSolutionState(item, steps - 1, undefined, 1).scene.entities
+      const spiral = entities.espiral
+      if (spiral?.type !== 'spiral') throw new Error('Falta el trazado de la espiral')
+      expect(spiral.curve.kind).toBe(kind)
+      const samples = sampleSpiral(spiral.curve)
+      for (let quarter = 0; quarter <= quarters; quarter++) {
+        const sample = samples[quarter * (samples.length - 1) / quarters]
+        const target = point(entities, quarter === 0 && kind === 'archimedean' ? 'O' : `P${quarter}`)
+        expect(distance(sample, target)).toBeCloseTo(0, 8)
+        expect(distance(sample, spiral.curve.origin)).toBeCloseTo(radius(quarter), 8)
+      }
+    }
+  })
+
+  it('cierra los perfiles de las cinco piezas y enlaza cada arco con sus rectas tangentes', () => {
+    const pieces = [
+      ['tangencias-pieza-placa-cuatro-radios', 1, [6, 8, 12, 14]],
+      ['tangencias-pieza-corredera-ranura', 2, [10, 10]],
+      ['tangencias-pieza-escuadra-radio-interior', 1, [5, 5, 12]],
+      ['tangencias-pieza-biela-cabezas-desiguales', 1, [12, 20]],
+      ['tangencias-pieza-mordaza-trapezoidal', 1, [7, 7, 12, 12]],
+    ] as const
+    for (const [id, loopCount, expectedRadii] of pieces) {
+      const item = exercise(id)
+      expect(item.meta.category).toBe('tangencias')
+      expect(item.solutions[0].steps.length).toBeGreaterThan(10)
+      const entities = solution(id)
+      const edges = Object.values(entities).filter((entity): entity is Extract<Entity, { type: 'arc' | 'segment' }> =>
+        entity.role === 'result' && (entity.type === 'arc' || entity.type === 'segment'))
+      const outgoing = new Map(edges.map(edge => [edge.from, edge]))
+      const incoming = new Map(edges.map(edge => [edge.to, edge]))
+      expect(outgoing.size).toBe(edges.length)
+      expect(incoming.size).toBe(edges.length)
+      expect(new Set(outgoing.keys())).toEqual(new Set(incoming.keys()))
+      let loops = 0
+      const remaining = new Set(outgoing.keys())
+      while (remaining.size) {
+        let next = remaining.values().next().value!
+        while (remaining.delete(next)) next = outgoing.get(next)!.to
+        loops++
+      }
+      expect(loops).toBe(loopCount)
+
+      const radii: number[] = []
+      for (const edge of edges) {
+        if (edge.type !== 'arc') continue
+        const [center, start, end] = [edge.center, edge.from, edge.to].map(key => point(entities, key))
+        const arc = circularArc(center, start, end, edge.ccw)
+        expect(arc).not.toBeNull()
+        expect(distance(center, start)).toBeCloseTo(distance(center, end), 6)
+        radii.push(Math.round(arc!.radius))
+        for (const [neighbor, endpoint] of [[incoming.get(edge.from), start], [outgoing.get(edge.to), end]] as const) {
+          expect(neighbor?.type).toBe('segment')
+          const [a, b] = [neighbor!.from, neighbor!.to].map(key => point(entities, key))
+          expect((endpoint[0] - center[0]) * (b[0] - a[0]) + (endpoint[1] - center[1]) * (b[1] - a[1])).toBeCloseTo(0, 5)
+        }
+      }
+      expect(radii.sort((a, b) => a - b)).toEqual([...expectedRadii])
+    }
+    const biela = solution('tangencias-pieza-biela-cabezas-desiguales')
+    expect(distance(point(biela, 'O'), point(biela, 'G'))).toBe(6)
+    expect(distance(point(biela, 'C'), point(biela, 'H'))).toBe(4)
+  })
+
   it('contiene cinco ejercicios largos por categoría con una construcción reproducible en cada paso', () => {
     const counts = new Map<string, number>()
     for (const file of Object.values(exerciseFiles)) {

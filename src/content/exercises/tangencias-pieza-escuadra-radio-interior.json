@@ -1,0 +1,1041 @@
+{
+  "schemaVersion": 1,
+  "id": "tangencias-pieza-escuadra-radio-interior",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Escuadra en L con enlace interior"
+    },
+    "category": "tangencias",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "difficulty": "intermedio",
+    "tags": [
+      "tangencias",
+      "pieza",
+      "enlaces",
+      "radio interior",
+      "radio exterior",
+      "escuadra"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja una escuadra de 84 × 64 mm. El brazo vertical mide 30 mm de ancho y el horizontal 24 mm de alto. Aplica R12 en el vértice entrante D y R5 en los extremos convexos C y E. Deja vivas las demás esquinas."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -42,
+          -32
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          42,
+          -32
+        ],
+        "label": "B"
+      },
+      "C": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          42,
+          -8
+        ],
+        "label": "C"
+      },
+      "D": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          -8
+        ],
+        "label": "D"
+      },
+      "E": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12,
+          32
+        ],
+        "label": "E"
+      },
+      "F": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -42,
+          32
+        ],
+        "label": "F"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Preparar el lado AB"
+          },
+          "instruction": {
+            "es": "Traza el lado AB del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-A",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-A",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-A"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Preparar el lado BC"
+          },
+          "instruction": {
+            "es": "Traza el lado BC del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-B",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-B",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-B"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Preparar el lado CD"
+          },
+          "instruction": {
+            "es": "Traza el lado CD del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-C",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "D"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-C",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-C"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Preparar el lado DE"
+          },
+          "instruction": {
+            "es": "Traza el lado DE del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-D",
+              "type": "segment",
+              "inputs": [
+                "D",
+                "E"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-D",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-D"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Preparar el lado EF"
+          },
+          "instruction": {
+            "es": "Traza el lado EF del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-E",
+              "type": "segment",
+              "inputs": [
+                "E",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-E",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-E"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Preparar el lado FA"
+          },
+          "instruction": {
+            "es": "Traza el lado FA del perfil de referencia con línea auxiliar."
+          },
+          "hints": [
+            {
+              "es": "En el contorno final solo se repasa el tramo que quede entre los enlaces."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-guia-F",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "guia-F",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "guia-F"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Localizar el centro en C"
+          },
+          "instruction": {
+            "es": "A distancia 5 mm de cada lado incidente, traza sendas paralelas hacia el interior de la pieza. Su intersección es OC."
+          },
+          "hints": [
+            {
+              "es": "Elige la intersección próxima al vértice que se redondea."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-OC",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  37,
+                  -13
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "OC",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "OC"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "OC"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Situar las tangencias en C"
+          },
+          "instruction": {
+            "es": "Desde OC baja las perpendiculares a los dos lados de C y marca sus pies."
+          },
+          "hints": [
+            {
+              "es": "El radio de enlace es perpendicular al lado en cada punto de contacto."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-C1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  42,
+                  -13
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TC1"
+                }
+              ]
+            },
+            {
+              "id": "op-C2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  37,
+                  -8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TC2"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-C1",
+              "type": "segment",
+              "inputs": [
+                "OC",
+                "C1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-C1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-C2",
+              "type": "segment",
+              "inputs": [
+                "OC",
+                "C2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-C2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "C1",
+            "C2",
+            "radio-C1",
+            "radio-C2"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Localizar el centro en D"
+          },
+          "instruction": {
+            "es": "A distancia 12 mm de cada lado incidente, traza sendas paralelas hacia el hueco, fuera de la pieza. Su intersección es OD."
+          },
+          "hints": [
+            {
+              "es": "Elige la intersección próxima al vértice que se redondea."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-OD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  4
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "OD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "OD"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "OD"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Situar las tangencias en D"
+          },
+          "instruction": {
+            "es": "Desde OD baja las perpendiculares a los dos lados de D y marca sus pies."
+          },
+          "hints": [
+            {
+              "es": "El radio de enlace es perpendicular al lado en cada punto de contacto."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-D1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TD1"
+                }
+              ]
+            },
+            {
+              "id": "op-D2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  4
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "D2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TD2"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-D1",
+              "type": "segment",
+              "inputs": [
+                "OD",
+                "D1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-D1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-D2",
+              "type": "segment",
+              "inputs": [
+                "OD",
+                "D2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-D2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "D1",
+            "D2",
+            "radio-D1",
+            "radio-D2"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Localizar el centro en E"
+          },
+          "instruction": {
+            "es": "A distancia 5 mm de cada lado incidente, traza sendas paralelas hacia el interior de la pieza. Su intersección es OE."
+          },
+          "hints": [
+            {
+              "es": "Elige la intersección próxima al vértice que se redondea."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-OE",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17,
+                  27
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "OE",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "OE"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "OE"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Situar las tangencias en E"
+          },
+          "instruction": {
+            "es": "Desde OE baja las perpendiculares a los dos lados de E y marca sus pies."
+          },
+          "hints": [
+            {
+              "es": "El radio de enlace es perpendicular al lado en cada punto de contacto."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-E1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  27
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TE1"
+                }
+              ]
+            },
+            {
+              "id": "op-E2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17,
+                  32
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "E2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "TE2"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-E1",
+              "type": "segment",
+              "inputs": [
+                "OE",
+                "E1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-E1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-E2",
+              "type": "segment",
+              "inputs": [
+                "OE",
+                "E2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-E2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "E1",
+            "E2",
+            "radio-E1",
+            "radio-E2"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Completar el tramo recto AB"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de AB comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-A",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-A",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-A"
+          ]
+        },
+        {
+          "id": "paso-14",
+          "order": 14,
+          "title": {
+            "es": "Completar el tramo recto BC"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de BC comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-B",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "C1"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-B",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-B"
+          ]
+        },
+        {
+          "id": "paso-15",
+          "order": 15,
+          "title": {
+            "es": "Redondear C"
+          },
+          "instruction": {
+            "es": "Traza el arco menor de radio 5 mm entre los dos contactos de C."
+          },
+          "hints": [
+            {
+              "es": "El centro del compás permanece fijo en OC."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arco-C",
+              "type": "arc",
+              "inputs": [
+                "OC",
+                "C1",
+                "C2"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-C",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-C"
+          ]
+        },
+        {
+          "id": "paso-16",
+          "order": 16,
+          "title": {
+            "es": "Completar el tramo recto CD"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de CD comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-C",
+              "type": "segment",
+              "inputs": [
+                "C2",
+                "D1"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-C",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-C"
+          ]
+        },
+        {
+          "id": "paso-17",
+          "order": 17,
+          "title": {
+            "es": "Redondear D"
+          },
+          "instruction": {
+            "es": "Traza el arco menor de radio 12 mm entre los dos contactos de D."
+          },
+          "hints": [
+            {
+              "es": "El centro del compás permanece fijo en OD."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arco-D",
+              "type": "arc",
+              "inputs": [
+                "OD",
+                "D1",
+                "D2"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "arco-D",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-D"
+          ]
+        },
+        {
+          "id": "paso-18",
+          "order": 18,
+          "title": {
+            "es": "Completar el tramo recto DE"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de DE comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-D",
+              "type": "segment",
+              "inputs": [
+                "D2",
+                "E1"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-D",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-D"
+          ]
+        },
+        {
+          "id": "paso-19",
+          "order": 19,
+          "title": {
+            "es": "Redondear E"
+          },
+          "instruction": {
+            "es": "Traza el arco menor de radio 5 mm entre los dos contactos de E."
+          },
+          "hints": [
+            {
+              "es": "El centro del compás permanece fijo en OE."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-arco-E",
+              "type": "arc",
+              "inputs": [
+                "OE",
+                "E1",
+                "E2"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-E",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-E"
+          ]
+        },
+        {
+          "id": "paso-20",
+          "order": 20,
+          "title": {
+            "es": "Completar el tramo recto EF"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de EF comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-E",
+              "type": "segment",
+              "inputs": [
+                "E2",
+                "F"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-E",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-E"
+          ]
+        },
+        {
+          "id": "paso-21",
+          "order": 21,
+          "title": {
+            "es": "Completar el tramo recto FA"
+          },
+          "instruction": {
+            "es": "Repasa el tramo recto de FA comprendido entre los puntos de contacto, o el vértice si queda una esquina viva."
+          },
+          "hints": [
+            {
+              "es": "Comprueba que el contorno enlaza sin solaparse con las prolongaciones auxiliares."
+            }
+          ],
+          "operations": [
+            {
+              "id": "op-borde-F",
+              "type": "segment",
+              "inputs": [
+                "F",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-F",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "borde-F"
+          ]
+        }
+      ]
+    }
+  ]
+}

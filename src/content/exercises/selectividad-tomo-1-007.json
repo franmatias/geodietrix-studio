@@ -1,0 +1,637 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-007",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Triángulo isósceles con altura a un lado igual"
+    },
+    "category": "geometria-plana",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 007",
+      "triángulo isósceles",
+      "circunferencia inscrita",
+      "tangencia"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye un triángulo con AB = AC = 120 mm y altura desde C al lado AB de 75 mm. El pie de esa altura debe quedar dentro de AB. Inscribe una circunferencia y señala sus tres puntos de contacto."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        8
+      ],
+      "zoom": 0.77
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -60,
+          -28
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          60,
+          -28
+        ],
+        "label": "B"
+      },
+      "AB": {
+        "type": "segment",
+        "role": "data",
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Fijar la altura de referencia"
+          },
+          "instruction": {
+            "es": "Levanta desde A una perpendicular de 75 mm y marca P en su extremo."
+          },
+          "operations": [
+            {
+              "id": "op-P",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -60,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P"
+                }
+              ]
+            },
+            {
+              "id": "op-altura-referencia",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "P"
+              ],
+              "outputs": [
+                {
+                  "id": "altura-referencia",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "P",
+            "altura-referencia"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el lugar de los vértices a la altura dada"
+          },
+          "instruction": {
+            "es": "Por P, dibuja una recta paralela a AB."
+          },
+          "operations": [
+            {
+              "id": "op-Q",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  60,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Q",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela",
+              "type": "line",
+              "inputs": [
+                "P",
+                "Q"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "Q",
+            "paralela"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Obtener el vértice C"
+          },
+          "instruction": {
+            "es": "Cruza la paralela con una circunferencia de centro A y radio AB. Escoge el cruce cuya proyección cae dentro de AB."
+          },
+          "operations": [
+            {
+              "id": "op-radio-igual",
+              "type": "circle",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-igual",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  33.67496997597597,
+                  47
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "result",
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-igual",
+            "C"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Comprobar la altura"
+          },
+          "instruction": {
+            "es": "Proyecta C sobre AB y verifica que el segmento perpendicular mide 75 mm."
+          },
+          "operations": [
+            {
+              "id": "op-H",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  33.67496997597597,
+                  -28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-altura-c",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "H"
+              ],
+              "outputs": [
+                {
+                  "id": "altura-c",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "H",
+            "altura-c"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Completar los otros lados"
+          },
+          "instruction": {
+            "es": "Une A con C y B con C."
+          },
+          "operations": [
+            {
+              "id": "op-lado-ac",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-ac",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-lado-bc",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-bc",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "lado-ac",
+            "lado-bc"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Bisecar el ángulo del vértice A"
+          },
+          "instruction": {
+            "es": "Une A con el punto medio M de BC. En este triángulo isósceles, la mediana coincide con la bisectriz."
+          },
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-bisectriz-a",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "M"
+              ],
+              "outputs": [
+                {
+                  "id": "bisectriz-a",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "M",
+            "bisectriz-a"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Localizar el incentro"
+          },
+          "instruction": {
+            "es": "Traza la bisectriz del ángulo B. Su cruce con AM determina I."
+          },
+          "operations": [
+            {
+              "id": "op-N",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -3.650168836181834,
+                  17.115972157452838
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "N",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-bisectriz-b",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "N"
+              ],
+              "outputs": [
+                {
+                  "id": "bisectriz-b",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  20.2570534378559,
+                  0.170257885216764
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "I"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "N",
+            "bisectriz-b",
+            "I"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Localizar el contacto sobre AB"
+          },
+          "instruction": {
+            "es": "Baja la perpendicular desde I hasta AB y señala su pie."
+          },
+          "operations": [
+            {
+              "id": "op-T1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  20.257053437855916,
+                  -28
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T1",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T1"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-1",
+              "type": "segment",
+              "inputs": [
+                "I",
+                "T1"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "T1",
+            "radio-1"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Localizar el contacto sobre AC"
+          },
+          "instruction": {
+            "es": "Baja la perpendicular desde I hasta AC y señala su pie."
+          },
+          "operations": [
+            {
+              "id": "op-T2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  2.650642259595408,
+                  22.160658398659933
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T2"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-2",
+              "type": "segment",
+              "inputs": [
+                "I",
+                "T2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "T2",
+            "radio-2"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Localizar el contacto sobre BC"
+          },
+          "instruction": {
+            "es": "Baja la perpendicular desde I hasta BC y señala su pie."
+          },
+          "operations": [
+            {
+              "id": "op-T3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  46.837484987987985,
+                  9.499999999999993
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T3",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T3"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-3",
+              "type": "segment",
+              "inputs": [
+                "I",
+                "T3"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-3",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "T3",
+            "radio-3"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Inscribir la circunferencia"
+          },
+          "instruction": {
+            "es": "Traza la circunferencia de centro I y radio IT₁. Debe pasar también por T₂ y T₃."
+          },
+          "operations": [
+            {
+              "id": "op-inscrita",
+              "type": "circle",
+              "inputs": [
+                "I",
+                "T1"
+              ],
+              "outputs": [
+                {
+                  "id": "inscrita",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "inscrita"
+          ]
+        }
+      ]
+    }
+  ]
+}

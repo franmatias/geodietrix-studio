@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "curvas-espiral-aurea-seis-cuadrantes",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Espiral áurea de seis cuadrantes"
+    },
+    "category": "curvas",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "espirales",
+      "espiral áurea",
+      "proporción áurea",
+      "espiral logarítmica"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja seis cuartos de vuelta de una espiral áurea. Parte de un punto a 4 mm de O sobre la horizontal derecha y gira en sentido antihorario. En cada cuarto de vuelta, multiplica el radio anterior por φ ≈ 1,618."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        -12,
+        0
+      ],
+      "zoom": 1
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          1,
+          0
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Fijar la dirección de salida"
+          },
+          "instruction": {
+            "es": "Dibuja la semirrecta horizontal derecha desde O. En ella se sitúan el punto inicial y el punto de la primera vuelta completa."
+          },
+          "operations": [
+            {
+              "id": "op-este",
+              "type": "ray",
+              "inputs": [
+                "O",
+                "X"
+              ],
+              "outputs": [
+                {
+                  "id": "este",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "este"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar la vertical superior"
+          },
+          "instruction": {
+            "es": "Traza desde O una semirrecta vertical hacia arriba para el primer y el quinto cuarto de vuelta."
+          },
+          "operations": [
+            {
+              "id": "op-Y",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Y",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-norte",
+              "type": "ray",
+              "inputs": [
+                "O",
+                "Y"
+              ],
+              "outputs": [
+                {
+                  "id": "norte",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Y",
+            "norte"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Prolongar hacia la izquierda"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta horizontal izquierda para el segundo y el sexto cuarto de vuelta."
+          },
+          "operations": [
+            {
+              "id": "op-X2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -1,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "X2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-oeste",
+              "type": "ray",
+              "inputs": [
+                "O",
+                "X2"
+              ],
+              "outputs": [
+                {
+                  "id": "oeste",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "X2",
+            "oeste"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Prolongar la vertical hacia abajo"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta correspondiente al tercer cuarto de vuelta."
+          },
+          "operations": [
+            {
+              "id": "op-Y2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -1
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Y2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-sur",
+              "type": "ray",
+              "inputs": [
+                "O",
+                "Y2"
+              ],
+              "outputs": [
+                {
+                  "id": "sur",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Y2",
+            "sur"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Fijar el radio inicial"
+          },
+          "instruction": {
+            "es": "Sitúa el primer punto a 4 mm de O sobre la horizontal derecha."
+          },
+          "operations": [
+            {
+              "id": "op-P0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  4,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₀"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P0"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Marcar el punto de 90°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 6,47 mm desde O en la dirección de 90°."
+          },
+          "operations": [
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  6.47213595499958
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₁"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P1"
+          ],
+          "hints": [
+            {
+              "es": "El primer radio se calcula como 4 × φ."
+            }
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Marcar el punto de 180°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 10,47 mm desde O en la dirección de 180°."
+          },
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10.47213595499958,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₂"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Marcar el punto de 270°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 16,94 mm desde O en la dirección de 270°."
+          },
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -16.94427190999916
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₃"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Marcar el punto de 360°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 27,42 mm desde O en la dirección de 360°."
+          },
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  27.416407864998742,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₄"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4"
+          ],
+          "hints": [
+            {
+              "es": "El punto de 360° está en la misma semirrecta que el punto inicial. Su radio es 4 × φ⁴."
+            }
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Marcar el punto de 450°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 44,36 mm desde O en la dirección de 450°."
+          },
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  44.360679774997905
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₅"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Marcar el punto de 540°"
+          },
+          "instruction": {
+            "es": "Multiplica el radio anterior por φ y mide 71,78 mm desde O en la dirección de 540°."
+          },
+          "operations": [
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -71.77708763999665,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₆"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P6"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Trazar la espiral áurea"
+          },
+          "instruction": {
+            "es": "Une los puntos en orden angular mediante una curva suave cuyo radio se multiplica por φ cada 90°. El crecimiento radial es proporcional al radio que ya tiene la curva."
+          },
+          "operations": [
+            {
+              "id": "op-espiral",
+              "type": "spiral",
+              "inputs": [],
+              "params": {
+                "kind": "golden",
+                "origin": [
+                  0,
+                  0
+                ],
+                "initialRadius": 4,
+                "turns": 1.5
+              },
+              "outputs": [
+                {
+                  "id": "espiral",
+                  "type": "spiral",
+                  "role": "result",
+                  "label": "Espiral áurea"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "espiral"
+          ],
+          "hints": [
+            {
+              "es": "Comprueba que el cociente entre dos radios consecutivos es φ."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -48,6 +48,7 @@ import RulerOverlay from '../components/RulerOverlay.vue'
 import OrthographicStatement from '../components/OrthographicStatement.vue'
 import { shortcuts, snapShortcut, toolKeys } from '../domain/tool-shortcuts'
 import { ConicSchema, conicPath, sampleConic } from '../domain/conic'
+import { sampleSpiral } from '../domain/spiral'
 const DihedralViewer = defineAsyncComponent(() => import('../components/DihedralViewer.vue'))
 
 const { t, locale } = useI18n()
@@ -1176,16 +1177,16 @@ const arcPaths = computed(() => Object.entries(previewEntities.value).flatMap(([
   const arc = circularArc(center, start, end, entity.ccw)
   return arc ? [{ id, path: arc.path, style: entity.style }] : []
 }))
-const closedPaths = computed(() => Object.entries(previewEntities.value).flatMap(([id, entity]) => {
+const curvePaths = computed(() => Object.entries(previewEntities.value).flatMap(([id, entity]) => {
   if (entity.visible === false) return []
   if (entity.type === 'closed-curve') return [{ id, style: entity.style, path: closedCurvePath(entity.vertices), closed: true }]
   if (entity.type === 'conic') {
     const closed = entity.curve.kind === 'ellipse'
     return [{ id, style: entity.style && !closed ? { ...entity.style, fill: false } : entity.style, path: conicPath(sampleConic(entity.curve), closed), closed }]
   }
+  if (entity.type === 'spiral') return [{ id, style: entity.style && { ...entity.style, fill: false }, path: conicPath([sampleSpiral(entity.curve)], false), closed: false }]
   return []
-},
-))
+}))
 const markedPoints = computed(() => new Set(visibleSegments.value.flatMap(([, segment]) => [
   ...(segment.marks?.from ? [segment.from] : []), ...(segment.marks?.to ? [segment.to] : []),
 ])))
@@ -1589,7 +1590,7 @@ onUnmounted(() => {
                     <DrawingLabels :entities="previewEntities" :scale="unitPerPixel" :selected="editor.selectedId" pickable />
                     <path v-for="arc in arcPaths" :key="arc.id" :d="arc.path" :data-path-id="arc.id" :style="strokePaint(arc.style && { ...arc.style, fill: false })"
                       :class="['entity-arc', { selected: editor.selectedId === arc.id }]" />
-                    <path v-for="curve in closedPaths" :key="curve.id" :d="curve.path" :data-path-id="curve.id" :style="strokePaint(curve.style)"
+                    <path v-for="curve in curvePaths" :key="curve.id" :d="curve.path" :data-path-id="curve.id" :style="strokePaint(curve.style)"
                       :class="['entity-conic', { selected: editor.selectedId === curve.id, 'fillable-shape': curve.closed }]" fill-rule="evenodd" />
                     <path v-if="conicPreview" :d="conicPreview" class="arc-preview" pointer-events="none" />
                     <path v-if="closedDraft.length > 1" :d="closedDraft.length > 2 ? closedCurvePath(closedDraft) : `M${closedDraft[0]}L${closedDraft[1]}`" class="arc-preview" />

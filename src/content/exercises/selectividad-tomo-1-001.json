@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-001",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Homotecia de una circunferencia tangente a una recta"
+    },
+    "category": "transformaciones",
+    "difficulty": "intermedio",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 001",
+      "homotecia",
+      "circunferencia",
+      "tangencia"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "La recta r pasa por V y es tangente a la circunferencia de centro O. Construye la imagen de la circunferencia por una homotecia de centro V y razón 2. Localiza también la imagen del punto B de la circunferencia."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        -5,
+        4
+      ],
+      "zoom": 0.9
+    }
+  },
+  "scene": {
+    "entities": {
+      "V": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -55,
+          -20
+        ],
+        "label": "V"
+      },
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -21,
+          -6
+        ],
+        "label": "O"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -12.6,
+          5.199999999999999
+        ],
+        "label": "B"
+      },
+      "J": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          65,
+          -20
+        ],
+        "label": ""
+      },
+      "r": {
+        "type": "line",
+        "role": "data",
+        "from": "V",
+        "to": "J"
+      },
+      "c": {
+        "type": "circle",
+        "role": "data",
+        "center": "O",
+        "radius": 14
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Localizar la tangencia inicial"
+          },
+          "instruction": {
+            "es": "Baja desde O la perpendicular a r. Su pie T es el punto de contacto."
+          },
+          "operations": [
+            {
+              "id": "op-T",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21,
+                  -20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T"
+                }
+              ]
+            },
+            {
+              "id": "op-radio",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "T"
+              ],
+              "outputs": [
+                {
+                  "id": "radio",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "T",
+            "radio"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Prolongar VO"
+          },
+          "instruction": {
+            "es": "Dibuja la semirrecta de V a O para ubicar la imagen del centro."
+          },
+          "operations": [
+            {
+              "id": "op-rayo-centro",
+              "type": "ray",
+              "inputs": [
+                "V",
+                "O"
+              ],
+              "outputs": [
+                {
+                  "id": "rayo-centro",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "rayo-centro"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Obtener el centro homólogo"
+          },
+          "instruction": {
+            "es": "Traslada VO una vez a partir de O, en la misma dirección."
+          },
+          "operations": [
+            {
+              "id": "op-O2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  13,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "O2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O′"
+                }
+              ]
+            },
+            {
+              "id": "op-centro-doble",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "O2"
+              ],
+              "outputs": [
+                {
+                  "id": "centro-doble",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "O2",
+            "centro-doble"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Transformar el punto de tangencia"
+          },
+          "instruction": {
+            "es": "Sobre r, traslada VT a partir de T para hallar T′."
+          },
+          "operations": [
+            {
+              "id": "op-T2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  13,
+                  -20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "T′"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "Toda recta que pasa por V queda en la misma posición."
+            }
+          ],
+          "highlight": [
+            "T2"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Comprobar la perpendicularidad"
+          },
+          "instruction": {
+            "es": "Une O′ con T′. Este radio mide el doble del original y sigue siendo perpendicular a r."
+          },
+          "operations": [
+            {
+              "id": "op-radio-doble",
+              "type": "segment",
+              "inputs": [
+                "O2",
+                "T2"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-doble",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "radio-doble"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Dibujar la circunferencia imagen"
+          },
+          "instruction": {
+            "es": "Con centro O′ y radio O′T′, traza la circunferencia."
+          },
+          "operations": [
+            {
+              "id": "op-circunferencia-imagen",
+              "type": "circle",
+              "inputs": [
+                "O2",
+                "T2"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia-imagen",
+                  "type": "circle",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "circunferencia-imagen"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Prolongar VB"
+          },
+          "instruction": {
+            "es": "Traza la semirrecta que une V con B para localizar B′."
+          },
+          "operations": [
+            {
+              "id": "op-rayo-punto",
+              "type": "ray",
+              "inputs": [
+                "V",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "rayo-punto",
+                  "type": "ray",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "rayo-punto"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Localizar B′"
+          },
+          "instruction": {
+            "es": "Marca en la semirrecta un punto a doble distancia de V que B. Comprueba que pertenece a la circunferencia imagen."
+          },
+          "operations": [
+            {
+              "id": "op-B2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  29.799999999999997,
+                  30.4
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B2",
+                  "type": "point",
+                  "role": "result",
+                  "label": "B′"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "B2"
+          ]
+        }
+      ]
+    }
+  ]
+}

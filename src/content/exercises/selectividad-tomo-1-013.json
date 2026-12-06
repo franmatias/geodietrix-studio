@@ -1,0 +1,1157 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-013",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Cuchara con cabeza de arcos y mango tangente"
+    },
+    "category": "tangencias",
+    "difficulty": "avanzado",
+    "levels": [
+      "bachillerato"
+    ],
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 013",
+      "tangencias",
+      "enlaces",
+      "cuchara",
+      "perfil",
+      "escala 1:1",
+      "R22,5",
+      "R10",
+      "R12"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja la cuchara a escala 1:1 a partir de A. Sitúa B a 45 mm a la derecha y traza el eje de simetría por el punto medio O de AB. Sobre AB, la cabeza se forma con dos arcos R45 centrados en A y B y un remate superior de radio 45 − 22,5√2 mm (aprox. 13,18 mm), tangente a ambos. Llama C al punto más alto del remate. Bajo AB, usa la semicircunferencia R22,5 centrada en O. El extremo inferior del mango es un arco R12 con centro sobre el eje, 140 mm por debajo de AB. Las rectas del mango pasan por C y son tangentes a la circunferencia de R12. Une cada una con la semicircunferencia de la cabeza mediante un enlace exterior de R10. Marca centros y contactos."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        -54
+      ],
+      "zoom": 0.68
+    }
+  },
+  "scene": {
+    "entities": {
+      "LadoI": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -22.5,
+          0
+        ],
+        "label": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Situar el ancho de la cabeza"
+          },
+          "instruction": {
+            "es": "Desde A mide 45 mm hacia la derecha y marca B. El punto medio O será el origen y centro de la semicircunferencia inferior."
+          },
+          "operations": [
+            {
+              "id": "op-LadoD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22.5,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "LadoD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-O",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "O"
+                }
+              ]
+            },
+            {
+              "id": "op-diametro-cabeza",
+              "type": "segment",
+              "inputs": [
+                "LadoI",
+                "LadoD"
+              ],
+              "outputs": [
+                {
+                  "id": "diametro-cabeza",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "LadoD",
+            "O",
+            "diametro-cabeza"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar el eje y marcar el extremo del mango"
+          },
+          "instruction": {
+            "es": "Traza la mediatriz de AB. Sobre ella lleva 140 mm hacia abajo para hallar S, centro del extremo de radio 12 mm."
+          },
+          "operations": [
+            {
+              "id": "op-S",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -140
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "S",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "S"
+                }
+              ]
+            },
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "O",
+                "S"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-RadioS",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  -140
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "RadioS",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-circulo-r12",
+              "type": "circle",
+              "inputs": [
+                "S",
+                "RadioS"
+              ],
+              "outputs": [
+                {
+                  "id": "circulo-r12",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "S",
+            "eje",
+            "RadioS",
+            "circulo-r12"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Construir el centro del remate superior"
+          },
+          "instruction": {
+            "es": "Sobre el eje, marca K a 22,5 mm de O. La distancia KA y KB es 22,5√2 mm. Al restarla de 45 mm obtienes el radio del remate."
+          },
+          "operations": [
+            {
+              "id": "op-K",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  22.5
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "K",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "K"
+                }
+              ]
+            },
+            {
+              "id": "op-centro-a",
+              "type": "segment",
+              "inputs": [
+                "K",
+                "LadoI"
+              ],
+              "outputs": [
+                {
+                  "id": "centro-a",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-centro-b",
+              "type": "segment",
+              "inputs": [
+                "K",
+                "LadoD"
+              ],
+              "outputs": [
+                {
+                  "id": "centro-b",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "K",
+            "centro-a",
+            "centro-b"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar C y los dos contactos superiores"
+          },
+          "instruction": {
+            "es": "Sobre el eje, suma el radio del remate a la cota de K. Los contactos superiores quedan en las prolongaciones de AK y BK a 45 mm de A y B."
+          },
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  35.68019484660536
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-SuperiorD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  9.31980515339464,
+                  31.81980515339464
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "SuperiorD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₁"
+                }
+              ]
+            },
+            {
+              "id": "op-SuperiorI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -9.31980515339464,
+                  31.81980515339464
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "SuperiorI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₂"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-cabeza-derecho",
+              "type": "segment",
+              "inputs": [
+                "LadoI",
+                "SuperiorD"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-cabeza-derecho",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-cabeza-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "LadoD",
+                "SuperiorI"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-cabeza-izquierdo",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C",
+            "SuperiorD",
+            "SuperiorI",
+            "radio-cabeza-derecho",
+            "radio-cabeza-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Trazar los costados superiores R45"
+          },
+          "instruction": {
+            "es": "Con centro A dibuja desde B al contacto derecho. Con centro B dibuja del contacto izquierdo hasta A."
+          },
+          "operations": [
+            {
+              "id": "op-cabeza-superior-derecha",
+              "type": "arc",
+              "inputs": [
+                "LadoI",
+                "LadoD",
+                "SuperiorD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-superior-derecha",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-cabeza-superior-izquierda",
+              "type": "arc",
+              "inputs": [
+                "LadoD",
+                "SuperiorI",
+                "LadoI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-superior-izquierda",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "cabeza-superior-derecha",
+            "cabeza-superior-izquierda"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Cerrar la punta de la cabeza"
+          },
+          "instruction": {
+            "es": "Con centro K traza el arco superior entre los dos contactos T. Debe pasar por C."
+          },
+          "operations": [
+            {
+              "id": "op-punta-cabeza",
+              "type": "arc",
+              "inputs": [
+                "K",
+                "SuperiorD",
+                "SuperiorI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "punta-cabeza",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "punta-cabeza"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Encontrar las tangentes desde C al R12"
+          },
+          "instruction": {
+            "es": "Biseca CS y dibuja su circunferencia de diámetro CS. Los cruces con la circunferencia R12 son los contactos de las dos rectas del mango."
+          },
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -52.15990257669732
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-circunferencia-de-tales",
+              "type": "circle",
+              "inputs": [
+                "M",
+                "S"
+              ],
+              "outputs": [
+                {
+                  "id": "circunferencia-de-tales",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-ExtremoD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  11.971973065779178,
+                  -139.18032877794943
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ExtremoD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "E₁"
+                }
+              ]
+            },
+            {
+              "id": "op-ExtremoI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -11.971973065779178,
+                  -139.18032877794943
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "ExtremoI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "E₂"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente-mango-derecha",
+              "type": "line",
+              "inputs": [
+                "C",
+                "ExtremoD"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente-mango-derecha",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-tangente-mango-izquierda",
+              "type": "line",
+              "inputs": [
+                "C",
+                "ExtremoI"
+              ],
+              "outputs": [
+                {
+                  "id": "tangente-mango-izquierda",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "En cada contacto, el ángulo entre el radio y la recta del mango es de 90°."
+            }
+          ],
+          "highlight": [
+            "M",
+            "circunferencia-de-tales",
+            "ExtremoD",
+            "ExtremoI",
+            "tangente-mango-derecha",
+            "tangente-mango-izquierda"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Encontrar los centros de los enlaces R10"
+          },
+          "instruction": {
+            "es": "Desplaza las rectas del mango 10 mm hacia fuera y traza una circunferencia de centro O y radio 32,5 mm. Elige las intersecciones bajo AB."
+          },
+          "operations": [
+            {
+              "id": "op-Offset1D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  9.97664422148265,
+                  36.36325419831417
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset1D",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset1I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -9.97664422148265,
+                  36.36325419831417
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset1I",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset2D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  21.948617287261825,
+                  -138.49726942624062
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset2D",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-Offset2I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -21.948617287261825,
+                  -138.49726942624062
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Offset2I",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela-derecha",
+              "type": "line",
+              "inputs": [
+                "Offset1D",
+                "Offset2D"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela-derecha",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-paralela-izquierda",
+              "type": "line",
+              "inputs": [
+                "Offset1I",
+                "Offset2I"
+              ],
+              "outputs": [
+                {
+                  "id": "paralela-izquierda",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-RadioL",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  32.5,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "RadioL",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-circulo-de-centros",
+              "type": "circle",
+              "inputs": [
+                "O",
+                "RadioL"
+              ],
+              "outputs": [
+                {
+                  "id": "circulo-de-centros",
+                  "type": "circle",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-C10D",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14.459082103455895,
+                  -29.106441636268787
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C10D",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J₁"
+                }
+              ]
+            },
+            {
+              "id": "op-C10I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14.459082103455895,
+                  -29.106441636268787
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C10I",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "J₂"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "Offset1D",
+            "Offset1I",
+            "Offset2D",
+            "Offset2I",
+            "paralela-derecha",
+            "paralela-izquierda",
+            "RadioL",
+            "circulo-de-centros",
+            "C10D",
+            "C10I"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Determinar los contactos del enlace"
+          },
+          "instruction": {
+            "es": "Une cada centro R10 con O y con el pie de la perpendicular a su recta del mango. Marca los contactos de ambos arcos."
+          },
+          "operations": [
+            {
+              "id": "op-InfCabezaD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  10.010133763931004,
+                  -20.150613440493775
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "InfCabezaD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "U₁"
+                }
+              ]
+            },
+            {
+              "id": "op-InfCabezaI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10.010133763931004,
+                  -20.150613440493775
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "InfCabezaI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "U₂"
+                }
+              ]
+            },
+            {
+              "id": "op-InfEnlaceD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  4.4824378819732456,
+                  -29.7895009879776
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "InfEnlaceD",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "V₁"
+                }
+              ]
+            },
+            {
+              "id": "op-InfEnlaceI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -4.4824378819732456,
+                  -29.7895009879776
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "InfEnlaceI",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "V₂"
+                }
+              ]
+            },
+            {
+              "id": "op-centros-derecha",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C10D"
+              ],
+              "outputs": [
+                {
+                  "id": "centros-derecha",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-centros-izquierda",
+              "type": "segment",
+              "inputs": [
+                "O",
+                "C10I"
+              ],
+              "outputs": [
+                {
+                  "id": "centros-izquierda",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-recta-derecha",
+              "type": "segment",
+              "inputs": [
+                "C10D",
+                "InfEnlaceD"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-recta-derecha",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-recta-izquierda",
+              "type": "segment",
+              "inputs": [
+                "C10I",
+                "InfEnlaceI"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-recta-izquierda",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "InfCabezaD",
+            "InfCabezaI",
+            "InfEnlaceD",
+            "InfEnlaceI",
+            "centros-derecha",
+            "centros-izquierda",
+            "radio-recta-derecha",
+            "radio-recta-izquierda"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Recortar la parte inferior de la cabeza"
+          },
+          "instruction": {
+            "es": "Con centro O y radio 22,5 mm, dibuja los dos tramos de la semicircunferencia desde A y B hasta los respectivos enlaces U."
+          },
+          "operations": [
+            {
+              "id": "op-cabeza-inferior-derecho",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "InfCabezaD",
+                "LadoD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-inferior-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-cabeza-inferior-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "O",
+                "LadoI",
+                "InfCabezaI"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "cabeza-inferior-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "cabeza-inferior-derecho",
+            "cabeza-inferior-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Dibujar los enlaces R10 y las rectas del mango"
+          },
+          "instruction": {
+            "es": "Traza los arcos R10 entre U y V, y limita las rectas a los tramos entre V y los contactos del extremo inferior."
+          },
+          "operations": [
+            {
+              "id": "op-enlace-mango-derecho",
+              "type": "arc",
+              "inputs": [
+                "C10D",
+                "InfEnlaceD",
+                "InfCabezaD"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "enlace-mango-derecho",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-enlace-mango-izquierdo",
+              "type": "arc",
+              "inputs": [
+                "C10I",
+                "InfCabezaI",
+                "InfEnlaceI"
+              ],
+              "params": {
+                "ccw": false
+              },
+              "outputs": [
+                {
+                  "id": "enlace-mango-izquierdo",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-mango-derecho",
+              "type": "segment",
+              "inputs": [
+                "ExtremoD",
+                "InfEnlaceD"
+              ],
+              "outputs": [
+                {
+                  "id": "mango-derecho",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-mango-izquierdo",
+              "type": "segment",
+              "inputs": [
+                "InfEnlaceI",
+                "ExtremoI"
+              ],
+              "outputs": [
+                {
+                  "id": "mango-izquierdo",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "enlace-mango-derecho",
+            "enlace-mango-izquierdo",
+            "mango-derecho",
+            "mango-izquierdo"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Cerrar el extremo inferior con R12"
+          },
+          "instruction": {
+            "es": "Desde el contacto izquierdo, dibuja el arco por el lado inferior hasta el contacto derecho. Comprueba los enlaces tangentes entre trazos."
+          },
+          "operations": [
+            {
+              "id": "op-extremo-inferior",
+              "type": "arc",
+              "inputs": [
+                "S",
+                "ExtremoI",
+                "ExtremoD"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "extremo-inferior",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "extremo-inferior"
+          ]
+        }
+      ]
+    }
+  ]
+}

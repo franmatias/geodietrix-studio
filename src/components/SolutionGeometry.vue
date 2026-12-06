@@ -6,6 +6,7 @@ import { circularArc, clipStraightEntity, type GeometryBounds } from '../domain/
 import { getCircleRadius, getPointEntities, type Coordinates, type Entity, type Project } from '../domain/project'
 import { strokePaint } from '../domain/line-style'
 import { conicPath, sampleConic } from '../domain/conic'
+import { sampleSpiral } from '../domain/spiral'
 import { closedCurvePath } from '../domain/annotations'
 import SegmentDimension from './SegmentDimension.vue'
 import DrawingLabels from './DrawingLabels.vue'
@@ -40,6 +41,10 @@ const strokes = computed(() => Object.entries(props.project.scene.entities).flat
     const branches = sampleConic(entity.curve)
     return [{ id, entity, start: branches[0][0], end: branches[0].at(-1)!, radius: 0, path: conicPath(branches, entity.curve.kind === 'ellipse') }]
   }
+  if (entity.type === 'spiral') {
+    const points = sampleSpiral(entity.curve)
+    return [{ id, entity, start: points[0], end: points.at(-1)!, radius: 0, path: conicPath([points], false) }]
+  }
   if (entity.type === 'circle') {
     const center = point(entity.center)
     const radius = getCircleRadius(props.project, entity)
@@ -64,7 +69,7 @@ const markedPoints = computed(() => new Set(strokes.value.flatMap(({ entity }) =
   ...(entity.marks?.from ? [entity.from] : []), ...(entity.marks?.to ? [entity.to] : []),
 ] : [])))
 const activeStroke = computed(() => props.instruments && (props.progress ?? 1) < 1
-  ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'closed-curve' && props.animatedIds?.includes(id)) : undefined)
+  ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'spiral' && entity.type !== 'closed-curve' && props.animatedIds?.includes(id)) : undefined)
 const activePoint = computed(() => props.instruments && (props.progress ?? 1) < 1
   ? points.value.find(([id]) => props.animatedIds?.includes(id))?.[1] : undefined)
 const animated = (id: string) => props.animatedIds?.includes(id) && (props.progress ?? 1) < 1

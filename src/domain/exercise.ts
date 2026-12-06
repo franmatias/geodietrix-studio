@@ -3,6 +3,7 @@ import { CanvasSchema, EntitySchema, PresentationSchema, presentationOf, type En
 import { LineStyleSchema } from './line-style'
 import { resolveDerivedPoints } from './construction'
 import { ConicSchema } from './conic'
+import { SpiralSchema } from './spiral'
 import { ClosedCurveSchema, CoordinateSchema, isDirectionMode } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
@@ -36,6 +37,10 @@ const GeometryOperationSchema = z.discriminatedUnion('type', [
   z.object({
     id: z.string().min(1), type: z.literal('conic'), inputs: z.tuple([]), params: ConicSchema,
     outputs: z.tuple([z.object({ ...PresentationSchema.shape, id: z.string(), type: z.literal('conic'), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })]),
+  }).passthrough(),
+  z.object({
+    id: z.string().min(1), type: z.literal('spiral'), inputs: z.tuple([]), params: SpiralSchema,
+    outputs: z.tuple([outputBase.extend({ type: z.literal('spiral') })]),
   }).passthrough(),
   z.object({
     id: z.string().min(1), type: z.literal('arc'),
@@ -392,6 +397,8 @@ export function getExerciseSolutionState(
         entities[output.id] = { ...presentation, type: 'd-plane', role: output.role, label: output.label, by: { points: operation.inputs } }
       } else if (operation.type === 'conic') {
         entities[output.id] = { ...presentation, type: 'conic', role: output.role, label: output.label, curve: operation.params }
+      } else if (operation.type === 'spiral') {
+        entities[output.id] = { ...presentation, type: 'spiral', role: output.role, label: output.label, curve: operation.params }
       } else if (operation.type === 'd-point') {
         entities[output.id] = { ...presentation, type: 'd-point', role: output.role, label: output.label, coords: [...operation.params.coords] }
       } else if (operation.type === 'create-point') {

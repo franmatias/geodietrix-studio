@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "id": "selectividad-tomo-1-005",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Triángulo rectángulo a partir de una altura y su proyección"
+    },
+    "category": "geometria-plana",
+    "difficulty": "avanzado",
+    "tags": [
+      "selectividad",
+      "PAU",
+      "Andalucía",
+      "tomo 1",
+      "lámina 005",
+      "triángulo rectángulo",
+      "teorema de la altura",
+      "puntos notables"
+    ],
+    "levels": [
+      "bachillerato"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye un triángulo rectángulo cuya altura a la hipotenusa mide 60 mm y en el que una de las proyecciones de los catetos sobre la hipotenusa mide 40 mm. Localiza baricentro, circuncentro, incentro y ortocentro."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        26
+      ],
+      "zoom": 0.87
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          -65,
+          0
+        ],
+        "label": "A"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Fijar la primera proyección"
+          },
+          "instruction": {
+            "es": "Marca H a 40 mm a la derecha de A sobre la futura hipotenusa."
+          },
+          "operations": [
+            {
+              "id": "op-H",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "H",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "H"
+                }
+              ]
+            },
+            {
+              "id": "op-proyeccion-1",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "H"
+              ],
+              "outputs": [
+                {
+                  "id": "proyeccion-1",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "H",
+            "proyeccion-1"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar la altura"
+          },
+          "instruction": {
+            "es": "Traza desde H una perpendicular de 60 mm. Su extremo es el vértice recto C."
+          },
+          "operations": [
+            {
+              "id": "op-C",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -25,
+                  60
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "C",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "C"
+                }
+              ]
+            },
+            {
+              "id": "op-altura",
+              "type": "segment",
+              "inputs": [
+                "H",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "altura",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "C",
+            "altura"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Hallar la segunda proyección"
+          },
+          "instruction": {
+            "es": "Usa el teorema de la altura para calcular HB, que mide 90 mm."
+          },
+          "operations": [
+            {
+              "id": "op-B",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  65,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "B",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-proyeccion-2",
+              "type": "segment",
+              "inputs": [
+                "H",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "proyeccion-2",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [
+            {
+              "es": "AH · HB = CH²."
+            }
+          ],
+          "highlight": [
+            "B",
+            "proyeccion-2"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Completar el triángulo"
+          },
+          "instruction": {
+            "es": "Une A, B y C y comprueba que los catetos forman un ángulo recto en C."
+          },
+          "operations": [
+            {
+              "id": "op-triangulo-1",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "triangulo-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-triangulo-2",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "triangulo-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-triangulo-3",
+              "type": "segment",
+              "inputs": [
+                "C",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "triangulo-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "triangulo-1",
+            "triangulo-2",
+            "triangulo-3"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Situar el circuncentro"
+          },
+          "instruction": {
+            "es": "Biseca la hipotenusa. Su punto medio O equidista de A, B y C."
+          },
+          "operations": [
+            {
+              "id": "op-O",
+              "type": "midpoint",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "O",
+                  "type": "point",
+                  "role": "result",
+                  "label": "O"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "O"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Reconocer el ortocentro"
+          },
+          "instruction": {
+            "es": "Los catetos son dos alturas del triángulo y se cortan en C."
+          },
+          "operations": [
+            {
+              "id": "op-ortocentro",
+              "type": "label",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -42,
+                  68
+                ],
+                "text": "C coincide con el ortocentro"
+              },
+              "outputs": [
+                {
+                  "id": "ortocentro",
+                  "type": "label",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "ortocentro"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Marcar los puntos medios de los catetos"
+          },
+          "instruction": {
+            "es": "Biseca los dos catetos para preparar las medianas."
+          },
+          "operations": [
+            {
+              "id": "op-M",
+              "type": "midpoint",
+              "inputs": [
+                "B",
+                "C"
+              ],
+              "outputs": [
+                {
+                  "id": "M",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "M"
+                }
+              ]
+            },
+            {
+              "id": "op-N",
+              "type": "midpoint",
+              "inputs": [
+                "C",
+                "A"
+              ],
+              "outputs": [
+                {
+                  "id": "N",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "N"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "M",
+            "N"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Cruzar dos medianas"
+          },
+          "instruction": {
+            "es": "Une A con M y B con N. La intersección es el baricentro G."
+          },
+          "operations": [
+            {
+              "id": "op-mediana-a",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "M"
+              ],
+              "outputs": [
+                {
+                  "id": "mediana-a",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-mediana-b",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "N"
+              ],
+              "outputs": [
+                {
+                  "id": "mediana-b",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-G",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -8.333333333333332,
+                  20
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "G",
+                  "type": "point",
+                  "role": "result",
+                  "label": "G"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "mediana-a",
+            "mediana-b",
+            "G"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Construir dos bisectrices"
+          },
+          "instruction": {
+            "es": "Divide por la mitad los ángulos de A y B y comprueba que las bisectrices se cruzan dentro del triángulo."
+          },
+          "operations": [
+            {
+              "id": "op-K",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  7.111025509279784,
+                  38.59264966048015
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "K",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-L",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -43.166538263919676,
+                  32.750192604120485
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-bisectriz-a",
+              "type": "segment",
+              "inputs": [
+                "A",
+                "K"
+              ],
+              "outputs": [
+                {
+                  "id": "bisectriz-a",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-bisectriz-b",
+              "type": "segment",
+              "inputs": [
+                "B",
+                "L"
+              ],
+              "outputs": [
+                {
+                  "id": "bisectriz-b",
+                  "type": "segment",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "K",
+            "L",
+            "bisectriz-a",
+            "bisectriz-b"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Localizar el incentro"
+          },
+          "instruction": {
+            "es": "Marca I en el cruce de las bisectrices. Las distancias perpendiculares de I a los tres lados son iguales."
+          },
+          "operations": [
+            {
+              "id": "op-I",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18.027756377319946,
+                  25.13878188659973
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "I",
+                  "type": "point",
+                  "role": "result",
+                  "label": "I"
+                }
+              ]
+            }
+          ],
+          "hints": [],
+          "highlight": [
+            "I"
+          ]
+        }
+      ]
+    }
+  ]
+}

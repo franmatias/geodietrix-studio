@@ -5,7 +5,7 @@ import { canMoveFreePoint, type Coordinates, type Entity, type Project } from '.
 export function movablePoints(project: Project, id: string): string[] | null {
   const entity = project.scene.entities[id]
   if (!entity || entity.role === 'data' || entity.locked) return null
-  if (entity.type === 'label' || entity.type === 'closed-curve' || entity.type === 'conic') return []
+  if (entity.type === 'label' || entity.type === 'closed-curve' || entity.type === 'conic' || entity.type === 'spiral') return []
   if (entity.type === 'd-point' || entity.type === 'd-plane') return null
   const directed = project.operations.find((operation) =>
     isDirectionMode(operation.type) && operation.outputs.some((output) => output.id === id && output.type !== 'point'),
@@ -29,6 +29,9 @@ export function translatedProject(project: Project, id: string, delta: Coordinat
     const vertices = entity.vertices.map(shift)
     changes.set(id, { entity: { ...entity, vertices }, params: { vertices } })
   } else if (entity.type === 'conic') {
+    const curve = { ...entity.curve, origin: shift(entity.curve.origin) }
+    changes.set(id, { entity: { ...entity, curve }, params: curve })
+  } else if (entity.type === 'spiral') {
     const curve = { ...entity.curve, origin: shift(entity.curve.origin) }
     changes.set(id, { entity: { ...entity, curve }, params: curve })
   }

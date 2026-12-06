@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "id": "curvas-espiral-arquimedes-dos-vueltas",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Espiral de Arquímedes de dos vueltas"
+    },
+    "category": "curvas",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "espirales",
+      "Arquímedes",
+      "coordenadas polares",
+      "paso constante"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Construye dos vueltas de una espiral de Arquímedes con polo O y paso de 28 mm por vuelta. Parte del polo y gira en sentido antihorario desde la horizontal derecha. Sitúa ocho puntos a intervalos de 90° y enlázalos con una curva continua."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          1,
+          0
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje de partida"
+          },
+          "instruction": {
+            "es": "Dibuja la horizontal por O. La dirección positiva apunta hacia la derecha."
+          },
+          "operations": [
+            {
+              "id": "op-horizontal",
+              "type": "line",
+              "inputs": [
+                "O",
+                "X"
+              ],
+              "outputs": [
+                {
+                  "id": "horizontal",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "horizontal"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Trazar el eje perpendicular"
+          },
+          "instruction": {
+            "es": "Levanta la perpendicular por O. Los ejes marcan los cuatro cuadrantes."
+          },
+          "operations": [
+            {
+              "id": "op-Y",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "Y",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-vertical",
+              "type": "line",
+              "inputs": [
+                "O",
+                "Y"
+              ],
+              "outputs": [
+                {
+                  "id": "vertical",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "Y",
+            "vertical"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Marcar el punto de 90°"
+          },
+          "instruction": {
+            "es": "Mide 7 mm desde O sobre la vertical superior. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  7
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₁"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P1"
+          ],
+          "hints": [
+            {
+              "es": "Divide 28 mm entre los cuatro cuadrantes de una vuelta."
+            }
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar el punto de 180°"
+          },
+          "instruction": {
+            "es": "Mide 14 mm desde O sobre la horizontal izquierda. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₂"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P2"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Marcar el punto de 270°"
+          },
+          "instruction": {
+            "es": "Mide 21 mm desde O sobre la vertical inferior. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -21
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₃"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Marcar el punto de 360°"
+          },
+          "instruction": {
+            "es": "Mide 28 mm desde O sobre la horizontal derecha. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  28,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₄"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P4"
+          ],
+          "hints": [
+            {
+              "es": "A los 360°, el punto vuelve a la dirección inicial y queda a 28 mm de O."
+            }
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Marcar el punto de 450°"
+          },
+          "instruction": {
+            "es": "Mide 35 mm desde O sobre la vertical superior. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  35
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₅"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Marcar el punto de 540°"
+          },
+          "instruction": {
+            "es": "Mide 42 mm desde O sobre la horizontal izquierda. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -42,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₆"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P6"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Marcar el punto de 630°"
+          },
+          "instruction": {
+            "es": "Mide 49 mm desde O sobre la vertical inferior. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  0,
+                  -49
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P7",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₇"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P7"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Marcar el punto de 720°"
+          },
+          "instruction": {
+            "es": "Mide 56 mm desde O sobre la horizontal derecha. Cada cuarto de vuelta aumenta el radio en 7 mm."
+          },
+          "operations": [
+            {
+              "id": "op-P8",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  56,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P8",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "P₈"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P8"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Trazar la espiral completa"
+          },
+          "instruction": {
+            "es": "Recorre los puntos desde O en orden angular. Entre dos cortes consecutivos con una misma semirrecta hay 28 mm de separación radial."
+          },
+          "operations": [
+            {
+              "id": "op-espiral",
+              "type": "spiral",
+              "inputs": [],
+              "params": {
+                "kind": "archimedean",
+                "origin": [
+                  0,
+                  0
+                ],
+                "pitch": 28,
+                "turns": 2
+              },
+              "outputs": [
+                {
+                  "id": "espiral",
+                  "type": "spiral",
+                  "role": "result",
+                  "label": "Espiral de Arquímedes"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "espiral"
+          ],
+          "hints": [
+            {
+              "es": "Los cruces sucesivos con la horizontal derecha están a 28 y 56 mm de O."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

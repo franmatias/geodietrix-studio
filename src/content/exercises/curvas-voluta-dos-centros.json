@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "id": "curvas-voluta-dos-centros",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Voluta de dos centros con cinco arcos"
+    },
+    "category": "curvas",
+    "difficulty": "basico",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "volutas",
+      "espirales policéntricas",
+      "compás",
+      "tangencia"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "A y B distan 10 mm. Desde B, construye una voluta de cinco semicircunferencias tangentes. Traza el primer arco por encima de AB y alterna el centro entre A y B. Aumenta la abertura del compás en 10 mm en cada arco."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "view": {
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "A": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "A"
+      },
+      "B": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          10,
+          0
+        ],
+        "label": "B"
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar el eje de los centros"
+          },
+          "instruction": {
+            "es": "Prolonga AB en ambos sentidos. Todos los puntos de enlace están sobre esta recta."
+          },
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "A",
+                "B"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Marcar T₁ a 10 mm de A"
+          },
+          "instruction": {
+            "es": "Traslada la distancia AB al lado izquierdo de A para obtener T₁."
+          },
+          "operations": [
+            {
+              "id": "op-T1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -10,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T1",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₁"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T1"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Trazar el arco R10"
+          },
+          "instruction": {
+            "es": "Pincha en A y dibuja la semicircunferencia superior desde B hasta T₁."
+          },
+          "operations": [
+            {
+              "id": "op-arco-1",
+              "type": "arc",
+              "inputs": [
+                "A",
+                "B",
+                "T1"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-1",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-1"
+          ],
+          "hints": [
+            {
+              "es": "El primer arco empieza a la derecha de A y termina a su izquierda."
+            }
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Marcar T₂ a 20 mm de B"
+          },
+          "instruction": {
+            "es": "Traslada BT₁ al lado derecho de B para obtener T₂."
+          },
+          "operations": [
+            {
+              "id": "op-T2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T2",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₂"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T2"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Trazar el arco R20"
+          },
+          "instruction": {
+            "es": "Pincha en B y continúa por debajo del eje desde T₁ hasta T₂. Ambos arcos tienen tangente vertical en T₁."
+          },
+          "operations": [
+            {
+              "id": "op-arco-2",
+              "type": "arc",
+              "inputs": [
+                "B",
+                "T1",
+                "T2"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-2",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-2"
+          ],
+          "hints": [
+            {
+              "es": "En T₁, los radios de ambos arcos están alineados con AB."
+            }
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Marcar T₃ a 30 mm de A"
+          },
+          "instruction": {
+            "es": "Traslada AT₂ al lado izquierdo de A para obtener T₃."
+          },
+          "operations": [
+            {
+              "id": "op-T3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -30,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T3",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₃"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T3"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Trazar el arco R30"
+          },
+          "instruction": {
+            "es": "Vuelve a pinchar en A y une T₂ con T₃ por encima del eje."
+          },
+          "operations": [
+            {
+              "id": "op-arco-3",
+              "type": "arc",
+              "inputs": [
+                "A",
+                "T2",
+                "T3"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-3",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-3"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Marcar T₄ a 40 mm de B"
+          },
+          "instruction": {
+            "es": "Traslada BT₃ al lado derecho de B para obtener T₄."
+          },
+          "operations": [
+            {
+              "id": "op-T4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  50,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T4",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₄"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T4"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Trazar el arco R40"
+          },
+          "instruction": {
+            "es": "Pincha en B y une T₃ con T₄ por debajo del eje."
+          },
+          "operations": [
+            {
+              "id": "op-arco-4",
+              "type": "arc",
+              "inputs": [
+                "B",
+                "T3",
+                "T4"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-4",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-4"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Marcar T₅ a 50 mm de A"
+          },
+          "instruction": {
+            "es": "Traslada AT₄ al lado izquierdo de A para obtener T₅, extremo de la voluta."
+          },
+          "operations": [
+            {
+              "id": "op-T5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -50,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "T5",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "T₅"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "T5"
+          ],
+          "hints": []
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Completar la voluta con R50"
+          },
+          "instruction": {
+            "es": "Pincha en A y une T₄ con T₅ por encima del eje. Comprueba que los cambios de arco se producen con tangente vertical."
+          },
+          "operations": [
+            {
+              "id": "op-arco-5",
+              "type": "arc",
+              "inputs": [
+                "A",
+                "T4",
+                "T5"
+              ],
+              "params": {
+                "ccw": true
+              },
+              "outputs": [
+                {
+                  "id": "arco-5",
+                  "type": "arc",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "arco-5"
+          ],
+          "hints": [
+            {
+              "es": "La abertura del compás sigue la sucesión 10, 20, 30, 40 y 50 mm."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1142 @@
+{
+  "schemaVersion": 1,
+  "id": "ajedrez-torre",
+  "kind": "problem",
+  "meta": {
+    "title": {
+      "es": "Torre de ajedrez"
+    },
+    "category": "ajedrez",
+    "difficulty": "intermedio",
+    "levels": [
+      "bachillerato",
+      "ciclos"
+    ],
+    "tags": [
+      "ajedrez",
+      "torre",
+      "silueta",
+      "dibujo técnico"
+    ],
+    "authors": [
+      "GeoDietrix Studio"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "statement": {
+    "text": {
+      "es": "Dibuja el perfil en milímetros. Toma O como origen, con x hacia la derecha e y hacia arriba. El pedestal parte de los extremos (±22, 0), sube hasta (±22, 8) y se estrecha hasta (±17, 16). Desde ahí, une en orden los puntos del lado derecho (14, 22), (12, 42), (18, 49), (18, 64) y refleja esos tramos respecto al eje vertical. En la coronación, une desde el extremo superior derecho estos puntos (11, 64), (11, 56), (5, 56), (5, 64), (-5, 64), (-5, 56), (-11, 56), (-11, 64) hasta (−18, 64). Añade la junta horizontal de la cornisa a y = 52."
+    }
+  },
+  "canvas": {
+    "base": "blank",
+    "grid": {
+      "step": 2,
+      "style": "dots"
+    },
+    "view": {
+      "center": [
+        0,
+        32
+      ],
+      "zoom": 1.15
+    }
+  },
+  "scene": {
+    "entities": {
+      "O": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          0
+        ],
+        "label": "O"
+      },
+      "X": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          2,
+          0
+        ],
+        "label": ""
+      },
+      "Y": {
+        "type": "point",
+        "role": "data",
+        "at": [
+          0,
+          2
+        ],
+        "label": ""
+      }
+    }
+  },
+  "solutions": [
+    {
+      "id": "oficial",
+      "kind": "correct",
+      "name": {
+        "es": "Construcción guiada"
+      },
+      "steps": [
+        {
+          "id": "paso-1",
+          "order": 1,
+          "title": {
+            "es": "Trazar la línea de apoyo"
+          },
+          "instruction": {
+            "es": "Traza la horizontal por O. Toma ese punto como origen de las cotas."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-apoyo",
+              "type": "line",
+              "inputs": [
+                "O",
+                "X"
+              ],
+              "outputs": [
+                {
+                  "id": "apoyo",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "apoyo"
+          ]
+        },
+        {
+          "id": "paso-2",
+          "order": 2,
+          "title": {
+            "es": "Levantar el eje de referencia"
+          },
+          "instruction": {
+            "es": "Traza por O la vertical que pasa por el centro del pedestal."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-eje",
+              "type": "line",
+              "inputs": [
+                "O",
+                "Y"
+              ],
+              "outputs": [
+                {
+                  "id": "eje",
+                  "type": "line",
+                  "role": "aux"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "eje"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "title": {
+            "es": "Dibujar la base del pedestal"
+          },
+          "instruction": {
+            "es": "Marca A y B a 22 mm de O y une ambos extremos."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "A"
+                }
+              ]
+            },
+            {
+              "id": "op-R0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22,
+                  0
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R0",
+                  "type": "point",
+                  "role": "aux",
+                  "label": "B"
+                }
+              ]
+            },
+            {
+              "id": "op-borde-base",
+              "type": "segment",
+              "inputs": [
+                "L0",
+                "R0"
+              ],
+              "outputs": [
+                {
+                  "id": "borde-base",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L0",
+            "R0",
+            "borde-base"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Levantar las caras del pedestal"
+          },
+          "instruction": {
+            "es": "Levanta las dos verticales del pedestal. Sitúa los extremos a ±22 mm del eje y 8 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -22,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  22,
+                  8
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-1",
+              "type": "segment",
+              "inputs": [
+                "L1",
+                "L0"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-1",
+              "type": "segment",
+              "inputs": [
+                "R0",
+                "R1"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L1",
+            "R1",
+            "izquierda-1",
+            "derecha-1"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Dibujar el bisel del pedestal"
+          },
+          "instruction": {
+            "es": "Une los extremos de las caras con los nuevos puntos para formar dos biseles. Sitúa los extremos a ±17 mm del eje y 16 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -17,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  17,
+                  16
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-2",
+              "type": "segment",
+              "inputs": [
+                "L2",
+                "L1"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-2",
+              "type": "segment",
+              "inputs": [
+                "R1",
+                "R2"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L2",
+            "R2",
+            "izquierda-2",
+            "derecha-2"
+          ]
+        },
+        {
+          "id": "paso-6",
+          "order": 6,
+          "title": {
+            "es": "Formar el pie del cuerpo"
+          },
+          "instruction": {
+            "es": "Une los biseles con la parte inferior del cuerpo. Sitúa los extremos a ±14 mm del eje y 22 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -14,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  14,
+                  22
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-3",
+              "type": "segment",
+              "inputs": [
+                "L3",
+                "L2"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-3",
+              "type": "segment",
+              "inputs": [
+                "R2",
+                "R3"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L3",
+            "R3",
+            "izquierda-3",
+            "derecha-3"
+          ]
+        },
+        {
+          "id": "paso-7",
+          "order": 7,
+          "title": {
+            "es": "Dibujar el fuste"
+          },
+          "instruction": {
+            "es": "Prolonga los lados con una ligera inclinación hacia dentro. Sitúa los extremos a ±12 mm del eje y 42 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -12,
+                  42
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  12,
+                  42
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-4",
+              "type": "segment",
+              "inputs": [
+                "L4",
+                "L3"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-4",
+              "type": "segment",
+              "inputs": [
+                "R3",
+                "R4"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L4",
+            "R4",
+            "izquierda-4",
+            "derecha-4"
+          ]
+        },
+        {
+          "id": "paso-8",
+          "order": 8,
+          "title": {
+            "es": "Abrir la cornisa"
+          },
+          "instruction": {
+            "es": "Ensánchala hacia los dos extremos. Sitúa los extremos a ±18 mm del eje y 49 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  49
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  49
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-5",
+              "type": "segment",
+              "inputs": [
+                "L5",
+                "L4"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-5",
+              "type": "segment",
+              "inputs": [
+                "R4",
+                "R5"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L5",
+            "R5",
+            "izquierda-5",
+            "derecha-5"
+          ]
+        },
+        {
+          "id": "paso-9",
+          "order": 9,
+          "title": {
+            "es": "Levantar el borde de la corona"
+          },
+          "instruction": {
+            "es": "Dibuja dos bordes exteriores verticales. Sitúa los extremos a ±18 mm del eje y 64 mm sobre O."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-L6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "L6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-R6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "R6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-izquierda-6",
+              "type": "segment",
+              "inputs": [
+                "L6",
+                "L5"
+              ],
+              "outputs": [
+                {
+                  "id": "izquierda-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-derecha-6",
+              "type": "segment",
+              "inputs": [
+                "R5",
+                "R6"
+              ],
+              "outputs": [
+                {
+                  "id": "derecha-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "L6",
+            "R6",
+            "izquierda-6",
+            "derecha-6"
+          ]
+        },
+        {
+          "id": "paso-10",
+          "order": 10,
+          "title": {
+            "es": "Dibujar el hueco derecho"
+          },
+          "instruction": {
+            "es": "Traza el tramo horizontal superior y baja hasta el fondo de la primera escotadura. Deja un hueco de 6 mm de ancho y 8 mm de profundidad."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P0",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  11,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P0",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P1",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  11,
+                  56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P1",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P2",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  5,
+                  56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P2",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-0",
+              "type": "segment",
+              "inputs": [
+                "R6",
+                "P0"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-0",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-1",
+              "type": "segment",
+              "inputs": [
+                "P0",
+                "P1"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-1",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-2",
+              "type": "segment",
+              "inputs": [
+                "P1",
+                "P2"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-2",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P0",
+            "P1",
+            "P2",
+            "almena-0",
+            "almena-1",
+            "almena-2"
+          ]
+        },
+        {
+          "id": "paso-11",
+          "order": 11,
+          "title": {
+            "es": "Levantar la almena central"
+          },
+          "instruction": {
+            "es": "Sube al nivel de coronación y dibuja un tramo horizontal de 10 mm centrado en el eje."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P3",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  5,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P3",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P4",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -5,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P4",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-3",
+              "type": "segment",
+              "inputs": [
+                "P2",
+                "P3"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-3",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-4",
+              "type": "segment",
+              "inputs": [
+                "P3",
+                "P4"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-4",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P3",
+            "P4",
+            "almena-3",
+            "almena-4"
+          ]
+        },
+        {
+          "id": "paso-12",
+          "order": 12,
+          "title": {
+            "es": "Completar el hueco izquierdo"
+          },
+          "instruction": {
+            "es": "Refleja la primera escotadura y cierra con la almena del lado izquierdo."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-P5",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -5,
+                  56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P5",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P6",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -11,
+                  56
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P6",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-P7",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -11,
+                  64
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "P7",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-5",
+              "type": "segment",
+              "inputs": [
+                "P4",
+                "P5"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-5",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-6",
+              "type": "segment",
+              "inputs": [
+                "P5",
+                "P6"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-6",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-7",
+              "type": "segment",
+              "inputs": [
+                "P6",
+                "P7"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-7",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-almena-8",
+              "type": "segment",
+              "inputs": [
+                "P7",
+                "L6"
+              ],
+              "outputs": [
+                {
+                  "id": "almena-8",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "P5",
+            "P6",
+            "P7",
+            "almena-5",
+            "almena-6",
+            "almena-7",
+            "almena-8"
+          ]
+        },
+        {
+          "id": "paso-13",
+          "order": 13,
+          "title": {
+            "es": "Rematar la cornisa"
+          },
+          "instruction": {
+            "es": "Dibuja la junta horizontal de la cornisa a 52 mm del apoyo."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-MD",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  18,
+                  52
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "MD",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-MI",
+              "type": "create-point",
+              "inputs": [],
+              "params": {
+                "at": [
+                  -18,
+                  52
+                ]
+              },
+              "outputs": [
+                {
+                  "id": "MI",
+                  "type": "point",
+                  "role": "aux"
+                }
+              ]
+            },
+            {
+              "id": "op-junta-cornisa",
+              "type": "segment",
+              "inputs": [
+                "MI",
+                "MD"
+              ],
+              "outputs": [
+                {
+                  "id": "junta-cornisa",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "MD",
+            "MI",
+            "junta-cornisa"
+          ]
+        }
+      ]
+    }
+  ]
+}

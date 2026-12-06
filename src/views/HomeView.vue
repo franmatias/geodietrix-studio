@@ -37,6 +37,7 @@ const categoryNames: Record<string, string> = {
   'geometria-plana': 'Geometría plana',
   poligonos: 'Polígonos', transformaciones: 'Transformaciones', tangencias: 'Tangencias',
   curvas: 'Curvas y arcos', conicas: 'Curvas cónicas', diedrico: 'Sistema diédrico',
+  ajedrez: 'Piezas de ajedrez', simbolos: 'Símbolos',
 }
 const difficultyNames = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' }
 const categories = computed(() => [...new Set(player.exercises.map(({ meta }) => meta.category))])
