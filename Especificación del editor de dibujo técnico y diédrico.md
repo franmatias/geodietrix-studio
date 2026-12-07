@@ -1,15 +1,18 @@
 # GeoDietrix Studio: especificación del editor de dibujo técnico y sistema diédrico
 
-Versión 0.4 (dos paneles, lienzo diédrico unificado, herramientas y formato JSON detallado) · Documento de requisitos, arquitectura y hoja de ruta
+Versión 0.5 · Documento de requisitos, arquitectura y hoja de ruta
 
 ## 1. Visión y alcance
 
-Aplicación web **pública, gratuita y 100 % cliente** (sin backend) para que alumnado y profesorado vean y aprendan cómo se resuelve, paso a paso, un problema de dibujo técnico: geometría plana, normalización, perspectiva y sistema diédrico. Es una herramienta de estudio, no de evaluación. Combina:
+Aplicación web **pública, gratuita y 100 % cliente** para que alumnado y profesorado estudien y practiquen geometría plana, normalización, perspectiva y sistema diédrico. La comprobación automática es formativa y se ejecuta en el dispositivo en el Taller y el Estudio de piezas. La aplicación combina estas áreas:
 
 - Un **editor de construcciones tipo regla y compás** que registra cada operación (como Mongge) para poder reproducirla como animación.
 - Un **visor diédrico 3D sincronizado** con alzado, planta y perfil (como Diédrico Studio).
 - Un **reproductor de soluciones guiado** con la solución animada paso a paso (en modo trazos o con regla, escuadra, cartabón y compás), pistas y explicaciones; no evalúa ni corrige.
 - Un **banco de ejercicios** en JSON versionado, importable y exportable.
+- Un **Estudio de piezas** para reconstruir sólidos por capas y practicar cortes con alzado, planta, perfil e isométrica sincronizados.
+- Un área de **Ayuda** con lecciones animadas y un **Taller de dibujo técnico** con instrumentos interactivos sobre una hoja A4.
+- **Láminas vectoriales** imprimibles, disponibles en cada ejercicio del banco y del Estudio de piezas.
 
 ### Principios de diseño
 
@@ -24,25 +27,27 @@ Aplicación web **pública, gratuita y 100 % cliente** (sin backend) para que al
 | Tema | Decisión |
 | --- | --- |
 | Nombre | GeoDietrix Studio (nombre de trabajo; dominio por decidir) |
-| Propósito | Ver y aprender cómo se resuelve un ejercicio paso a paso; no evalúa |
+| Propósito | Estudiar construcciones paso a paso y practicar con retroalimentación |
 | Alcance inicial | Todo incluido: geometría plana, normalización, perspectiva, acotación, sólidos y diédrico |
 | Modelo de negocio | Pública y gratuita |
 | Licencia del código | MIT para el código; CC BY-SA 4.0 para el contenido |
 | Persistencia | Solo IndexedDB y localStorage; actualizaciones por despliegue estático |
 | Presentación de la solución | Como en Mongge: dos paneles, uno para dibujar y otro que reproduce la solución paso a paso (modo trazos o con instrumentos), sobre un lienzo inicial con ejes cartesianos o una recta |
-| Validación | Ninguna: ni automática ni autoevaluación |
+| Validación formativa | Comparación de la pieza y del corte en Piezas. Comprobación de precisión en los retos del Taller. «Inténtalo tú» conserva la comparación visual |
 | Formato de ejercicios | JSON propio y versionado; no se importa de Mongge |
 | Niveles | Todos (ESO, Bachillerato, ciclos, universidad), con un campo de nivel en cada ejercicio |
 | Sistema diédrico | Europeo; lienzo 2D unificado con la línea de tierra en el centro (cuatro cuadrantes) y vista 3D auxiliar; notación A, A′, A″ y trazas α1, α2 (sección 6.7) |
 | Normalización | Didáctica, con parámetros de las normas UNE-EN ISO de la sección 6.8 |
 | Colaboración y autoría | Editor individual; por ahora sin aportes externos |
-| Dispositivos | Portátiles e iPad: completo; móvil: solo reproductor de soluciones |
+| Dispositivos | Portátiles e iPad: editor y reproductor completos como objetivo. En móvil, la pantalla de ejercicio prioriza el reproductor. Ayuda y Taller tienen su propio diseño adaptable |
 | Idiomas | Español, con i18n preparado |
 | Privacidad y analítica | Sin cuentas, sin datos personales y sin analítica |
 | Accesibilidad | Sin requisitos específicos conocidos; zoom y desplazamiento como ayudas |
 | Contenido inicial | Se genera con IA (Claude), con verificación automática y revisión humana |
 
-## 2. Qué cambia en la versión 0.4
+## 2. Evolución de la especificación
+
+### Versión 0.4
 
 Esta versión fija la interfaz y el modelo de datos: **dos paneles como en Mongge, un lienzo diédrico unificado y un formato JSON detallado**. Cambios principales:
 
@@ -52,6 +57,14 @@ Esta versión fija la interfaz y el modelo de datos: **dos paneles como en Mongg
 - **Formato JSON detallado:** entidades, operaciones, pasos, estilos por tokens, proyección unificada del diédrico, colecciones y proyectos del alumno, con un ejemplo completo (6.3).
 - **Cerrado:** licencia del contenido CC BY-SA 4.0.
 
+### Versión 0.5
+
+- La portada y el menú dan acceso al catálogo, al Estudio, al Editor, a Piezas y a Ayuda. El buscador global admite el atajo Ctrl+K.
+- El banco incorpora series de normalización, perspectiva caballera, piezas de ajedrez, símbolos y láminas de geometría aplicada. Los ejercicios isométricos incluyen una vista de referencia orbital.
+- Las láminas se abren desde el enunciado. El generador A4 cubre los ejercicios que carecen de ficha específica, incluidos los guardados o importados en el banco local.
+- El Taller ofrece práctica libre y cinco retos formativos. Piezas ofrece reconstrucción, secciones y comprobación local.
+- La vista espacial diédrica implementada usa SVG con proyección orbital. Three.js figura en la propuesta tecnológica original. El alcance del visor actual se recoge en el RF-105.
+
 ## 3. Usuarios y casos de uso
 
 **Alumno/a.** Abre un ejercicio, lee el enunciado y reproduce la solución paso a paso (con pausa, retroceso y avance), pide pistas, dibuja su intento en el panel de dibujo y lo compara con la solución y exporta el resultado como PNG o PDF.
@@ -60,18 +73,23 @@ Esta versión fija la interfaz y el modelo de datos: **dos paneles como en Mongg
 
 **Mantenedor de contenidos.** Por ahora no hay aportes externos: el banco inicial se genera como ficheros JSON, se verifica automáticamente y se revisa antes de publicarse en el repositorio.
 
+**Alumno/a de Bachillerato o Formación Profesional.** Consulta una lección de Ayuda y practica con el instrumental del Taller. Puede imprimir el enunciado y los datos de partida de un ejercicio o consultar la solución impresa. En Piezas, reconstruye el modelo a partir de sus vistas y comprueba el corte propuesto.
+
 Casos de uso clave: ver una solución animada; practicar con pistas; intentar un ejercicio sobre el lienzo inicial y compararlo con la solución; proyectar un ejercicio en clase; imprimir una hoja de práctica; trabajar sin conexión; recuperar el trabajo tras un fallo; exportar todo el trabajo propio.
 
 ## 4. Requisitos funcionales
 
-**Prioridad de implementación:** la pantalla de ejercicio tiene dos paneles que comparten motor: el panel de dibujo (4.1 a 4.3 y el catálogo de 4.11) y el panel de solución (4.4). La disposición está en 4.10 y la visualización en 4.12. Los requisitos RF-67 a RF-96 son nuevos en las versiones 0.3 y 0.4, y RF-40 queda retirado.
+**Prioridad de implementación.** La pantalla de ejercicio tiene dos paneles que comparten motor, el de dibujo (4.1 a 4.3 y 4.11) y el de solución (4.4). La disposición está en 4.10 y la visualización en 4.12. Los requisitos RF-97 a RF-115 recogen las incorporaciones de la versión 0.5. RF-40 queda retirado.
 
 ### 4.1 Lienzo de dibujo técnico 2D
 
 - **RF-01.** Lienzo vectorial con zoom, paneo, cuadrícula configurable, rejilla isométrica, ajuste a rejilla y unidades mm/cm.
 - **RF-02.** Herramientas de dibujo: puntos, segmentos, rectas, semirrectas, arcos, circunferencias, polígonos, curvas y cotas.
+
+  La herramienta Polígono plano (X) permite construir polígonos libres de lados rectos, rectángulos y polígonos regulares de 3 a 360 lados. En el modo Regular, el primer clic fija el centro, el movimiento del cursor ajusta el radio y el segundo clic fija un vértice. En el modo Rectángulo se marcan esquinas opuestas de la misma forma y el campo Giro define la orientación. En el modo Libre se marcan los vértices en orden. Los vértices se pueden arrastrar. Los polígonos regulares conservan su centro y la igualdad de lados, y los rectángulos conservan los ángulos rectos y el vértice opuesto.
 - **RF-03.** Regla y compás digitales: mediatriz, bisectriz, paralelas, perpendiculares, traslación, giro, simetría, homotecia, afinidad y semejanza. El **compás** debe permitir fijar abertura y trazar arcos parciales con animación del trazo.
 - **RF-04.** Construcciones: polígonos regulares, tangencias, enlaces, rectificaciones, sección áurea, cónicas (elipse, parábola, hipérbola) y curvas técnicas (óvalos, ovoides, espirales, cicloides, evolventes).
+  Para dibujar una elipse en el lienzo, el primer clic fija el centro, el movimiento del cursor ajusta el tamaño conservando la proporción entre semiejes y el segundo clic confirma el contorno. Mayús permite girar la elipse durante el trazado. Los parámetros también se pueden introducir y aplicar directamente.
 - **RF-05.** Selección, movimiento, copia, borrado, deshacer/rehacer ilimitado en sesión, agrupar, bloquear y ordenar.
 - **RF-06.** **Construcción dependiente:** al mover un punto libre, todos los elementos derivados se recalculan. Los elementos pueden ser *libres*, *derivados* o *fijos*.
 - **RF-07.** Restricciones geométricas opcionales: paralelismo, perpendicularidad, tangencia, coincidencia, igualdad de longitudes, ángulos fijos y simetría.
@@ -82,12 +100,12 @@ Casos de uso clave: ver una solución animada; practicar con pistas; intentar un
 - **RF-12.** Plantillas de hoja: A4/A3, orientación, márgenes, cajetín editable y escala.
 - **RF-13.** Entrada por ratón, trackpad, lápiz y táctil con gestos básicos (pellizco, dos dedos); **rechazo de palma** y lupa de precisión al colocar puntos con el dedo.
 - **RF-14.** Historial de operaciones visible (panel de «construcción») con nombre legible por operación.
-- **RF-15.** Regla y transportador de **medición** como herramientas de consulta (no crean entidades).
+- **RF-15.** Regla y transportador de **medición**. Consultar una medida no altera el dibujo. La regla admite longitud y dirección exactas, y el transportador admite radio, dirección del cero y ángulo. «Marcar extremo» registra un punto en geometría plana o una marca en el lienzo diédrico.
 
 **Visualización, navegación y recursos del lienzo**
 
 - **RF-67.** **Zoom y desplazamiento:** zoom con rueda, pellizco y botones (de 25 % a 3 200 %), «ajustar a la hoja», «ajustar al elemento o al paso», desplazamiento con arrastre (herramienta mano, barra espaciadora o dos dedos) y minimapa de la hoja.
-- **RF-68.** **Ayudas de visualización:** lupa circular movible, enfoque que atenúa lo que no pertenece al paso actual, grosor mínimo de trazo en pantalla con cualquier zoom y modo de alto contraste.
+- **RF-68.** **Ayudas de visualización:** lupa circular movible, enfoque que atenúa lo que no pertenece al paso actual, grosor mínimo de trazo en pantalla con cualquier zoom y modo de alto contraste. El minimapa y la lupa actuales se pueden mover y redimensionar con el puntero o el teclado. Configuración guarda el estado inicial y permite ajustar el tamaño y restablecer la posición y el tamaño.
 - **RF-76.** **Macros:** guardar una secuencia de operaciones como herramienta reutilizable en el dispositivo.
 - **RF-77.** **Imagen de fondo:** importar una imagen (por ejemplo un enunciado fotografiado) para trazar sobre ella, con escala calibrable midiendo una distancia conocida.
 
@@ -106,7 +124,7 @@ Al estar todo incluido, estos bloques son requisitos de primera versión:
 
 - **RF-22.** Crear y editar puntos, rectas, planos, polígonos y sólidos. La edición se hace **en el lienzo 2D unificado**, que es la forma tradicional de trabajar, o arrastrando elementos en la vista 3D auxiliar.
 - **RF-23.** **Lienzo diédrico unificado:** un solo lienzo 2D con la **línea de tierra (LT) en el centro**. La proyección vertical de un punto se dibuja en (x, z) y la horizontal en (x, −y), de modo que los cuatro cuadrantes se representan sin cambiar de vista: cuadrante I (alzado arriba, planta abajo), II (ambos arriba), III (alzado abajo, planta arriba) y IV (ambos abajo).
-- **RF-24.** **Vista 3D auxiliar** (Three.js) con los cuatro cuadrantes, los planos de proyección y la LT. Es una ayuda de comprensión, no el lugar principal de dibujo; se abre como panel secundario o ventana flotante. La fuente de verdad sigue siendo el modelo 3D (6.2).
+- **RF-24.** **Vista espacial auxiliar** con los cuatro cuadrantes, los planos de proyección y la LT. Se accede desde los controles del ejercicio y la fuente de verdad es el modelo espacial (6.2). El alcance de la implementación SVG figura en RF-105.
 - **RF-25.** Trazas de rectas y planos, intersecciones recta-plano y plano-plano, abatimientos, giros, cambios de plano, verdaderas magnitudes y secciones planas.
 - **RF-26.** Paralelismo, perpendicularidad, distancias, ángulos, pertenencia y visibilidad con tratamiento de aristas ocultas (RF-92).
 - **RF-27.** Sólidos: cubo, prisma, pirámide, cilindro, cono, esfera y poliedros regulares, con posiciones respecto a los planos de proyección.
@@ -140,7 +158,7 @@ La solución se presenta como en Mongge: enunciado, lienzo inicial y animación 
 
 ### 4.5 Banco de ejercicios
 
-- **RF-44.** El banco público es un conjunto de **ficheros JSON estáticos** en el repositorio, con un índice generado en la compilación.
+- **RF-44.** El banco público combina ficheros JSON estáticos y series generadas por módulos TypeScript. Las dos fuentes se validan con el esquema de ejercicios. El índice anticipado en compilación se mantiene como objetivo para la búsqueda (RF-48).
 - **RF-45.** Cada ejercicio incluye enunciado, datos iniciales, escena base, solución paso a paso, categoría, nivel, etiquetas, autoría y licencia, con textos **traducibles**.
 - **RF-46.** Bloques temáticos: construcciones fundamentales, polígonos, tangencias, transformaciones, cónicas, normalización, vistas, perspectiva, diédrico, sólidos y selectividad.
 - **RF-47.** Filtros por nivel educativo, tema, subtema, dificultad, tipo (problema o lección), idioma y etiquetas.
@@ -183,7 +201,7 @@ Por ahora no hay aportes externos: esta herramienta la usa el mantenedor para pr
 
 ### 4.9 Contenidos iniciales
 
-No hay una cifra fijada para el lanzamiento. Se propone un **banco inicial de unos 55 ejercicios** que cubra todos los bloques y niveles, generado como JSON con IA, verificado automáticamente (RF-79) y revisado por una persona antes de publicarse. Los enunciados serán originales; si se adapta alguno de un libro o examen, se registra su origen.
+La tabla conserva la propuesta inicial de cobertura por bloque. La edición actual contiene **378 ejercicios en el catálogo principal**, con fuentes JSON y series TypeScript validadas por el mismo esquema, y **36 entradas en el Estudio de piezas**, algunas vinculadas a modelos del catálogo. La política de contenidos mantiene como requisitos la verificación automática (RF-79), el registro del origen de las adaptaciones y la revisión humana previa a la publicación.
 
 | Bloque | Nº | Ejemplos de problema | Niveles |
 | --- | --- | --- | --- |
@@ -267,6 +285,48 @@ Las herramientas están en una barra vertical en el panel de dibujo, agrupadas p
 - **RF-95.** **Temas y modo de impresión:** claro, oscuro, alto contraste e *impresión* (negro sobre blanco, grosores normalizados, sin cuadrícula ni ayudas).
 - **RF-96.** **Etiquetas automáticas:** rotulado de puntos (A, A′, A″, (A)) con colocación que evita solapes y que se puede mover a mano; el tamaño escala con el zoom.
 
+### 4.13 Navegación, banco y espacio de trabajo
+
+- **RF-97. Portada y navegación.** La portada presenta el producto y una demostración de construcción reproducible. El menú da acceso al catálogo, al Estudio, al Editor, a Piezas y a Ayuda. El buscador global tiene un botón propio y el atajo Ctrl+K. El catálogo y el buscador indican el número de resultados al buscar o filtrar.
+- **RF-98. Preferencias y paneles.** El tema admite claro, oscuro y sistema. La configuración se abre junto al selector de tema. El panel de capas, propiedades e historial se abre a la derecha, se puede redimensionar y se pliega mediante un control vertical. Su estado inicial se puede configurar y el valor predeterminado es plegado.
+- **RF-99. Controles de los lienzos.** Las vistas dividida, solo dibujo, solo solución e intercambio de lados se eligen con botones. Cada lienzo dispone de centrado y pantalla completa. El centrado ajusta el centro de la construcción y conserva el zoom. Ajustar dibujo y Ajustar elemento se sitúan junto al centrado en la barra de zoom del dibujo. Editor y Estudio comparten la caja de herramientas, organizada en dos columnas, movible y accesible en pantalla completa. En la franja del lienzo se sitúan las opciones de cuadrícula y ejes junto a las de navegación y medición.
+- **RF-100. Edición y acotación de segmentos.** Borrar, mover, rotular, trazar una paralela o perpendicular, cerrar una curva, rellenarla y construir una cónica tienen herramientas propias. Las puntas de flecha se guardan como propiedades del inicio y del final del segmento, con estilo seleccionable. Después de los estilos rápidos, la barra muestra en orden Color, Grosor, Tipo y Opacidad. Las ayudas muestran longitud y ángulo en los trazos compatibles.
+
+  Los modificadores se muestran en línea bajo el lienzo. La selección permite acceder a los parámetros del elemento, moverlo y borrarlo. Los segmentos separan el estilo de las puntas del etiquetado. El selector de etiquetado ofrece ninguno, mayúsculas, minúsculas o números, con mayúsculas por defecto para construcciones nuevas. Las rectas y segmentos dependientes admiten cambiar la recta y el punto de referencia. Las cónicas, los óvalos, las circunferencias, los arcos y las curvas cerradas editables ofrecen tiradores sobre el dibujo. Los parámetros se guardan en la operación y un arrastre se registra como un único cambio. En geometría plana, X e Y sirven para desplazar y Z para girar en el plano. El visor diédrico admite transformaciones sobre los tres ejes cuando las referencias son editables.
+- **RF-101. Trabajo con precisión.** La retícula isométrica del editor admite ajustar el paso y alinear las direcciones de segmentos, rectas y semirrectas. Alt permite pasar temporalmente a trazado libre. En las curvas compatibles, Ctrl activa el ajuste fino y Mayús restringe la dirección.
+- **RF-102. Gestión local de ejercicios.** El Editor permite iniciar un ejercicio, guardar uno nuevo o actualizar el seleccionado y eliminar un ejercicio local mediante confirmación. Exportar, importar y duplicar operan sobre el JSON del ejercicio. Al duplicar se conserva la autoría y la licencia de origen.
+
+### 4.14 Visores, perspectiva y Estudio de piezas
+
+- **RF-103. Referencia isométrica del catálogo.** Cada ejercicio isométrico con modelo asociado muestra una vista al pie del editor. La referencia admite rotación con el puntero, paneo, zoom, ajuste del encuadre y restablecimiento de la orientación. Los ejercicios avanzados enlazados se pueden abrir también en Piezas.
+- **RF-104. Reconstrucción y secciones en Piezas.** Un modelo de bloques comparte el estado de alzado, planta, perfil e isométrica. Las vistas ortogonales muestran un deslizador para la capa del eje correspondiente e identifican aristas visibles y ocultas. La pieza se construye y edita por celdas, con deshacer y rehacer. Para seccionar se eligen el eje, la posición y el lado conservado. Las caras cortadas se rayan. La referencia, el dibujo propio y la solución se seleccionan por separado. El botón «Comprobar» compara los bloques y, cuando procede, los parámetros del plano de corte con el ejercicio.
+- **RF-105. Visor diédrico implementado.** La cámara orbital SVG muestra los planos de proyección, la línea de tierra, los cuadrantes, puntos, rectas, polígonos y sólidos paramétricos. El arrastre espacial de un punto editable modifica sus proyecciones y las construcciones que dependen de él. El visor permite seleccionar caras y aristas, mostrar las ocultas con línea discontinua y seguir el abatimiento sobre la línea de tierra en paralelo con el lienzo. Los sólidos por bloques pertenecen al Estudio de piezas y tienen su propio modelo.
+
+### 4.15 Láminas técnicas
+
+- **RF-106. Cobertura.** La lámina se ofrece junto al enunciado de cada ejercicio del catálogo, incluidos los ejercicios locales, y en cada ejercicio de Piezas. Las fichas específicas de geometría aplicada, ajedrez y símbolos se seleccionan por identificador. Los demás ejercicios usan una ficha generada a partir de su enunciado y de su geometría.
+- **RF-107. Versiones de la ficha generada.** La ficha de práctica usa el enunciado, los datos iniciales y las vistas de referencia cuando existen. La ficha de solución usa el estado final de la solución correcta, independiente del paso en el que esté el reproductor. En Piezas, la práctica ofrece alzado, planta y perfil. La solución incorpora la isométrica y el corte rayado cuando se ha definido.
+- **RF-108. Formato y escala.** La ficha generada se descarga como SVG vectorial DIN A4 con cajetín y referencia de impresión de 50 mm. Los diagramas se ajustan al espacio disponible y así se indica en el cajetín. Los enunciados largos se paginan y cada página se descarga por separado. Las fichas específicas indican su propia escala, como las A3 a 2:1 de las piezas de ajedrez. La exportación vectorial de proyectos a escala real y el PDF de colecciones mantienen los requisitos RF-60 y RF-75.
+- **RF-109. Series de fichas y ejercicios.** Geometría aplicada agrupa cinco perfiles planos, cinco ejercicios de taller y mecánica, cinco de transmisión, cinco de motor y cinco de arquitectura. Cada ejercicio incluye construcción guiada y ficha A4 de práctica y solución acotada. Las figuras industriales son modelos didácticos. El banco incluye también seis piezas de ajedrez con ficha técnica, once símbolos con lámina, ejercicios de perspectiva caballera y normalización, y adaptaciones de Selectividad con enunciados autocontenidos.
+
+### 4.16 Ayuda y Taller de dibujo técnico
+
+- **RF-110. Lecciones.** Ayuda organiza 32 lecciones de instrumental y normalización básica, geometría plana, sistemas de representación e interpretación de piezas. Cada lección admite reproducción, pausa, avance y retroceso por pasos y ajuste de velocidad. Las demostraciones pueden tener un dibujo propio o reutilizar una solución del banco. En este último caso la lección enlaza al ejercicio para practicar. El lienzo se mantiene dentro del ancho del panel de la lección en los distintos tamaños de pantalla.
+- **RF-111. Mesa de dibujo.** El Taller ofrece una hoja DIN A4 apaisada con cajetín, cuadrícula milimetrada opcional, zoom y paneo. El instrumental vectorial emplea colores translúcidos, graduaciones y sombras. Se desplaza por arrastre, se gira con tiradores o rueda y muestra lecturas de ángulo, radio y limpieza. El ajuste magnético se activa o desactiva.
+- **RF-112. Instrumentos.** El modo «Ancla y Patín» fija el cartabón y desliza la escuadra sobre el apoyo con detección geométrica del contacto. El patín puede girar 90° conservando el vértice de contacto. El compás permite ajustar el radio, colocar la aguja, ensayar un giro fantasma y aplicar después el trazo. La regla y el escalímetro permiten marcar muescas de medición. El escalímetro tiene escalas 1:100, 1:200, 1:50 y 1:20. Trazar una línea larga con la regla produce un aviso didáctico y una mancha. El transportador muestra una doble escala, una cruz de alineación y el tipo de ángulo indicado.
+- **RF-113. Trazado y limpieza.** El estilo 2H emplea gris y 0,2 mm y HB emplea negro y 0,5 mm. La goma genera virutas. La plantilla metálica restringe el borrado a sus ranuras y el cepillo retira las virutas y las manchas simuladas. El puente de papel se puede colocar y mover para proteger una parte de la lámina del roce.
+- **RF-114. Retos guiados.** El panel lateral plegable permite alternar práctica libre y cinco retos. Los criterios se actualizan a partir de los trazos, las posiciones y los instrumentos usados. Las tolerancias son ±1 mm y ±1° en la lámina. Una lectura a escala se valida con el equivalente en la longitud real.
+
+| Reto | Criterio |
+| --- | --- |
+| Escuadra y cartabón | Cinco rectas distintas a 60° y cinco perpendiculares, trazadas con el patín acoplado |
+| Composición angular | Rayos de 75° y 105° desde los vértices dados, con las combinaciones de escuadra y cartabón y sin usar el transportador |
+| Acuerdo con compás | Auxiliares 2H y arco HB con centro, radio y contactos tangentes a la recta y a la circunferencia |
+| Lectura de medidas | Longitud a escala 1:50 y ángulo correctos con el escalímetro y el goniómetro alineados |
+| Higiene del plano | Eliminar las auxiliares mediante la plantilla, conservar las aristas HB y retirar manchas y virutas |
+
+- **RF-115. Alcance de las comprobaciones.** Los retos del Taller y la comparación de piezas calculan su resultado localmente. El banco principal y su reproductor conservan el modo de estudio y la comparación visual. Las comprobaciones geométricas de autoría para integración continua se rigen por RF-79.
+
 ## 5. Requisitos no funcionales
 
 ### Rendimiento
@@ -279,7 +339,7 @@ Las herramientas están en una barra vertical en el panel de dibujo, agrupadas p
 
 ### Usabilidad y accesibilidad
 
-- **RNF-06.** Portátil e iPad: editor y reproductor completos. Móvil: solo reproductor de soluciones, sin herramientas de dibujo.
+- **RNF-06.** Portátil e iPad: editor y reproductor completos. En la pantalla de ejercicio para móvil, el reproductor sustituye al espacio de dibujo. Ayuda y Taller se adaptan por separado (RF-110 a RF-114).
 - **RNF-07.** WCAG 2.2 AA: contraste, teclado, ARIA, objetivos táctiles de al menos 24×24 px y **alternativas a arrastrar** (criterio 2.5.7).
 - **RNF-08.** Alternativa textual del dibujo: la lista de operaciones sirve como descripción y es navegable con lector de pantalla.
 - **RNF-09.** Colores no como único canal de información; paletas aptas para daltonismo.
@@ -678,7 +738,7 @@ No se importan ejercicios de Mongge: GeoDietrix Studio define un **formato JSON 
 - **Banco:** `https://…/#/ejercicio/<id>` apunta a un fichero estático.
 - **Ejercicio propio:** comprimido y codificado en el fragmento de la URL (límite práctico de unos pocos KB) o fichero `.json` por correo o aula virtual.
 - **Colección:** fichero `.json` o enlace al banco.
-- **Aula:** el docente comparte un enlace; el alumno ve la solución en su propio dispositivo; no hay entrega ni seguimiento, porque la herramienta no evalúa.
+- **Aula:** el docente comparte un enlace y el alumnado abre el ejercicio en su dispositivo. La entrega de trabajos y el seguimiento por parte del docente quedan fuera de alcance. Las comprobaciones formativas locales se detallan en RF-115.
 
 ### 6.6 Motor de reproducción e instrumentos
 
@@ -721,6 +781,28 @@ Criterio didáctico: se aplican los parámetros esenciales y no la totalidad de 
 | Vistas y cortes | UNE-EN ISO 128 y UNE-EN ISO 5456 | Método europeo, cortes y rayado a 45° |
 | Axonometría y perspectiva | UNE-EN ISO 5456 | Isométrica, dimétrica, caballera y cónica con sus coeficientes |
 
+### 6.9 Generación de láminas
+
+Las fichas específicas se asocian al identificador del ejercicio. Para generar las demás, el editor toma el enunciado y el estado inicial o final de la construcción. El Estudio de piezas proporciona su propio modelo de bloques y los parámetros de corte. El generador convierte las fuentes en trazos vectoriales, encuadra los dibujos en el papel y compone el SVG descargable.
+
+```mermaid
+sequenceDiagram
+    actor Alumno as Alumno o docente
+    participant Vista as Estudio o Piezas
+    participant Modelo as Datos del ejercicio
+    participant Lamina as Generador de láminas
+    Alumno->>Vista: Abre la lámina del ejercicio
+    alt Ficha específica disponible
+        Vista-->>Alumno: Presenta la ficha asociada
+    else Ficha generada
+        Alumno->>Vista: Selecciona práctica o solución
+        Vista->>Modelo: Solicita el estado que corresponde
+        Modelo-->>Vista: Devuelve datos, trazos o modelo de bloques
+        Vista->>Lamina: Construye la hoja
+        Lamina-->>Alumno: Presenta el SVG A4 descargable
+    end
+```
+
 ## 7. Stack tecnológico revisado
 
 | Área | Propuesta | Notas |
@@ -731,7 +813,7 @@ Criterio didáctico: se aplican los parámetros esenciales y no la totalidad de 
 | Estado | Pinia | Solo estado de interfaz; el dominio vive fuera de Vue |
 | Estilos | Tailwind CSS | Variables para temas claro/oscuro y alto contraste |
 | 2D | SVG con motor propio | Selección y exportación sencillas; `d3-zoom` opcional solo para zoom/paneo |
-| 3D | Three.js | Cámara orbital, secciones y animación del abatimiento |
+| Vistas espaciales | Proyección orbital SVG | Edición paramétrica de sólidos, selección espacial y abatimiento animado en el editor diédrico |
 | Álgebra | gl-matrix | Más tipos propios para dominio 2D |
 | Geometría auxiliar | polygon-clipping, robust-predicates | Secciones, recortes, casos degenerados |
 | Workers | Comlink |  |
@@ -791,13 +873,24 @@ Aunque todo está en el alcance, conviene **ordenar la construcción** para tene
 
 Cada fase termina con una versión desplegable y su batería de pruebas.
 
+### Estado de implementación
+
+| Bloque | Disponible | Pendiente |
+| --- | --- | --- |
+| Editor 2D (RF-02 a RF-15, RF-67, RF-68, RF-76, RF-77, RF-88) | Construcciones dependientes, transformaciones parametrizadas, combinación de dos a cuatro condiciones sobre un punto, agrupación por capas, orden de trazos, cotas lineales, angulares, de radio y de diámetro, hoja A4/A3, macros con puntos sustituibles, imagen calibrada, minimapa, lupa, pellizco, paneo y rechazo de contactos durante el uso del lápiz | Verificación del rechazo de palma en dispositivos reales y restricciones combinadas para entidades distintas de los puntos |
+| Representación y diédrico (RF-16 a RF-34, RF-80, RF-92 a RF-96) | Rectas, planos, polígonos, sólidos habituales y poliedros convexos de 4 a 12 puntos. Incluye edición de referencias, arrastre espacial, selección de caras y aristas, trazas, cambios de plano, abatimiento sincronizado, cortes, verdadera forma, desarrollos, perspectivas y oclusión. Los rótulos automáticos dejan espacio a los rótulos reajustados a mano. | Curvas exactas en las secciones que hoy se representan mediante muestreo. Los desarrollos convexos complejos están sujetos a que se encuentre una disposición sin solape. |
+| Reproductor (RF-36 a RF-39, RF-41, RF-69 a RF-73, RF-78, RF-84) | Encuadre opcional por paso, seguimiento geométrico del dibujo, transportador e instrumento de apoyo en la misma operación, pistas generadas cuando el paso carece de ellas y glosario ilustrado vinculado. La mediatriz y la bisectriz incluyen dos métodos correctos y un error común cada una. | Ampliar las pistas específicas, el glosario y los ejemplos alternativos al resto del banco. Ampliar la equivalencia geométrica que usa Seguir mi ritmo. |
+| Banco y autoría (RF-44, RF-47 a RF-58, RF-74, RF-79) | Índice generado en compilación, filtro de subtema, tres itinerarios ordenados, plantillas numéricas de mediatriz y bisectriz, pistas y explicaciones editables, traducciones de título, enunciado e instrucciones, soluciones alternativas JSON, versiones restaurables y comprobaciones declarativas en CI. | Ampliar las familias de plantillas y la edición visual de métodos alternativos. |
+| Exportación y aula (RF-60 a RF-64, RF-75, RF-95) | Dibujo en SVG, PNG y PDF vectorial, escala real para SVG y PDF, cuadernos A4 de colecciones, enlaces locales codificados, QR cuando el tamaño lo permite, código iframe, copia de seguridad, presentación, alto contraste y estilos de impresión. | Verificar la fidelidad tipográfica del PDF con grafías fuera de los caracteres que admite su fuente básica. |
+| Persistencia y calidad (RNF-01 a RNF-05, RNF-07, RNF-11 a RNF-16, RNF-19 a RNF-36) | IndexedDB con copia previa, cuota y persistencia, PWA, presupuesto gzip automatizado, cálculo de oclusión en un worker para proyecciones ortogonales y orbitales, esquemas publicados en la compilación, privacidad, diagnóstico, actualización, API interna y CI con pruebas de navegador y licencias. | Completar todas las cadenas de interfaz en inglés, catalán, gallego y euskera. Verificar WCAG 2.2 AA con lectores de pantalla y dispositivos físicos. |
+
 ## 11. Preguntas abiertas
 
 Ya están resueltas la licencia del contenido, los cuadrantes y la interfaz de dos paneles (secciones 1 y 4.10). Quedan estas preguntas, ordenadas por impacto en el diseño:
 
-1. **Modo examen:** aunque la herramienta no evalúa, un «reto» sin pistas, con la solución oculta y cronómetro local opcional encaja con «Inténtalo tú». ¿Lo estudiamos como variante de ese modo?
+1. **Modo examen:** queda por decidir si «Inténtalo tú» tendrá una variante sin pistas, con la solución oculta y cronómetro local opcional. Los retos formativos del Taller ya tienen su propio funcionamiento.
 2. **Nombre y dominio:** antes de registrar GeoDietrix Studio conviene comprobar repositorio, dominio y marcas, y su parecido con «Diédrico Studio».
-3. **Banco inicial:** ¿te sirve la propuesta de unos 55 ejercicios (4.9)? Indica por qué bloque empezar y se genera la primera tanda en cuanto se congele el esquema de 6.3.
+3. **Cobertura del banco:** con el catálogo publicado, queda por priorizar qué temas requieren más variedad, pistas o métodos alternativos.
 4. **Revisión humana:** ¿quién revisará los ejercicios generados antes de publicarlos? Se propone una marca de «revisado» en cada ejercicio.
 5. **Portátiles:** ¿son Chromebooks, Windows o macOS? Afecta al rendimiento mínimo y a los navegadores que hay que probar.
 6. **Instrumentos:** ¿incluimos regla graduada, escuadra, cartabón, compás, transportador y lápiz (propuesta), o añades alguno más, como goma o plantillas de curvas?
@@ -839,4 +932,4 @@ Ya están resueltas la licencia del contenido, los cuadrantes y la interfaz de d
 
 ## 13. Fuera de alcance (por ahora)
 
-Cuentas y sincronización entre dispositivos, edición simultánea, corrección y evaluación (incluidas la autoevaluación y la entrega al docente), analítica de cualquier tipo, importación de Mongge, sistema americano de vistas, insignias y rachas, aportes externos al banco, acotación industrial completa, biblioteca de piezas normalizadas, exportación DXF obligatoria y aplicaciones nativas.
+Cuentas y sincronización entre dispositivos, edición simultánea, calificaciones, entrega al docente y seguimiento de alumnos, analítica de cualquier tipo, importación de Mongge, sistema americano de vistas, insignias y rachas, aportes externos al banco, acotación industrial completa, biblioteca de piezas normalizadas, exportación DXF obligatoria y aplicaciones nativas. La comprobación formativa local queda descrita en RF-115.

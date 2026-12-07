@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { usePlayerStore } from '../stores/player'
 import { usePreference } from '../preferences'
 import StudioSettings from './StudioSettings.vue'
@@ -14,6 +15,7 @@ const themes = [
 ] as const
 const player = usePlayerStore()
 const route = useRoute()
+const { t } = useI18n()
 const theme = usePreference<Theme>('theme', 'system', (value): value is Theme => themes.some((item) => item.value === value))
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 const systemDark = ref(media.matches)
@@ -43,12 +45,13 @@ watchEffect(() => {
       <span>GeoDietrix <b>Studio</b></span>
     </RouterLink>
     <nav aria-label="Navegación principal">
-      <RouterLink to="/">Inicio</RouterLink>
-      <RouterLink to="/ejercicios">Ejercicios</RouterLink>
-      <RouterLink :to="player.exerciseId ? `/ejercicio/${player.exerciseId}` : '/ejercicios'">Estudio</RouterLink>
-      <RouterLink to="/editor">Editor</RouterLink>
-      <RouterLink to="/piezas">Piezas</RouterLink>
-      <RouterLink to="/ayuda" :class="{ 'router-link-exact-active': route.name === 'help' || route.name === 'drafting-lab' }">Ayuda</RouterLink>
+      <RouterLink to="/">{{ t('ui.home') }}</RouterLink>
+      <RouterLink to="/ejercicios">{{ t('ui.exercises') }}</RouterLink>
+      <RouterLink :to="player.exerciseId ? `/ejercicio/${player.exerciseId}` : '/ejercicios'">{{ t('ui.studio') }}</RouterLink>
+      <RouterLink to="/editor">{{ t('ui.editor') }}</RouterLink>
+      <RouterLink to="/piezas">{{ t('ui.parts') }}</RouterLink>
+      <RouterLink to="/ayuda" :class="{ 'router-link-exact-active': route.name === 'help' || route.name === 'drafting-lab' }">{{ t('ui.help') }}</RouterLink>
+      <RouterLink to="/glosario">{{ t('ui.glossary') }}</RouterLink>
     </nav>
     <div class="site-settings-controls">
     <ExerciseSearch />
@@ -62,7 +65,7 @@ watchEffect(() => {
     <details ref="settingsMenu" class="theme-menu settings-menu"
       @toggle="settingsMenu?.open && menu?.removeAttribute('open')"
       @keydown.esc.stop="settingsMenu?.removeAttribute('open'); settingsMenu?.querySelector('summary')?.focus()">
-      <summary aria-label="Configuración" title="Configuración">
+      <summary :aria-label="t('ui.settings')" :title="t('ui.settings')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.5 2 .9 2.2-1.3 2.8 2.8-1.3 2.2.9 2 2.5.6v3.8l-2.5.6-.9 2 1.3 2.2-2.8 2.8-2.2-1.3-2 .9L14 26h-4l-.6-2.5-2-.9-2.2 1.3-2.8-2.8 1.3-2.2-.9-2L.3 16v-3.8l2.5-.6.9-2-1.3-2.2 2.8-2.8 2.2 1.3 2-.9Z" transform="translate(2 0) scale(.83)" /><circle cx="12" cy="12" r="3" /></svg>
       </summary>
       <StudioSettings class="theme-options" />

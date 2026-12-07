@@ -5,6 +5,7 @@
   "meta": {
     "title": { "es": "Mediatriz de un segmento con regla y compás", "en": "Perpendicular bisector with straightedge and compass" },
     "category": "construcciones-fundamentales",
+    "subtopic": "Mediatrices",
     "levels": ["eso", "bachillerato"],
     "difficulty": "basico",
     "tags": ["mediatriz", "compás", "equidistancia", "perpendicular"],
@@ -27,6 +28,12 @@
       "ab": { "type": "segment", "role": "data", "from": "a", "to": "b" }
     }
   },
+  "checks": [
+    { "solution": "regla-compas", "geometry": { "type": "perpendicular", "points": ["a", "b", "p", "q"] } },
+    { "solution": "regla-compas", "geometry": { "type": "on-circle", "point": "p", "circle": "ca" } },
+    { "solution": "regla-compas", "geometry": { "type": "on-circle", "point": "p", "circle": "cb" } },
+    { "solution": "punto-medio", "geometry": { "type": "distance", "points": ["a", "m"], "value": 24 } }
+  ],
   "solutions": [{
     "id": "regla-compas",
     "kind": "correct",
@@ -71,6 +78,61 @@
         "hints": [{ "es": "Usa la herramienta Recta con los dos puntos que acabas de marcar.", "en": "Use the Line tool on the two points you just marked." }],
         "explanation": { "es": "PQ es perpendicular a AB y lo corta en su punto medio. Todos los puntos de PQ equidistan de A y B.", "en": "PQ is perpendicular to AB and meets it at the midpoint. Every point on PQ is equally far from A and B." },
         "operations": [{ "id": "op-pq", "type": "line", "inputs": ["p", "q"], "outputs": [{ "id": "pq", "type": "line", "role": "result" }] }],
+        "highlight": ["pq"]
+      }
+    ]
+  }, {
+    "id": "punto-medio",
+    "kind": "correct",
+    "name": { "es": "Punto medio y escuadra" },
+    "summary": { "es": "Método con medición y perpendicular, para comparar con la construcción clásica de regla y compás." },
+    "steps": [
+      {
+        "id": "mitad", "order": 1,
+        "instruction": { "es": "Mide AB y marca M a 24 mm de A, sobre el segmento." },
+        "hints": [{ "es": "El punto medio divide los 48 mm de AB en dos mitades." }],
+        "operations": [{ "id": "op-m", "type": "midpoint", "inputs": ["a", "b"], "outputs": [{ "id": "m", "type": "point", "label": "M", "role": "aux" }] }],
+        "highlight": ["m", "ab"]
+      },
+      {
+        "id": "perpendicular", "order": 2,
+        "instruction": { "es": "Apoya la escuadra sobre AB y levanta la perpendicular por M." },
+        "hints": [{ "es": "La escuadra debe formar 90° con AB." }],
+        "operations": [{
+          "id": "op-perp", "type": "perpendicular-line", "inputs": ["a", "b", "m"], "params": { "length": 1 },
+          "animation": { "instrument": "set-square", "secondaryInstrument": "protractor" },
+          "outputs": [{ "id": "v", "type": "point", "role": "aux" }, { "id": "r", "type": "line", "role": "result" }]
+        }],
+        "highlight": ["r"]
+      }
+    ]
+  }, {
+    "id": "radios-distintos",
+    "kind": "common-error",
+    "name": { "es": "Cambiar la abertura del compás" },
+    "summary": { "es": "Si se cambia el radio al mover el compás de A a B, la recta que une los cruces deja de pasar por el punto medio." },
+    "steps": [
+      {
+        "id": "radios", "order": 1,
+        "instruction": { "es": "Observa qué ocurre al dibujar una primera circunferencia de radio AB y una segunda de radio 12 mm." },
+        "hints": [{ "es": "Compara las dos aberturas del compás." }],
+        "operations": [
+          { "id": "op-ca", "type": "circle", "inputs": ["a", "b"], "outputs": [{ "id": "ca", "type": "circle", "role": "aux" }] },
+          { "id": "op-r", "type": "create-point", "inputs": [], "params": { "at": [12, 0] }, "outputs": [{ "id": "r", "type": "point", "role": "aux" }] },
+          { "id": "op-cb", "type": "circle", "inputs": ["b", "r"], "outputs": [{ "id": "cb", "type": "circle", "role": "aux" }] }
+        ],
+        "highlight": ["ca", "cb"]
+      },
+      {
+        "id": "cruces", "order": 2,
+        "instruction": { "es": "Une los dos cruces y comprueba dónde corta la recta a AB." },
+        "explanation": { "es": "La recta sigue siendo perpendicular a AB, pero corta el segmento fuera de su punto medio. Usa la misma abertura en ambos centros." },
+        "hints": [{ "es": "El punto medio queda a 24 mm de A. Compara esa posición con el corte." }],
+        "operations": [
+          { "id": "op-p", "type": "intersect", "inputs": ["ca", "cb"], "params": { "branch": 0 }, "outputs": [{ "id": "p", "type": "point", "role": "aux" }] },
+          { "id": "op-q", "type": "intersect", "inputs": ["ca", "cb"], "params": { "branch": 1 }, "outputs": [{ "id": "q", "type": "point", "role": "aux" }] },
+          { "id": "op-pq", "type": "line", "inputs": ["p", "q"], "outputs": [{ "id": "pq", "type": "line", "role": "result" }] }
+        ],
         "highlight": ["pq"]
       }
     ]

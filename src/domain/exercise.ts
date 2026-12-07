@@ -1,10 +1,14 @@
 import { z } from 'zod'
+import { matchesTechnicalRefs, technicalReferenceType, TechnicalRecipeSchema, toolSpec } from './technical-tools'
+import { matchesPointRecipe, PointRecipeSchema } from './point-constraints'
 import { CanvasSchema, EntitySchema, PresentationSchema, presentationOf, type Entity, type Project } from './project'
 import { LineStyleSchema } from './line-style'
 import { resolveDerivedPoints } from './construction'
 import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
-import { ClosedCurveSchema, CoordinateSchema, isDirectionMode } from './annotations'
+import { PolygonSchema } from './polygon'
+import { GeometryCheckSchema } from './geometry-checks'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, isDirectionMode } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 const outputBase = z.object({ ...PresentationSchema.shape, id: z.string(), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })
@@ -15,9 +19,18 @@ const directionalShape = {
 }
 
 const GeometryOperationSchema = z.discriminatedUnion('type', [
+  z.object({id:z.string().min(1),type:z.literal('polygon'),inputs:z.tuple([]),
+    params:z.object({polygon:PolygonSchema}),outputs:z.tuple([outputBase.extend({type:z.literal('polygon')})])}).passthrough(),
+  z.object({ id:z.string().min(1), type:z.literal('technical'), inputs:z.array(z.string()).max(24),
+    params:TechnicalRecipeSchema, outputs:z.tuple([outputBase.extend({type:z.literal('technical')})]) }).passthrough(),
+  z.object({ id:z.string().min(1), type:z.literal('technical-point'), inputs:z.array(z.string()).max(24),
+    params:PointRecipeSchema, outputs:z.tuple([outputBase.extend({type:z.literal('point')})]) }).passthrough(),
   z.object({ ...directionalShape, type: z.literal('parallel-segment') }).passthrough(),
   z.object({ ...directionalShape, type: z.literal('perpendicular-segment') }).passthrough(),
   z.object({ ...directionalShape, type: z.literal('parallel-line'),
+    outputs: z.tuple([outputBase.extend({ type: z.literal('point') }), outputBase.extend({ type: z.literal('line') })]),
+  }).passthrough(),
+  z.object({ ...directionalShape, type: z.literal('perpendicular-line'),
     outputs: z.tuple([outputBase.extend({ type: z.literal('point') }), outputBase.extend({ type: z.literal('line') })]),
   }).passthrough(),
   z.object({
@@ -44,7 +57,7 @@ const GeometryOperationSchema = z.discriminatedUnion('type', [
   }).passthrough(),
   z.object({
     id: z.string().min(1), type: z.literal('arc'),
-    inputs: z.tuple([z.string(), z.string(), z.string()]), params: z.object({ ccw: z.boolean() }),
+    inputs: z.tuple([z.string(), z.string(), z.string()]), params: z.object({ ccw: z.boolean(), arc: ArcSettingsSchema.optional() }),
     outputs: z.tuple([z.object({
       ...PresentationSchema.shape,
       id: z.string().min(1), type: z.literal('arc'), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']),
@@ -151,7 +164,7 @@ const GeometryOperationSchema = z.discriminatedUnion('type', [
   z.object({
     id: z.string().min(1),
     type: z.literal('circle'),
-    inputs: z.tuple([z.string(), z.string()]),
+    inputs: z.union([z.tuple([z.string(), z.string()]),z.tuple([z.string()])]), params: z.object({ radius: z.number().positive() }).optional(),
     outputs: z.array(
       z.object({
         ...PresentationSchema.shape,
@@ -194,6 +207,7 @@ export const ExerciseSchema = z.object({
   meta: z.object({
     title: I18nTextSchema,
     category: z.string().min(1),
+    subtopic: z.string().trim().min(1).optional(),
     levels: z.array(z.enum(['eso', 'bachillerato', 'ciclos', 'universidad', 'otros'])).min(1),
     difficulty: z.enum(['basico', 'intermedio', 'avanzado']),
     tags: z.array(z.string()),
@@ -219,6 +233,7 @@ export const ExerciseSchema = z.object({
   }).passthrough(),
   canvas: CanvasSchema,
   scene: z.object({ entities: z.record(z.string(), EntitySchema) }).passthrough(),
+  checks: z.array(z.object({ solution: z.string().optional(), geometry: GeometryCheckSchema })).optional(),
   solutions: z.array(SolutionSchema).min(1),
 }).passthrough().superRefine((exercise, context) => {
   if (!exercise.solutions.some((solution) => solution.kind === 'correct')) {
@@ -227,6 +242,15 @@ export const ExerciseSchema = z.object({
       message: 'An exercise must include at least one correct solution',
       path: ['solutions'],
     })
+  }
+  const solutionIds = new Set(exercise.solutions.map(solution => solution.id))
+  if (solutionIds.size !== exercise.solutions.length) {
+    context.addIssue({ code: 'custom', message: 'Solution IDs must be unique', path: ['solutions'] })
+  }
+  for (const [index, check] of (exercise.checks ?? []).entries()) {
+    if (check.solution && !solutionIds.has(check.solution)) {
+      context.addIssue({ code: 'custom', message: 'Unknown solution in geometry check', path: ['checks', index, 'solution'] })
+    }
   }
 
   for (const [id, entity] of Object.entries(exercise.scene.entities)) {
@@ -278,6 +302,17 @@ export const ExerciseSchema = z.object({
       }
 
       for (const [operationIndex, operation] of step.operations.entries()) {
+        const validTechnicalInputs = operation.type === 'technical-point'
+          ? matchesPointRecipe(operation.params,operation.inputs.length) && operation.inputs.every(id=>availableEntities.get(id)==='point')
+          : operation.type !== 'technical' || (!toolSpec(operation.params.mode).point &&
+              matchesTechnicalRefs(operation.params.mode,operation.inputs.length) &&
+              operation.inputs.every((id,i)=>availableEntities.get(id)===technicalReferenceType(operation.params.mode,i)))
+        if (!validTechnicalInputs) {
+          context.addIssue({code:'custom',message:'Invalid technical construction inputs',path:['solutions',solutionIndex,'steps',stepIndex,'operations',operationIndex]})
+        }
+        if (operation.type === 'circle' && operation.inputs.length === 1 && !operation.params?.radius) {
+          context.addIssue({code:'custom',message:'A circle with one point requires a numeric radius',path:['solutions',solutionIndex,'steps',stepIndex,'operations',operationIndex]})
+        }
         if (operation.type === 'd-plane' && new Set(operation.inputs).size !== 3) {
           context.addIssue({ code: 'custom', message: 'A plane requires three distinct dihedral points', path: ['solutions', solutionIndex, 'steps', stepIndex, 'operations', operationIndex] })
         }
@@ -381,16 +416,20 @@ export function getExerciseSolutionState(
   ]
 
   for (const operation of operations) {
-    if (operation.type === 'midpoint' || operation.type === 'intersect') continue
-    if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment' || operation.type === 'parallel-line') {
+    if (operation.type === 'midpoint' || operation.type === 'intersect' || operation.type === 'technical-point') continue
+    if (operation.type === 'parallel-segment' || operation.type === 'perpendicular-segment' || operation.type === 'parallel-line' || operation.type === 'perpendicular-line') {
       const [end, stroke] = operation.outputs
       entities[stroke.id] = { ...presentationOf(stroke), style: stroke.style ?? operation.style, type: stroke.type, role: stroke.role, from: operation.inputs[2], to: end.id }
       continue
     }
     for (const output of operation.outputs) {
       const presentation = { ...presentationOf(output), style: output.style ?? operation.style }
-      if (operation.type === 'label') {
+      if (operation.type === 'technical') {
+        entities[output.id] = { ...presentation, type:'technical', label:output.label, role:output.role, recipe:operation.params, refs:operation.inputs }
+      } else if (operation.type === 'label') {
         entities[output.id] = { ...presentation, type: 'label', role: output.role, ...operation.params }
+      } else if (operation.type === 'polygon') {
+        entities[output.id] = {...presentation,type:'polygon',role:output.role,polygon:operation.params.polygon}
       } else if (operation.type === 'closed-curve') {
         entities[output.id] = { ...presentation, type: 'closed-curve', role: output.role, vertices: operation.params.vertices }
       } else if (operation.type === 'd-plane') {
@@ -411,10 +450,10 @@ export function getExerciseSolutionState(
         }
       } else if (operation.type === 'arc') {
         const [center, from, to] = operation.inputs
-        entities[output.id] = { ...presentation, type: 'arc', role: output.role, center, from, to, ccw: operation.params.ccw }
+        entities[output.id] = { ...presentation, type: 'arc', role: output.role, center, from, to, ...operation.params }
       } else if (operation.type === 'circle') {
         const [center, through] = operation.inputs
-        entities[output.id] = { ...presentation, type: 'circle', role: output.role, center, radius: { through } }
+        entities[output.id] = { ...presentation, type: 'circle', role: output.role, center, radius: operation.params?.radius ?? { through: through! } }
       } else {
         const [from, to] = operation.inputs
         entities[output.id] = { ...presentation, type: operation.type, role: output.role, from, to }

@@ -13,6 +13,9 @@ const route = useRoute()
 const player = usePlayerStore()
 const all = helpGroups.flatMap(group => group.lessons)
 const lesson = computed(() => all.find(item => item.id === route.params.leccion) ?? all[0])
+watch(lesson, current => {
+  if ('exercise' in current && typeof current.exercise === 'string') void player.loadExercise(current.exercise).catch(() => undefined)
+}, { immediate: true })
 const demoSteps = computed(() => 'demo' in lesson.value ? lesson.value.demo : [])
 const exercise = computed(() => {
   const active = lesson.value

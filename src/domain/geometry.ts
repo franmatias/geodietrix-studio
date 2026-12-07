@@ -1,4 +1,5 @@
 import type { Coordinates } from './project'
+import type { ArcSettings } from './annotations'
 
 export type GeometryBounds = {
   minX: number
@@ -11,19 +12,24 @@ export function midpoint(first: Coordinates, second: Coordinates): Coordinates {
   return [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2]
 }
 
-export function circularArc(center: Coordinates, start: Coordinates, target: Coordinates, ccw: boolean) {
-  const radius = Math.hypot(start[0] - center[0], start[1] - center[1])
-  if (radius < 1e-9 || Math.hypot(target[0] - center[0], target[1] - center[1]) < 1e-9) return null
-  const angle = Math.atan2(start[1] - center[1], start[0] - center[0])
+export function circularArc(center: Coordinates, start: Coordinates, target: Coordinates, ccw: boolean, settings?: ArcSettings) {
+  const referenceLength = Math.hypot(start[0] - center[0], start[1] - center[1])
+  const radius = settings?.radius ?? referenceLength
+  if (radius < 1e-9 || referenceLength < 1e-9 || (!settings?.degrees && Math.hypot(target[0] - center[0], target[1] - center[1]) < 1e-9)) return null
+  const reference = Math.atan2(start[1] - center[1], start[0] - center[0])
   const endAngle = Math.atan2(target[1] - center[1], target[0] - center[0])
   const turn = 2 * Math.PI
   const direction = ccw ? 1 : -1
-  const distance = ((direction * (endAngle - angle) % turn) + turn) % turn
+  const distance = settings?.degrees ? settings.degrees * Math.PI / 180 : ((direction * (endAngle - reference) % turn) + turn) % turn
   if (Math.min(distance, turn - distance) < 1e-9) return null
-  const end: Coordinates = [center[0] + radius * Math.cos(endAngle), center[1] + radius * Math.sin(endAngle)]
+  const shift = settings?.degrees && settings.direction === 'before' ? distance : settings?.degrees && settings.direction === 'both' ? distance / 2 : 0
+  const angle = reference - direction * shift
+  const at = (bearing: number): Coordinates => [center[0] + radius * Math.cos(bearing), center[1] + radius * Math.sin(bearing)]
+  const first = settings?.radius || shift ? at(angle) : start
+  const end = at(angle + direction * distance)
   return {
-    radius, angle, sweep: direction * distance,
-    path: `M${start[0]} ${start[1]}A${radius} ${radius} 0 ${Number(distance > Math.PI)} ${Number(ccw)} ${end[0]} ${end[1]}`,
+    radius, angle, sweep: direction * distance, start: first, end,
+    path: `M${first[0]} ${first[1]}A${radius} ${radius} 0 ${Number(distance > Math.PI)} ${Number(ccw)} ${end[0]} ${end[1]}`,
   }
 }
 

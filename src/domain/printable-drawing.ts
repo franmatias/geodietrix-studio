@@ -1,15 +1,17 @@
 import { getExerciseSolutionState, type Exercise } from './exercise'
 import { circularArc, clipStraightEntity, type GeometryBounds } from './geometry'
-import { getCircleRadius, type Coordinates, type Entity, type Project } from './project'
+import { polygonPath, polygonVertices } from './polygon'
+import { getCircleRadius, segmentLabelMaps, type Coordinates, type Entity, type Project } from './project'
 import { drawingBounds, initialCamera } from './viewport'
 import { conicPath, sampleConic } from './conic'
 import { sampleSpiral } from './spiral'
-import { closedCurvePath, type SegmentMarks } from './annotations'
+import { closedCurvePath, endpointHasLabel, type SegmentMarks } from './annotations'
 import { projectDihedralPoint, profileOrigin } from './dihedral'
 import { planeTrace, resolvePlane } from './dihedral-plane'
 import { isometricDrawing, orthographicDrawing, solidSurface, type Cell, type Section } from './solid'
+import { resolveTechnical, technicalProjections, linePath as technicalPath } from './technical-scene'
 
-export type PrintStroke = { path: string; tone?: 'guide' | 'axis' | 'point'; dash?: string; width?: number; fill?: string; opacity?: number }
+export type PrintStroke = { path: string; tone?: 'guide' | 'axis' | 'point'; dash?: string; width?: number; fill?: string; opacity?: number; color?: string }
 export type PrintLabel = { at: Coordinates; text: string; side?: 'left' | 'middle'; rotate?: number }
 export type PrintDrawing = { bounds: GeometryBounds; strokes: PrintStroke[]; labels: PrintLabel[]; title?: string }
 type View = NonNullable<Exercise['statement']['views']>[number]
@@ -32,16 +34,21 @@ function boundsOf(points: Coordinates[], padding = 3): GeometryBounds {
     minY: Math.min(...ys, 0) - padding, maxY: Math.max(...ys, 1) + padding }
 }
 
-function dimensions(a: Coordinates, b: Coordinates, marks: SegmentMarks, size: number, labels: PrintLabel[], strokes: PrintStroke[]) {
+function dimensions(a: Coordinates, b: Coordinates, marks: SegmentMarks, size: number, labels: PrintLabel[], strokes: PrintStroke[], letters?:[string,string]) {
   const dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy)
   if(!length) return
   const ux=dx/length, uy=dy/length
   const arrow=Math.min(size*2.35,length*.3), half=arrow*.25
   for(const [kind, side, tip] of [[marks.from,1,a],[marks.to,-1,b]] as const) {
-    if(!kind) continue
+    if(endpointHasLabel(marks,side===1?'from':'to')){
+      labels.push({at:[tip[0]+size,tip[1]-size],text:side===1?(letters?.[0]??'A'):(letters?.[1]??'B')})
+    }
+    if(!kind||kind==='letter') continue
     const root: Coordinates=[tip[0]+side*ux*arrow,tip[1]+side*uy*arrow]
     const left: Coordinates=[root[0]-uy*half,root[1]+ux*half], right: Coordinates=[root[0]+uy*half,root[1]-ux*half]
-    if(kind==='dot'){
+    if(kind==='ring'){
+      strokes.push({path:circle(tip,half),width:.22})
+    }else if(kind==='dot'){
       strokes.push({path:circle(tip,half),fill:'#171a1b',width:0})
     }else if(kind==='tick'){
       strokes.push(line([tip[0]-(ux+uy)*half,tip[1]+(ux-uy)*half],[tip[0]+(ux+uy)*half,tip[1]-(ux-uy)*half],'guide'))
@@ -94,6 +101,7 @@ function frameFor(project:Project, profile:boolean):GeometryBounds {
 
 export function projectSheet(project: Project, commonBounds: GeometryBounds, profile:boolean, scale:number):PrintDrawing {
   const b=commonBounds, strokes: PrintStroke[]=[], labels: PrintLabel[]=[]
+  const endLabels=segmentLabelMaps(project.scene.entities)
   const point=(id:string)=>{
     const e=project.scene.entities[id]
     return e?.type==='point'&&e.available!==false?e.at:undefined
@@ -101,7 +109,8 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
   function stroke(path:string,e:Entity,filled=false) {
     const style=e.style
     strokes.push({path,tone:e.role==='aux'?'guide':undefined,dash:style?.dash==='dashed'?'2 1.15':style?.dash==='dash-dot'?'4 1 .6 1':undefined,
-      fill:filled&&style?.fill?'#e4e6e5':undefined,width:style?.widthMm??(style?.weight==='thick'?.5:undefined),opacity:style?.opacity})
+      fill:filled&&style?.fill?style.fillColor??'#e4e6e5':undefined,width:style?.widthMm??(style?.weight==='thick'?.5:undefined),
+      opacity:style?.opacity,color:style?.color})
   }
   function mark(at: Coordinates,text:string) {
     strokes.push({path:circle(at,scale*.54),tone:'point'})
@@ -121,14 +130,14 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
   for(const e of Object.values(project.scene.entities)) {
     if(e.visible===false) continue
     if(e.type==='point') {
-      if(e.available!==false&&(e.label||e.role==='data')) mark(p(e.at),e.label)
+      if(e.available!==false&&(e.label||e.showPoint||e.role==='data')) mark(p(e.at),e.label)
     } else if(e.type==='label') {
       labels.push({at:p(e.at),text:e.text})
     } else if(e.type==='d-point') {
       const {elevation,plan,profile:side}=projectDihedralPoint(e.coords)
       strokes.push(line(p(elevation),p(plan),'guide'))
-      mark(p(elevation),`${e.label??''}′`); mark(p(plan),e.label??'')
-      if(profile) mark([profileOrigin+side[0],-side[1]],`${e.label??''}″`)
+      mark(p(elevation),e.label?`${e.label}′`:''); mark(p(plan),e.label??'')
+      if(profile) mark([profileOrigin+side[0],-side[1]],e.label?`${e.label}″`:'')
     } else if(e.type==='d-plane') {
       const plane=resolvePlane(e,project.scene.entities)
       if(!plane) continue
@@ -142,10 +151,22 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
         strokes.push({...line(a,z,'guide'),dash:'4 1 .6 1'})
         labels.push({at:[a[0]*.35+z[0]*.65,a[1]*.35+z[1]*.65-scale],text:(type==='elevation'?'v':type==='plan'?'h':'p')+(e.label??'α')})
       }
+    } else if(e.type==='polygon') {
+      stroke(polygonPath(polygonVertices(e.polygon).map(p)),e,true)
     } else if(e.type==='conic'||e.type==='spiral'||e.type==='closed-curve') {
       const path=e.type==='closed-curve'?closedCurvePath(e.vertices.map(p)):e.type==='conic'
         ?conicPath(sampleConic(e.curve).map(branch=>branch.map(p)),e.curve.kind==='ellipse'):conicPath([sampleSpiral(e.curve).map(p)],false)
       stroke(path,e,e.type==='closed-curve'||(e.type==='conic'&&e.curve.kind==='ellipse'))
+    } else if(e.type==='technical') {
+      const drawing=resolveTechnical(e,project.scene.entities)
+      if(!drawing) continue
+      drawing.paths?.forEach(path=>stroke(technicalPath(path.map(p)),e))
+      drawing.auxiliary?.forEach(path=>stroke(technicalPath(path.map(p)),{...e,style:{...e.style,weight:'thin',widthMm:.2}}))
+      drawing.foldLines?.forEach(path=>stroke(technicalPath(path.map(p)),{...e,style:{...e.style,dash:'dashed',weight:'thin',widthMm:.2}}))
+      drawing.labels?.forEach(label=>labels.push({at:p(label.at),text:label.text}))
+      const projection=technicalProjections(drawing,profile)
+      projection.spatial.forEach(span=>stroke(technicalPath(span.points.map(p)),span.hidden?{...e,style:{...e.style,dash:'dashed'}}:e))
+      projection.labels.forEach(label=>mark(p(label.at),label.text))
     } else if(e.type==='circle') {
       const c=point(e.center),r=getCircleRadius(project,e)
       if(c&&r) stroke(circle(p(c),r),e,true)
@@ -153,18 +174,21 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
       const a=point(e.from),z=point(e.to)
       if(!a||!z) continue
       if(e.type==='arc'){
-        const center=point(e.center), arc=center&&circularArc(center,a,z,e.ccw)
+        const center=point(e.center), arc=center&&circularArc(center,a,z,e.ccw,e.arc)
         if(arc) {
           const end=arc.angle+arc.sweep
           const terminal:Coordinates=[center[0]+arc.radius*Math.cos(end),center[1]+arc.radius*Math.sin(end)]
-          stroke(`M${svg(p(a))}A${arc.radius} ${arc.radius} 0 ${Number(Math.abs(arc.sweep)>Math.PI)} ${Number(arc.sweep<0)} ${svg(p(terminal))}`,e)
+          stroke(`M${svg(p(arc.start))}A${arc.radius} ${arc.radius} 0 ${Number(Math.abs(arc.sweep)>Math.PI)} ${Number(arc.sweep<0)} ${svg(p(terminal))}`,e)
         }
       } else {
         const segment=e.type==='segment'?[a,z] as const:clipStraightEntity(a,z,b,e.type)
         if(!segment) continue
         const [u,v]=segment.map(p)
         stroke(linePath(u,v),e)
-        if(e.type==='segment'&&e.marks) dimensions(u,v,e.marks,scale,labels,strokes)
+        if(e.type==='segment'&&e.marks){
+          const names=endLabels[e.marks.labelMode??'legacy']
+          dimensions(u,v,e.marks,scale,labels,strokes,[names[e.from],names[e.to]])
+        }
       }
     }
   }

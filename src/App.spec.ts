@@ -485,10 +485,17 @@ describe('portada, lienzo y autoría', () => {
     choose('Cónica')
     clickAt(3, 10)
     await nextTick()
+    expect(canvas.querySelector('.draft-vertex')).toBeTruthy()
+    canvas.dispatchEvent(new MouseEvent('pointermove', {
+      bubbles: true, clientX: (20 - left) / scale, clientY: (-20 - top) / scale,
+    }))
+    await nextTick()
     expect(canvas.querySelector('.arc-preview')).toBeTruthy()
     clickAt(20, 20)
     await nextTick()
-    expect(editor.project.operations.at(-1)).toMatchObject({ type: 'conic', params: { origin: [3, 10] } })
+    expect(editor.project.operations.at(-1)).toMatchObject({
+      type: 'conic', params: { origin: [expect.closeTo(3), expect.closeTo(10)], a: expect.closeTo(Math.hypot(17, 10)) },
+    })
     expect(canvas.querySelector('.entity-conic')?.getAttribute('d')).toMatch(/Z$/)
   })
 

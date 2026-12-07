@@ -32,3 +32,9 @@ export function planeTrace(plane: Plane, view: Projection, bounds: GeometryBound
   const origin: Coordinates = [a / length * offset, b / length * offset]
   return clipStraightEntity(origin, [origin[0] - b / length, origin[1] + a / length], bounds, 'line')
 }
+
+export function traceToSpace([x,y]: Coordinates, view: Projection, profileX = profileOrigin): SpatialCoordinates {
+  if (view === 'elevation') return [x,0,y]
+  if (view === 'plan') return [x,-y,0]
+  return [0,x-profileX,y]
+}

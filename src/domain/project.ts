@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { LineStyleSchema } from './line-style'
 import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
-import { ClosedCurveSchema, CoordinateSchema, SegmentMarksSchema } from './annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, sequenceLabel, SegmentMarksSchema, type LabelMode } from './annotations'
+import { matchesTechnicalRefs, technicalReferenceType, TechnicalRecipeSchema, toolSpec } from './technical-tools'
+import { matchesPointRecipe, PointRecipeSchema } from './point-constraints'
+import { PolygonSchema } from './polygon'
 
 const RoleSchema = z.enum(['data', 'aux', 'solution', 'result'])
 export const PresentationSchema = z.object({
@@ -11,6 +14,9 @@ export const PresentationSchema = z.object({
   locked: z.boolean().optional(),
   layer: z.string().optional(),
   marks: SegmentMarksSchema.optional(),
+  order: z.number().optional(),
+  showPoint: z.boolean().optional(),
+  labelOffsets: z.object({ elevation: CoordinateSchema.optional(), plan: CoordinateSchema.optional(), profile: CoordinateSchema.optional() }).optional(),
 })
 const presentation = PresentationSchema.shape
 
@@ -60,7 +66,7 @@ const CircleSchema = z.object({
 
 const ArcSchema = z.object({
   ...presentation,
-  type: z.literal('arc'), role: RoleSchema, center: z.string(), from: z.string(), to: z.string(), ccw: z.boolean(),
+  type: z.literal('arc'), role: RoleSchema, center: z.string(), from: z.string(), to: z.string(), ccw: z.boolean(), arc: ArcSettingsSchema.optional(),
 }).passthrough()
 
 export const DihedralPointSchema = z.object({
@@ -92,6 +98,10 @@ const LabelSchema = z.object({
 const ClosedCurveEntitySchema = z.object({
   ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema,
 }).passthrough()
+export const TechnicalEntitySchema = z.object({
+  ...presentation, type: z.literal('technical'), role: RoleSchema, label: z.string().optional(),
+  recipe: TechnicalRecipeSchema, refs: z.array(z.string()).max(24),
+}).passthrough()
 
 export const EntitySchema = z.discriminatedUnion('type', [
   PointSchema,
@@ -106,11 +116,13 @@ export const EntitySchema = z.discriminatedUnion('type', [
   SpiralEntitySchema,
   LabelSchema,
   ClosedCurveEntitySchema,
+  z.object({ ...presentation,type:z.literal('polygon'),role:RoleSchema,polygon:PolygonSchema }).passthrough(),
+  TechnicalEntitySchema,
 ])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'parallel-segment', 'perpendicular-segment', 'parallel-line']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'parallel-segment', 'perpendicular-segment', 'parallel-line', 'perpendicular-line', 'technical', 'technical-point']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   branch: z.number().int().nonnegative().optional(),
@@ -119,7 +131,7 @@ export const OperationSchema = z.object({
     z.object({
       ...presentation,
       id: z.string(),
-      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'technical']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
@@ -137,6 +149,15 @@ export const CanvasSchema = z.object({
   axes: z.object({ show: z.boolean(), labels: z.boolean().optional() }).optional(),
   view: z.object({ center: z.tuple([z.number(), z.number()]), zoom: z.number().min(0.25).max(32) }).optional(),
   dihedral: z.object({ profile: z.boolean(), show3d: z.boolean() }).optional(),
+  sheet: z.object({
+    size:z.enum(['A4','A3']), orientation:z.enum(['portrait','landscape']), margin:z.number().min(0).max(95),
+    scale:z.number().positive().max(1000), title:z.string().max(120),
+  }).optional(),
+  background:z.object({
+    data:z.string().max(3_000_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/),
+    width:z.number().positive().max(100000), height:z.number().positive().max(100000),
+    at:CoordinateSchema, opacity:z.number().min(0).max(1),
+  }).optional(),
 }).passthrough()
 
 export const ProjectSchema = z.object({
@@ -172,6 +193,9 @@ export function presentationOf(entity: Presentation): Presentation {
     ...(entity.locked !== undefined ? { locked: entity.locked } : {}),
     ...(entity.layer !== undefined ? { layer: entity.layer } : {}),
     ...(entity.marks ? { marks: entity.marks } : {}),
+    ...(entity.order !== undefined ? { order: entity.order } : {}),
+    ...(entity.showPoint !== undefined ? { showPoint: entity.showPoint } : {}),
+    ...(entity.labelOffsets ? { labelOffsets: entity.labelOffsets } : {}),
   }
 }
 export function isStroke(entity: Entity) {
@@ -211,6 +235,25 @@ export function getPointEntities(project: Project): [string, PointEntity][] {
   return Object.entries(project.scene.entities).filter(
     (entry): entry is [string, PointEntity] => entry[1].type === 'point' && entry[1].available !== false,
   )
+}
+function segmentEndLabels(entities:Record<string,Entity>,mode?:LabelMode):Record<string,string> {
+  if(mode==='none') return {}
+  const points=Object.entries(entities).filter((entry):entry is [string,PointEntity]=>entry[1].type==='point')
+  const pattern=mode==='upper'?/^[A-Z]+$/:mode==='lower'?/^[a-z]+$/:mode==='number'?/^\d+$/:/./
+  const occupied=new Set(points.map(([,point])=>point.label).filter(label=>pattern.test(label)))
+  let index=0
+  return Object.fromEntries(points.map(([id,point])=>{
+    if(pattern.test(point.label))return [id,point.label]
+    while(occupied.has(sequenceLabel(index,mode??'upper')))index++
+    return [id,sequenceLabel(index++,mode??'upper')]
+  }))
+}
+export function segmentLabelMaps(entities:Record<string,Entity>){
+  return {
+    legacy:segmentEndLabels(entities),
+    upper:segmentEndLabels(entities,'upper'), lower:segmentEndLabels(entities,'lower'),
+    number:segmentEndLabels(entities,'number'), none:{} as Record<string,string>,
+  }
 }
 
 export function getSegmentEntities(project: Project): [string, SegmentEntity][] {
@@ -268,7 +311,13 @@ export function canDeleteEntity(project: Project, id: string): boolean {
 export function projectHasValidReferences(project: Project): boolean {
   const entities = project.scene.entities
   for (const entity of Object.values(entities)) {
-    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'spiral' || entity.type === 'label' || entity.type === 'closed-curve') continue
+    if (entity.type === 'technical') {
+      const spec=toolSpec(entity.recipe.mode)
+      if(spec.point||!matchesTechnicalRefs(entity.recipe.mode,entity.refs.length)||
+        entity.refs.some((id,i)=>entities[id]?.type!==technicalReferenceType(entity.recipe.mode,i))) return false
+      continue
+    }
+    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'spiral' || entity.type === 'label' || entity.type === 'closed-curve' || entity.type==='polygon') continue
     if (entity.type === 'd-plane') {
       if (new Set(entity.by.points).size !== 3 || entity.by.points.some((id) => !Object.hasOwn(entities, id) || entities[id].type !== 'd-point')) return false
       continue
@@ -282,6 +331,20 @@ export function projectHasValidReferences(project: Project): boolean {
   const available = new Set(Object.keys(entities).filter((id) => !outputIds.has(id)))
   for (const operation of project.operations) {
     if (operation.inputs.some((id) => !available.has(id))) return false
+    if(operation.type==='polygon'&&(operation.inputs.length!==0||operation.outputs.length!==1||
+      operation.outputs[0].type!=='polygon'||!PolygonSchema.safeParse(operation.params?.polygon).success)) return false
+    if (operation.type === 'technical-point') {
+      const recipe = PointRecipeSchema.safeParse(operation.params)
+      if (!recipe.success || !matchesPointRecipe(recipe.data,operation.inputs.length) ||
+        operation.inputs.some(id => entities[id]?.type !== 'point') ||
+        operation.outputs.length !== 1 || operation.outputs[0].type !== 'point') return false
+    } else if (operation.type === 'technical') {
+      const recipe = TechnicalRecipeSchema.safeParse(operation.params)
+      if (!recipe.success) return false
+      const spec = toolSpec(recipe.data.mode)
+      if (spec.point || !matchesTechnicalRefs(recipe.data.mode,operation.inputs.length) ||
+        operation.inputs.some((id,i) => entities[id]?.type !== technicalReferenceType(recipe.data.mode,i))) return false
+    }
     for (const output of operation.outputs) {
       if (available.has(output.id) || !Object.hasOwn(entities, output.id) || entities[output.id].type !== output.type) return false
       available.add(output.id)

@@ -1,4 +1,4 @@
-import { ExerciseSchema, type Exercise } from './exercise'
+import { ExerciseSchema, type Exercise, type LocalizedText } from './exercise'
 import { presentationOf, type Entity, type Operation, type Project } from './project'
 import { isInstrument, type Instrument } from './timeline'
 
@@ -6,24 +6,31 @@ export const operationLabels: Record<Operation['type'], string> = {
   'create-point': 'Punto', midpoint: 'Punto medio', segment: 'Segmento', line: 'Recta',
   ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', intersect: 'Intersección', 'd-point': 'Punto diédrico',
   'd-plane': 'Plano por tres puntos', conic: 'Cónica', spiral: 'Espiral',
-  label: 'Etiqueta', 'closed-curve': 'Curva cerrada',
+  label: 'Etiqueta', 'closed-curve': 'Curva cerrada', polygon:'Polígono plano',
   'parallel-segment': 'Segmento paralelo', 'perpendicular-segment': 'Segmento perpendicular',
-  'parallel-line': 'Recta paralela',
+  'parallel-line': 'Recta paralela', 'perpendicular-line': 'Recta perpendicular',
+  technical: 'Construcción geométrica',
+  'technical-point': 'Punto restringido',
 }
-export type OperationNotes = { instruction?: string; join?: boolean; instrument?: Instrument | ''; durationMs?: number }
+export type OperationNotes = {
+  instruction?: string; join?: boolean; instrument?: Instrument | ''; secondaryInstrument?: Instrument | ''; durationMs?: number
+  explanation?: string; hintLines?: string; translations?: LocalizedText
+}
+export type ExerciseNotes = { titles: LocalizedText; statements: LocalizedText; alternatives?: unknown; checks?: unknown }
 
-export function readOperationAnimation(value: unknown): { instrument?: Instrument; durationMs?: number } {
+export function readOperationAnimation(value: unknown): { instrument?: Instrument; secondaryInstrument?: Instrument; durationMs?: number } {
   if (!value || typeof value !== 'object') return {}
-  const { instrument, durationMs } = value as Record<string, unknown>
+  const { instrument, secondaryInstrument, durationMs } = value as Record<string, unknown>
   return {
     instrument: isInstrument(instrument) ? instrument : undefined,
+    secondaryInstrument: isInstrument(secondaryInstrument) ? secondaryInstrument : undefined,
     durationMs: typeof durationMs === 'number' && durationMs >= 150 && durationMs <= 10000 ? durationMs : undefined,
   }
 }
 
 export function recordExercise(
   project: Project, initialEntities: Record<string, Entity>, title: string, statement: string,
-  notes: Record<string, OperationNotes>, origin?: Exercise | null, revision?: Exercise,
+  notes: Record<string, OperationNotes>, origin?: Exercise | null, revision?: Exercise, exerciseNotes?: ExerciseNotes,
 ): Exercise {
   const steps: { id: string; order: number; instruction: { es: string }; hints: []; operations: { id: string }[]; highlight: string[] }[] = []
   for (const operation of project.operations) {
@@ -53,32 +60,46 @@ export function recordExercise(
   const recordedSteps = steps.map((step, index) => {
     step.highlight.forEach(id => available.add(id))
     const previous = previousSteps.get(JSON.stringify(step.operations.map(operation => operation.id)))
+    const note = notes[step.operations[0].id]
+    const hints = note?.hintLines === undefined ? previous?.hints ?? step.hints : note.hintLines.split('\n').flatMap((line, index) =>
+      line.trim() ? [{ ...previous?.hints[index], es: line.trim() }] : [],
+    )
     return {
       ...previous,
       ...step,
       order: index + 1,
-      instruction: { ...previous?.instruction, ...step.instruction },
-      hints: previous?.hints ?? step.hints,
+      instruction: {
+        ...previous?.instruction,
+        ...Object.fromEntries(Object.entries(note?.translations ?? {}).filter(([, text]) => text.trim())),
+        ...step.instruction,
+      },
+      explanation: note?.explanation === undefined ? previous?.explanation : note.explanation.trim()
+        ? { ...previous?.explanation, es: note.explanation.trim() } : undefined,
+      hints,
       highlight: previous ? previous.highlight.filter(id => available.has(id)) : step.highlight,
     }
   })
   const solution = { id: 'grabada', kind: 'correct', name: { es: 'Construcción grabada' }, ...primary, steps: recordedSteps }
+  const nonEmpty = (texts: LocalizedText | undefined) => Object.fromEntries(Object.entries(texts ?? {}).filter(([, text]) => text.trim()))
   return ExerciseSchema.parse({
+    ...revision,
     schemaVersion: 1,
     id: revision?.id ?? `local-${crypto.randomUUID()}`,
     kind: revision?.kind ?? 'problem',
     meta: {
       ...revision?.meta,
-      title: { ...revision?.meta.title, es: title.trim() }, category: origin?.meta.category ?? 'geometria-plana',
+      title: { ...revision?.meta.title, ...nonEmpty(exerciseNotes?.titles), es: title.trim() }, category: origin?.meta.category ?? 'geometria-plana',
       levels: origin?.meta.levels ?? ['otros'], difficulty: origin?.meta.difficulty ?? 'basico',
       tags: origin?.meta.tags ?? [], authors: revision?.meta.authors ?? [...(origin?.meta.authors ?? []), 'Autor local'],
       license: origin?.meta.license ?? 'Uso local', createdAt: revision?.meta.createdAt ?? date, updatedAt: date,
     },
     canvas: project.canvas,
-    statement: { ...(revision ?? origin)?.statement, text: { ...revision?.statement.text, es: statement.trim() } },
+    statement: { ...(revision ?? origin)?.statement, text: { ...revision?.statement.text, ...nonEmpty(exerciseNotes?.statements), es: statement.trim() } },
     scene: { entities: Object.fromEntries(Object.entries(initialEntities).map(([id, entity]) => [
       id, { ...entity, ...presentationOf(project.scene.entities[id] ?? entity) },
     ])) },
-    solutions: revision ? revision.solutions.map(item => item === primary ? solution : item) : [solution],
+    checks: exerciseNotes?.checks ?? revision?.checks,
+    solutions: [solution, ...(Array.isArray(exerciseNotes?.alternatives)
+      ? exerciseNotes.alternatives : revision?.solutions.filter(item => item !== primary) ?? [])],
   })
 }

@@ -1,8 +1,10 @@
 import { circularArc, type GeometryBounds } from './geometry'
+import { polygonVertices } from './polygon'
 import { getCircleRadius, type Coordinates, type Project } from './project'
 import { profileOrigin, projectDihedralPoint } from './dihedral'
 import { sampleConic } from './conic'
 import { sampleSpiral } from './spiral'
+import { resolveTechnical, technicalProjections } from './technical-scene'
 
 export type Camera = { center: Coordinates; zoom: number }
 export type AxesMode = 'exercise' | 'none' | 'x' | 'y' | 'positive' | 'full'
@@ -57,6 +59,8 @@ export function drawingBounds(project: Project, showProfile = false): GeometryBo
       if (entity.available !== false) include(entity.at)
     } else if (entity.type === 'label') {
       include(entity.at)
+    } else if (entity.type === 'polygon') {
+      polygonVertices(entity.polygon).forEach(include)
     } else if (entity.type === 'closed-curve') {
       entity.vertices.forEach(include)
     } else if (entity.type === 'd-point') {
@@ -77,6 +81,12 @@ export function drawingBounds(project: Project, showProfile = false): GeometryBo
       for (const branch of sampleConic(entity.curve)) branch.forEach(include)
     } else if (entity.type === 'spiral') {
       sampleSpiral(entity.curve).forEach(include)
+    } else if (entity.type === 'technical') {
+      const geometry = resolveTechnical(entity, project.scene.entities)
+      if (!geometry) continue
+      geometry.paths?.forEach(path => path.forEach(include))
+      geometry.labels?.forEach(label => include(label.at))
+      technicalProjections(geometry, showProfile).spatial.forEach(span => span.points.forEach(include))
     } else if (entity.type === 'circle') {
       const origin = point(entity.center)
       const radius = getCircleRadius(project, entity)
@@ -94,7 +104,7 @@ export function drawingBounds(project: Project, showProfile = false): GeometryBo
         continue
       }
       const origin = point(entity.center)
-      const arc = origin && circularArc(origin, start, end, entity.ccw)
+      const arc = origin && circularArc(origin, start, end, entity.ccw, entity.arc)
       if (!origin || !arc) continue
       const turn = 2 * Math.PI
       const direction = Math.sign(arc.sweep)
@@ -113,4 +123,22 @@ export function centerCamera(camera: Camera, project: Project, showProfile = fal
   const bounds = drawingBounds(project, showProfile)
   return { zoom: camera.zoom, center: bounds
     ? [bounds.minX / 2 + bounds.maxX / 2, bounds.minY / 2 + bounds.maxY / 2] : initialCamera(project.canvas).center }
+}
+
+export function fitCamera(bounds: GeometryBounds, size: ViewportSize): Camera {
+  const frame = viewport({ center: [0, 0], zoom: 1 }, size)
+  return {
+    center: [(bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2],
+    zoom: Math.min(32, Math.max(.25, .86 * Math.min(
+      frame.width / Math.max(12, bounds.maxX - bounds.minX),
+      frame.height / Math.max(12, bounds.maxY - bounds.minY),
+    ))),
+  }
+}
+
+export function sheetBounds(sheet: NonNullable<Project['canvas']['sheet']>): GeometryBounds {
+  const [short, long] = sheet.size === 'A3' ? [297, 420] : [210, 297]
+  const [width, height] = sheet.orientation === 'landscape' ? [long, short] : [short, long]
+  return { minX: -width / sheet.scale / 2, maxX: width / sheet.scale / 2,
+    minY: -height / sheet.scale / 2, maxY: height / sheet.scale / 2 }
 }

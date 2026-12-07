@@ -1,16 +1,18 @@
 import type { ExerciseStep } from './exercise'
+import { instrumentRenderer, type CustomInstrument } from './extensions'
 
 export const instrumentOptions = [
   { id: 'ruler', label: 'Regla' },
   { id: 'set-square', label: 'Escuadra 45°' },
   { id: 'bevel-square', label: 'Cartabón 30°/60°' },
   { id: 'compass', label: 'Compás' },
+  { id: 'protractor', label: 'Transportador' },
   { id: 'pencil', label: 'Lápiz' },
 ] as const
 
-export type Instrument = (typeof instrumentOptions)[number]['id']
+export type Instrument = (typeof instrumentOptions)[number]['id'] | CustomInstrument
 export function isInstrument(value: unknown): value is Instrument {
-  return instrumentOptions.some(({ id }) => id === value)
+  return typeof value === 'string' && (instrumentOptions.some(({ id }) => id === value) || !!instrumentRenderer(value))
 }
 
 export function playbackDelta(time: number, elapsedMs: number, end: number, durations: number[]) {

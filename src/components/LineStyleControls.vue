@@ -35,20 +35,17 @@ function matches(preset: (typeof linePresets)[number]) {
         <input type="number" aria-label="Grosor de línea" min="0.1" max="2" step="0.05" :value="styleWidth(style)"
           @change="(event) => { const field = event.target as HTMLInputElement; if (field.value && field.checkValidity()) patch({ widthMm: field.valueAsNumber }); else field.value = String(styleWidth(style)) }" />
       </label>
+      <label class="quick-style-input">Tipo
+        <select aria-label="Tipo de línea" :value="style?.dash ?? 'solid'" @change="patch({ dash: ($event.target as HTMLSelectElement).value as LineStyle['dash'] })">
+          <option v-for="sample in samples" :key="sample.dash" :value="sample.dash">{{ sample.label }}</option>
+        </select>
+      </label>
+      <label class="quick-style-input">Opacidad
+        <input type="range" min="0.1" max="1" step="0.05" aria-label="Opacidad de línea" :value="style?.opacity ?? 1"
+          @change="patch({ opacity: ($event.target as HTMLInputElement).valueAsNumber })" />
+      </label>
+      <label v-if="fillable" class="quick-style-input"><input type="checkbox" :checked="!!style?.fill" @change="patch({ fill: ($event.target as HTMLInputElement).checked })" /> Rellenar figura cerrada</label>
+      <button class="studio-button" type="button" @click="emit('apply', undefined, paintDefaults.role)">Restablecer</button>
     </div>
-    <details class="line-style-details">
-      <summary>Personalizar</summary>
-      <div class="line-custom">
-        <label>Tipo
-          <select aria-label="Tipo de línea" :value="style?.dash ?? 'solid'" @change="patch({ dash: ($event.target as HTMLSelectElement).value as LineStyle['dash'] })">
-            <option v-for="sample in samples" :key="sample.dash" :value="sample.dash">{{ sample.label }}</option>
-          </select>
-        </label>
-        <label>Opacidad <input type="range" min="0.1" max="1" step="0.05" aria-label="Opacidad de línea" :value="style?.opacity ?? 1"
-          @change="patch({ opacity: ($event.target as HTMLInputElement).valueAsNumber })" /></label>
-        <label v-if="fillable" class="line-fill"><input type="checkbox" :checked="!!style?.fill" @change="patch({ fill: ($event.target as HTMLInputElement).checked })" /> Rellenar figura cerrada</label>
-        <button class="studio-button" type="button" @click="emit('apply', undefined, paintDefaults.role)">Restablecer</button>
-      </div>
-    </details>
   </div>
 </template>

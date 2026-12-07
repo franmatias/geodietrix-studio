@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ExerciseSchema, getExerciseSolutionState } from './exercise'
+import { evaluateGeometryCheck } from './geometry-checks'
+import { builtInBank } from '../content/exercise-bank'
 import { dihedralQuadrant, projectDihedralPoint } from './dihedral'
 import { resolvePlane } from './dihedral-plane'
 import { circularArc } from './geometry'
@@ -75,6 +77,20 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('ejecuta las comprobaciones geométricas declaradas para cada solución del banco', () => {
+    const bank = builtInBank()
+    expect(bank.errors).toEqual([])
+    let checked = 0
+    for (const exercise of bank.exercises) for (const check of exercise.checks ?? []) {
+      const solutions = exercise.solutions.filter(solution => check.solution ? solution.id === check.solution : solution.kind === 'correct')
+      for (const solution of solutions) {
+        const project = getExerciseSolutionState(exercise, solution.steps.length, solution.id)
+        expect(evaluateGeometryCheck(project, check.geometry), `${exercise.id} · ${solution.id}`).toBeNull()
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
   it('cubre los 70 objetivos de Polígonos y conserva 100 construcciones planas distintas con cinco pasos o más', () => {
     const bank = new Map([...Object.values(exerciseFiles), ...planeExercises, ...polygonExercises].map(raw => {
       const item = ExerciseSchema.parse(raw)

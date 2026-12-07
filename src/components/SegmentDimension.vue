@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { SegmentMarks } from '../domain/annotations'
+import { endpointHasLabel, type SegmentMarks } from '../domain/annotations'
 import type { Coordinates } from '../domain/project'
 import { displayLength, useStudioSettings } from '../preferences'
 
-const props = defineProps<{ ends: [Coordinates, Coordinates]; marks: SegmentMarks; scale: number; color?: string }>()
+const props = defineProps<{ ends: [Coordinates, Coordinates]; marks: SegmentMarks; scale: number; color?: string; labels?:[string,string] }>()
 const { units } = useStudioSettings()
 const drawing = computed(() => {
   const [a, b] = props.ends
@@ -22,7 +22,7 @@ const drawing = computed(() => {
     mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
     ends: ([['from', a, 1], ['to', b, -1]] as const).flatMap(([side, tip, dir]) => {
       const mark = props.marks[side]
-      if (!mark) return []
+      if (!mark || mark==='letter') return []
       const rootX = tip[0] + dir * ux * arrowLength
       const rootY = tip[1] + dir * uy * arrowLength
       const left = [rootX - uy * width, rootY + ux * width]
@@ -44,9 +44,14 @@ const format = new Intl.NumberFormat('es', { maximumFractionDigits: 2 })
       <polyline v-else-if="marker.mark === 'open-arrow'" :points="marker.open" />
       <polygon v-else-if="marker.mark === 'diamond'" :points="marker.diamond" />
       <circle v-else-if="marker.mark === 'dot'" :cx="marker.tip[0]" :cy="marker.tip[1]" :r="2.8 * scale" />
+      <circle v-else-if="marker.mark === 'ring'" :cx="marker.tip[0]" :cy="marker.tip[1]" :r="3.1 * scale" style="fill:none" />
       <line v-else :x1="marker.slash[0]" :y1="marker.slash[1]" :x2="marker.slash[2]" :y2="marker.slash[3]" />
       <line v-if="marker.mark === 'dimension'" :x1="marker.tick[0]" :y1="marker.tick[1]" :x2="marker.tick[2]" :y2="marker.tick[3]" />
     </g>
+    <template v-for="(end,i) in ends" :key="i">
+      <text v-if="endpointHasLabel(marks,i===0?'from':'to')" class="segment-end-label" :x="end[0]+5*scale" :y="-end[1]-6*scale"
+        :font-size="11*scale" transform="scale(1 -1)">{{ labels?.[i] ?? (i===0?'A':'B') }}</text>
+    </template>
     <g v-if="drawing.ends.some((mark) => mark.mark === 'dimension')" :transform="`translate(${drawing.mid[0]} ${drawing.mid[1]}) rotate(${drawing.angle}) scale(1 -1)`">
       <text :y="-6 * scale" :font-size="11 * scale" text-anchor="middle">{{ format.format(displayLength(drawing.length, units)) }} {{ units }}</text>
     </g>

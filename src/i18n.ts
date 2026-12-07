@@ -1,11 +1,13 @@
 import { createI18n } from 'vue-i18n'
+import { uiMessages } from './ui-messages'
 
 export const i18n = createI18n({
   legacy: false,
   locale: 'es',
-  fallbackLocale: 'en',
+  fallbackLocale: 'es',
   messages: {
     es: {
+      ui: uiMessages('es'),
       app: {
         name: 'GeoDietrix Studio',
         tagline: 'Dibujo técnico, paso a paso',
@@ -60,7 +62,7 @@ export const i18n = createI18n({
         emptyDescription: 'Elige una herramienta y empieza a trazar. Tus puntos, puntos medios, segmentos, rectas, semirrectas y circunferencias quedan en este dispositivo.',
         undoAction: 'Deshacer última operación',
         redoAction: 'Rehacer operación',
-        resetView: 'Centrar vista',
+        resetView: 'Restablecer vista',
         toolGroup: 'Herramientas',
         viewGroup: 'Vista del lienzo',
         selectHint: 'Selecciona un punto o una construcción. Pulsa Supr para borrar resultados.',
@@ -97,6 +99,7 @@ export const i18n = createI18n({
       },
     },
     en: {
+      ui: uiMessages('en'),
       app: {
         name: 'GeoDietrix Studio',
         tagline: 'Technical drawing, step by step',
@@ -151,7 +154,7 @@ export const i18n = createI18n({
         emptyDescription: 'Choose a tool and start drawing. Your points, midpoints, segments, lines, rays, and circles stay on this device.',
         undoAction: 'Undo last operation',
         redoAction: 'Redo operation',
-        resetView: 'Center view',
+        resetView: 'Reset view',
         toolGroup: 'Tools',
         viewGroup: 'Canvas view',
         selectHint: 'Select a point or construction. Press Delete to remove results.',
@@ -187,5 +190,8 @@ export const i18n = createI18n({
         playerStorageError: 'Local progress could not be saved: {reason}',
       },
     },
+    ca: { ui: uiMessages('ca') },
+    gl: { ui: uiMessages('gl') },
+    eu: { ui: uiMessages('eu') },
   },
 })

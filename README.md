@@ -17,6 +17,8 @@ npm run dev
 npm run typecheck
 npm test
 npm run build
+npm run check:build
+npm run test:e2e
 ```
 
 ## Estado actual
@@ -31,7 +33,7 @@ La portada muestra una demostración con regla y compás y enlaza al banco de ej
 - **Autoría.** En el editor libre, dibuja y abre «Guardar como ejercicio animado». Puedes escribir el enunciado, agrupar operaciones en pasos, redactar instrucciones y elegir el instrumento y duración de cada operación. El ejercicio guardado aparece en el banco de este navegador.
 - **Reproducción.** «Tiempo» ajusta la duración base y la velocidad. Los pasos pueden usar regla, escuadra, cartabón, compás o lápiz. El banco incluye una construcción de un arco de 90°.
 - **Avance preciso.** Usa las flechas para cambiar de paso y Mayús + ← o → para retroceder o avanzar una operación.
-- **Estilos de línea.** Usa Dato, Auxiliar, Eje, Solución y Solución final para aplicar una combinación de color, grosor y patrón. En «Personalizar» puedes ajustar el estilo de los trazos nuevos o del que esté seleccionado. Los auxiliares se ocultan al elegir «Resultado» en el reproductor. «Capas y elementos» permite agrupar, ocultar y bloquear elementos.
+- **Estilos de línea.** Usa Dato, Auxiliar, Eje, Solución y Solución final para aplicar una combinación de color, grosor y patrón. La barra ofrece Color, Grosor, Tipo y Opacidad para los trazos nuevos o el trazo seleccionado. Los auxiliares se ocultan al elegir «Resultado» en el reproductor. «Capas y elementos» permite agrupar, ocultar y bloquear elementos.
 - **Banco.** El catálogo incluye 378 ejercicios y muestra el número de coincidencias al buscar o filtrar. Geometría plana reúne 100 construcciones y el filtro Polígonos cubre 70 objetivos. Perspectiva caballera y Normalización tienen cinco ejercicios cada una. El filtro «Láminas de geometría aplicada» reúne 25 ejercicios de perfiles planos, taller, transmisiones, motor y arquitectura, con práctica y solución acotada en SVG A4. Los once ejercicios de Símbolos incluyen una lámina vectorial A4. La búsqueda «Selectividad» encuentra quince adaptaciones del tomo 1 de Ismael Ibáñez, entre ellas la botella y la cuchara.
 - **Ayuda.** El menú abre lecciones con demostraciones reproducibles y controles para recorrer cada paso. Los cuatro bloques cubren instrumental y normalización básica, geometría plana, sistemas de representación e interpretación de piezas.
 - **Láminas.** Cada ejercicio del banco y del estudio de piezas ofrece una lámina imprimible. Se conservan las fichas específicas. Las generadas desde el enunciado y la geometría del ejercicio se pueden descargar en SVG DIN A4 en modo práctica o solución.
@@ -50,7 +52,9 @@ La portada muestra una demostración con regla y compás y enlaza al banco de ej
 
 Los ejercicios de inicio están en `src/content/exercises/`. Cada fichero sigue `schemaVersion: 1`; el esquema Zod valida metadatos, escenas, operaciones, orden de pasos y referencias geométricas al cargar el banco.
 
-El proyecto guarda los trazos en `localStorage`; no hay cuentas, backend ni analítica. Los datos se pueden perder al borrar el almacenamiento del navegador. Evita guardar información sensible.
+Los proyectos, piezas y ejercicios locales se guardan en IndexedDB. La página **Privacidad y datos locales** permite descargar y restaurar copias, configurar recordatorios y consultar la cuota del navegador. La compilación incluye una aplicación instalable que prepara el banco para su uso sin conexión. Los esquemas y las decisiones técnicas se documentan en [Decisiones de arquitectura](./docs/arquitectura.md).
+
+La suite de navegador usa Playwright y axe. Para instalar los navegadores de CI, ejecuta `npx playwright install chromium firefox webkit msedge`. La prueba de perfil iPad usa WebKit emulado. Las pruebas manuales con lectores de pantalla y dispositivos físicos siguen un alcance propio.
 
 El código se distribuye bajo MIT y los ejercicios, bajo CC BY-SA 4.0.
 

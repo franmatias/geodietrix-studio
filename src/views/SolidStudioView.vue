@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { drawingStorage } from '../domain/technical-storage'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SolidProjection from '../components/SolidProjection.vue'
@@ -35,7 +36,7 @@ const surfaceElement = ref<HTMLElement | null>(null)
 watch(storage, () => {
   drawing.value = exercise.value?.section ? exercise.value.model : []
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(storage.value) ?? 'null')
+    const saved: unknown = JSON.parse(drawingStorage.getItem(storage.value) ?? 'null')
     if (Array.isArray(saved) && saved.every(validCell)) drawing.value = unique(saved)
   } catch { /* Start from the exercise when there is no usable draft. */ }
   source.value = 'drawing'
@@ -61,7 +62,7 @@ const occupied = computed(() => new Set(drawing.value.map(cellKey)))
 function save(cells: Cell[]) {
   drawing.value = cells
   status.value = ''
-  try { localStorage.setItem(storage.value, JSON.stringify(cells)) }
+  try { drawingStorage.setItem(storage.value, JSON.stringify(cells)) }
   catch { status.value = 'El navegador no ha podido guardar el dibujo.' }
 }
 function commit(cells: Cell[]) {

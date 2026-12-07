@@ -7,6 +7,7 @@
       "es": "Trazar la bisectriz de un ángulo oblicuo"
     },
     "category": "construcciones-fundamentales",
+    "subtopic": "Bisectrices",
     "difficulty": "basico",
     "levels": [
       "eso",
@@ -212,6 +213,51 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "transportador",
+      "kind": "correct",
+      "name": { "es": "Transportador y semirrecta" },
+      "summary": { "es": "Mide el ángulo y divide su amplitud entre dos. Usa la medida para fijar la dirección." },
+      "steps": [
+        {
+          "id": "mitad-grados", "order": 1,
+          "instruction": { "es": "Alinea el cero con OA. AOB mide aproximadamente 53,13°. Marca una dirección a 26,565° desde OA." },
+          "hints": [{ "es": "La mitad de 53,13° queda más cerca de 27° que de 26°." }],
+          "operations": [{ "id": "op-referencia", "type": "create-point", "inputs": [], "params": { "at": [32,16] },
+            "outputs": [{ "id": "t", "type": "point", "role": "aux", "label": "T" }] }],
+          "highlight": ["o","t"]
+        },
+        {
+          "id": "semirrecta", "order": 2,
+          "instruction": { "es": "Traza la semirrecta desde O hasta T. Comprueba los dos ángulos con el transportador." },
+          "hints": [],
+          "operations": [{ "id": "op-medio-angulo", "type": "ray", "inputs": ["o","t"], "animation": { "instrument": "protractor" },
+            "outputs": [{ "id": "bisectriz-t", "type": "ray", "role": "result" }] }],
+          "highlight": ["bisectriz-t"]
+        }
+      ]
+    },
+    {
+      "id": "medio-extremos",
+      "kind": "common-error",
+      "name": { "es": "Usar el punto medio de AB directamente" },
+      "summary": { "es": "Para usar una mediana como bisectriz, los dos lados que salen de O deben medir lo mismo." },
+      "steps": [
+        {
+          "id": "medio", "order": 1,
+          "instruction": { "es": "Marca el punto medio de AB y dibuja la semirrecta que pasa por él desde O." },
+          "explanation": { "es": "OA mide 40 mm y OB mide 30 mm. La mediana obtenida forma unos 22,48° con OA y unos 30,65° con OB. Igualar primero las distancias a O habría formado un triángulo isósceles." },
+          "hints": [{ "es": "Compara OA y OB antes de decidir si el triángulo es isósceles." }],
+          "operations": [
+            { "id": "op-medio", "type": "midpoint", "inputs": ["a","b"],
+              "outputs": [{ "id": "m", "type": "point", "role": "aux", "label": "M" }] },
+            { "id": "op-mediana", "type": "ray", "inputs": ["o","m"],
+              "outputs": [{ "id": "mediana", "type": "ray", "role": "result" }] }
+          ],
+          "highlight": ["m","mediana"]
         }
       ]
     }

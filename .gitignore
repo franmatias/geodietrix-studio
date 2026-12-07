@@ -4,3 +4,5 @@ coverage/
 .vite/
 .DS_Store
 *.local
+test-results/
+playwright-report/

@@ -1,6 +1,8 @@
 import { intersectCircles, midpoint } from './geometry'
 import { directedUnit, isDirectionMode } from './annotations'
 import { getCircleRadius, presentationOf, type Coordinates, type Entity, type Operation, type Project } from './project'
+import { constructTechnical } from './technical-tools'
+import { PointRecipeSchema, solveCombinedConstraints } from './point-constraints'
 
 export function circleIntersection(project: Project, firstId: string, secondId: string, branch: number) {
   const entities = project.scene.entities
@@ -16,6 +18,15 @@ export function circleIntersection(project: Project, firstId: string, secondId: 
 }
 
 export function derivedPoint(project: Project, operation: Operation): Coordinates | null {
+  if (operation.type === 'technical-point') {
+    const recipe = PointRecipeSchema.safeParse(operation.params)
+    if (!recipe.success) return null
+    const points = operation.inputs.flatMap(id => {
+      const point = project.scene.entities[id]
+      return point?.type === 'point' && point.available !== false ? [point.at] : []
+    })
+    return recipe.data.mode === 'combined' ? solveCombinedConstraints(recipe.data,points) : constructTechnical(recipe.data, points)?.point ?? null
+  }
   const [firstId, secondId] = operation.inputs
   if (!firstId || !secondId) return null
   if (operation.type === 'intersect') {
@@ -38,7 +49,7 @@ export function resolveDerivedPoints(project: Project): Record<string, Entity> {
   const entities = { ...project.scene.entities }
   const working = { ...project, scene: { entities } }
   for (const operation of project.operations) {
-    if (operation.type !== 'midpoint' && operation.type !== 'intersect' && !isDirectionMode(operation.type)) continue
+    if (operation.type !== 'midpoint' && operation.type !== 'intersect' && operation.type !== 'technical-point' && !isDirectionMode(operation.type)) continue
     const position = derivedPoint(working, operation)
     for (const output of operation.outputs) {
       if (output.type !== 'point') continue

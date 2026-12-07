@@ -2,11 +2,14 @@
 import { computed, useId } from 'vue'
 import type { Coordinates } from '../domain/project'
 import type { Instrument } from '../domain/timeline'
+import ProtractorOverlay from './ProtractorOverlay.vue'
+import { instrumentRenderer } from '../domain/extensions'
 
 const props = defineProps<{
-  kind: Instrument; start: Coordinates; end: Coordinates; scale: number; progress: number; angle?: number; radius?: number; sweep?: number
+  kind: Instrument; start: Coordinates; end: Coordinates; scale: number; progress: number; angle?: number; radius?: number; sweep?: number; support?: boolean
 }>()
 const id = useId()
+const renderer = computed(() => instrumentRenderer(props.kind))
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const trace = computed(() => clamp((props.progress - .18) / .70))
 const entrance = computed(() => (1 - clamp(props.progress / .18)) * 14)
@@ -47,7 +50,8 @@ const ticks = computed(() => {
         <stop stop-color="#f8dc91" stop-opacity=".85" /><stop offset="1" stop-color="#e3a34d" stop-opacity=".69" />
       </linearGradient>
     </defs>
-    <g v-if="kind === 'compass'" :transform="`translate(${start[0]} ${start[1]}) scale(${scale}) rotate(${compass.rotation}) translate(0 ${entrance})`">
+    <component v-if="renderer" :is="renderer" v-bind="props" />
+    <g v-else-if="kind === 'compass'" :transform="`translate(${start[0]} ${start[1]}) scale(${scale}) rotate(${compass.rotation}) translate(0 ${entrance})`">
       <path :d="`M0 0 L1 12 L${compass.span / 2 - 3} ${compass.lift + 1} L${compass.span / 2 + 3} ${compass.lift - 3} L4 7Z`"
         :fill="`url(#${id}-metal)`" stroke="#525d6b" stroke-width=".8" />
       <path :d="`M${compass.span} 0 l-4 9 L${compass.span / 2 - 2} ${compass.lift - 3} L${compass.span / 2 + 3} ${compass.lift + 1} L${compass.span - 2} 12Z`"
@@ -57,7 +61,8 @@ const ticks = computed(() => {
       <rect :x="compass.span / 2 - 2" :y="compass.lift + 4" width="4" height="6" rx="1" fill="#53616e" />
       <path :d="`M0 -1V6 M${compass.span} -1v6`" stroke="#28333d" stroke-width="1.5" />
     </g>
-    <g v-else :transform="`translate(${start[0]} ${start[1]}) rotate(${angle}) scale(${scale}) translate(0 ${-entrance})`">
+    <ProtractorOverlay v-else-if="kind==='protractor'" :center="start" :target="end" :scale="scale" :radius="34*scale" :baseline="0" />
+    <g v-else :transform="`translate(${start[0]} ${start[1]}) rotate(${angle+(support?90:0)}) scale(${scale}) translate(0 ${-entrance})`">
       <g v-if="kind !== 'pencil'" :transform="`translate(${guideStart} -1.5)`">
         <rect v-if="kind === 'ruler'" x="0" y="-25" :width="guideLength" height="25" rx="2.5"
           :fill="`url(#${id}-plastic)`" stroke="#a9773e" stroke-width="1" />
@@ -68,7 +73,7 @@ const ticks = computed(() => {
           <text v-if="tick.major && kind === 'ruler'" :x="tick.x" y="13" transform="scale(1 -1)" fill="#5c4027" font-size="5" text-anchor="middle">{{ tick.label }}</text>
         </template>
       </g>
-      <g :transform="`translate(${guideTip} 0) rotate(34)`">
+      <g v-if="!support" :transform="`translate(${guideTip} 0) rotate(34)`">
         <path d="M0 0 8 -3 8 3Z" fill="#d9ba92" stroke="#8c6645" stroke-width=".6" />
         <path d="M0 0 3 -1.1 3 1.1Z" fill="#384049" />
         <rect x="8" y="-3" width="22" height="6" rx=".8" fill="#347775" stroke="#285658" stroke-width=".6" />

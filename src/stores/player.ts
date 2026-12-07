@@ -1,13 +1,11 @@
 import { defineStore } from 'pinia'
 import { ExerciseSchema, localizeText, type Exercise } from '../domain/exercise'
 import { exerciseSearchText } from '../domain/exercise-search'
-import { advancedIsometricExercises } from '../content/advanced-isometric-exercises'
-import { planeExercises } from '../content/plane-exercises'
-import { polygonExercises } from '../content/polygon-exercises'
-import { chessTechnicalExercises } from '../content/chess-technical-exercises'
-import { symbolExercises } from '../content/symbol-exercises'
-import { appliedExercises } from '../content/applied-sheets'
-import { technicalExercises } from '../content/technical-exercises'
+import { normalizeExerciseSearch } from '../domain/exercise'
+import { drawingStorage } from '../domain/technical-storage'
+import { addSnapshot } from '../domain/exercise-snapshots'
+import { initialBank } from '../content/initial-bank'
+import { catalogEntry, exerciseShard, type CatalogEntry } from '../content/exercise-catalog'
 
 const LAST_EXERCISE_KEY = 'geodietrix-studio:player:exercise:v1'
 const STEP_PREFIX = 'geodietrix-studio:player:step:v1:'
@@ -17,31 +15,11 @@ const INTRO_EXERCISE_ID = 'construcciones-triangulo-01'
 const localRecordId = (value: unknown) =>
   value && typeof value === 'object' && 'id' in value ? value.id : undefined
 
-const exerciseFiles = import.meta.glob('../content/exercises/*.json', {
-  eager: true,
-  import: 'default',
-}) as Record<string, unknown>
-
-function loadExerciseBank(): { exercises: Exercise[]; errors: string[] } {
-  const exercises: Exercise[] = []
-  const errors: string[] = []
-
-  const builtIn = [
-    ...Object.entries(exerciseFiles),
-    ...[...advancedIsometricExercises, ...planeExercises, ...polygonExercises, ...chessTechnicalExercises,
-      ...symbolExercises, ...technicalExercises, ...appliedExercises].map(item => [item.id, item] as const),
-  ]
-  for (const [file, contents] of builtIn) {
-    const result = ExerciseSchema.safeParse(contents)
-    if (result.success) {
-      exercises.push(result.data)
-    } else {
-      errors.push(`${file}: ${result.error.issues.map((issue) => issue.message).join('; ')}`)
-    }
-  }
+function loadExerciseBank() {
+  const { exercises, errors, catalog } = initialBank()
 
   try {
-    const local: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+    const local: unknown = JSON.parse(drawingStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
     if (!Array.isArray(local)) throw new Error('El banco local no contiene una lista de ejercicios.')
     for (const data of local) {
       const parsed = ExerciseSchema.safeParse(data)
@@ -59,10 +37,10 @@ function loadExerciseBank(): { exercises: Exercise[]; errors: string[] } {
     localizeText(left.meta.title, 'es').localeCompare(localizeText(right.meta.title, 'es'), 'es'),
   )
 
-  return { exercises, errors }
+  return { exercises, errors, catalog }
 }
 
-function readLastExercise(exercises: Exercise[]): { id: string | null; error: string | null } {
+function readLastExercise(exercises: { id: string }[]): { id: string | null; error: string | null } {
   const defaultId = exercises.find(({ id }) => id === INTRO_EXERCISE_ID)?.id ?? exercises[0]?.id ?? null
   try {
     const storedId = localStorage.getItem(LAST_EXERCISE_KEY)
@@ -80,7 +58,7 @@ function readLastExercise(exercises: Exercise[]): { id: string | null; error: st
   }
 }
 
-function readActivity(exercises: Exercise[]) {
+function readActivity(exercises: { id: string }[]) {
   try {
     const stored = JSON.parse(localStorage.getItem(ACTIVITY_KEY) ?? '{}')
     const ids = new Set(exercises.map(({ id }) => id))
@@ -96,7 +74,8 @@ function readActivity(exercises: Exercise[]) {
 export const usePlayerStore = defineStore('player', {
   state: () => {
     const bank = loadExerciseBank()
-    const lastExercise = readLastExercise(bank.exercises)
+    const completeCatalog = [...bank.catalog, ...bank.exercises]
+    const lastExercise = readLastExercise(completeCatalog)
     let restoredStep = 0
 
     if (lastExercise.id) {
@@ -115,16 +94,33 @@ export const usePlayerStore = defineStore('player', {
 
     return {
       exercises: bank.exercises,
+      catalogMetadata: bank.catalog,
       bankErrors: bank.errors,
       exerciseId: lastExercise.id,
       completedSteps: restoredStep,
       storageError: lastExercise.error,
-      ...readActivity(bank.exercises),
+      ...readActivity(completeCatalog),
       activityError: null as string | null,
+      compiledTerms: {} as Record<string, string>,
     }
   },
   getters: {
-    searchIndex: (state) => new Map(state.exercises.map(exercise => [exercise.id, exerciseSearchText(exercise)])),
+    catalog: (state): CatalogEntry[] => {
+      const entries = new Map(state.catalogMetadata.map(entry => [entry.id, entry]))
+      for (const exercise of state.exercises) {
+        if (!entries.has(exercise.id)) entries.set(exercise.id, catalogEntry(exercise))
+      }
+      return [...entries.values()].sort((a, b) => localizeText(a.meta.title, 'es').localeCompare(localizeText(b.meta.title, 'es'), 'es'))
+    },
+    searchIndex(): Map<string, string> {
+      const loaded = new Map(this.exercises.map(exercise => [exercise.id, exercise]))
+      return new Map(this.catalog.map(({ id, meta }) => {
+        const exercise = loaded.get(id)
+        const fallback = () => exercise ? exerciseSearchText(exercise)
+          : normalizeExerciseSearch([id, meta.category, meta.subtopic, ...meta.tags, ...Object.values(meta.title)].join(' '))
+        return [id, this.compiledTerms[id] ?? fallback()]
+      }))
+    },
     activeExercise: (state): Exercise | null =>
       state.exercises.find((exercise) => exercise.id === state.exerciseId) ?? null,
     activeSolution: (state) =>
@@ -133,6 +129,23 @@ export const usePlayerStore = defineStore('player', {
         ?.solutions.find((solution) => solution.kind === 'correct') ?? null,
   },
   actions: {
+    async loadExercise(id: string) {
+      const existing = this.exercises.find(exercise => exercise.id === id)
+      if (existing || !this.catalogMetadata.some(entry => entry.id === id)) return existing
+      const response = await fetch(`${import.meta.env.BASE_URL}bank/${exerciseShard(id)}.json`)
+      if (!response.ok) throw new Error('No se pudo cargar el ejercicio.')
+      const data: Record<string, unknown> = await response.json()
+      const exercise = ExerciseSchema.parse(data[id])
+      const loaded = this.exercises.find(item => item.id === id)
+      if (loaded) return loaded
+      this.exercises.push(exercise)
+      return exercise
+    },
+    async loadSearchIndex() {
+      if (!import.meta.env.PROD || Object.keys(this.compiledTerms).length) return
+      const index = await import('../content/generated-search')
+      this.compiledTerms = index.compiledTerms
+    },
     saveActivity(favorites: string[], recent: string[]) {
       try {
         localStorage.setItem(ACTIVITY_KEY, JSON.stringify({ favorites, recent }))
@@ -144,7 +157,7 @@ export const usePlayerStore = defineStore('player', {
       }
     },
     toggleFavorite(id: string) {
-      if (!this.exercises.some(exercise => exercise.id === id)) return
+      if (!this.catalog.some(exercise => exercise.id === id)) return
       const favorites = this.favorites.includes(id) ? this.favorites.filter(item => item !== id) : [...this.favorites, id]
       this.saveActivity(favorites, this.recent)
     },
@@ -169,15 +182,18 @@ export const usePlayerStore = defineStore('player', {
     saveLocalExercise(exercise: Exercise, replace = false) {
       const item = ExerciseSchema.parse(exercise)
       if (!item.id.startsWith('local-')) throw new Error('Solo se pueden guardar ejercicios locales.')
-      const saved: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+      const saved: unknown = JSON.parse(drawingStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
       if (!Array.isArray(saved)) throw new Error('No se pudo leer el banco local.')
       const index = saved.findIndex((value: unknown) => localRecordId(value) === item.id)
       if (replace !== (index >= 0)) {
         throw new Error(replace ? 'El ejercicio local ya no está guardado.' : 'Ya existe un ejercicio con ese identificador.')
       }
-      if (replace) saved[index] = item
+      if (replace) {
+        addSnapshot(ExerciseSchema.parse(saved[index]))
+        saved[index] = item
+      }
       else saved.push(item)
-      localStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved))
+      drawingStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved))
       const inMemory = this.exercises.findIndex(({ id }) => id === item.id)
       if (inMemory >= 0) this.exercises.splice(inMemory, 1, item)
       else this.exercises.push(item)
@@ -188,9 +204,9 @@ export const usePlayerStore = defineStore('player', {
     },
     deleteLocalExercise(id: string) {
       if (!id.startsWith('local-')) throw new Error('Solo se pueden eliminar ejercicios locales.')
-      const saved: unknown = JSON.parse(localStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
+      const saved: unknown = JSON.parse(drawingStorage.getItem(LOCAL_EXERCISES_KEY) ?? '[]')
       if (!Array.isArray(saved)) throw new Error('No se pudo leer el banco local.')
-      localStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved.filter((item: unknown) => localRecordId(item) !== id)))
+      drawingStorage.setItem(LOCAL_EXERCISES_KEY, JSON.stringify(saved.filter((item: unknown) => localRecordId(item) !== id)))
       this.exercises = this.exercises.filter((exercise) => exercise.id !== id)
       if (this.favorites.includes(id) || this.recent.includes(id)) {
         this.saveActivity(this.favorites.filter(item => item !== id), this.recent.filter(item => item !== id))

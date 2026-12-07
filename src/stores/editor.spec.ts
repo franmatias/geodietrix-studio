@@ -5,6 +5,7 @@ import { ExerciseSchema, getExerciseSolutionState } from '../domain/exercise'
 import { linePresets } from '../domain/line-style'
 import { recordExercise } from '../domain/recording'
 import { getCircleRadius } from '../domain/project'
+import { circularArc } from '../domain/geometry'
 import triangleExercise from '../content/exercises/construcciones-triangulo-01.json'
 
 describe('editor store', () => {
@@ -46,6 +47,34 @@ describe('editor store', () => {
     expect(editor.segments).toHaveLength(0)
     editor.redo()
     expect(editor.segments).toHaveLength(1)
+  })
+
+  it('graba una recta perpendicular con nuevas referencias y círculos y arcos editados', () => {
+    const editor=useEditorStore()
+    const a=editor.addPoint([0,0]), b=editor.addPoint([10,0])
+    const line=editor.addDirectedStroke('perpendicular-line',a,b,a,1)!
+    const after=editor.addPoint([12,4]), end=editor.addPoint([12,10])
+    expect(editor.editGeometry(line,editor.project.scene.entities[line],{from:after,to:end,anchor:after,length:1})).toBe(true)
+    const circle=editor.addCircleWithRadius(a,4)!
+    expect(editor.editGeometry(circle,{type:'circle',role:'result',center:after,radius:8})).toBe(true)
+    const arc=editor.addArc(a,b,b,true,{radius:6,degrees:90,direction:'both'})!
+    const saved=recordExercise(editor.project,{},'Líneas y arcos','Dibuja los elementos.',{})
+    const copy=getExerciseSolutionState(saved,100)
+    expect(copy.scene.entities[line]).toMatchObject({type:'line',from:after})
+    expect(copy.scene.entities[circle]).toMatchObject({center:after,radius:8})
+    expect(copy.scene.entities[arc]).toMatchObject({arc:{degrees:90,direction:'both',radius:6}})
+    const geometry=circularArc([0,0],[10,0],[10,0],true,{radius:6,degrees:90,direction:'both'})!
+    expect(geometry.start[1]).toBeCloseTo(-Math.sqrt(18))
+    expect(geometry.end[1]).toBeCloseTo(Math.sqrt(18))
+  })
+
+  it('guarda y reproduce un polígono tras editar un vértice',()=>{
+    const editor=useEditorStore()
+    const id=editor.addPolygon({kind:'free',vertices:[[0,0],[10,0],[0,8]]})!
+    const polygon={kind:'free' as const,vertices:[[0,0],[20,0],[0,8]] as [number,number][]}
+    expect(editor.editGeometry(id,{type:'polygon',role:'result',polygon})).toBe(true)
+    const exercise=recordExercise(editor.project,{},'Polígono','Traza el contorno.',{})
+    expect(getExerciseSolutionState(exercise,1).scene.entities[id]).toMatchObject({polygon})
   })
 
   it('recalcula segmentos paralelos y perpendiculares y conserva sus acotaciones al reproducir', () => {

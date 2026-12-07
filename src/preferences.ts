@@ -15,10 +15,16 @@ export function usePreference<T extends string | number>(key: string, fallback: 
 
 const choice = <T extends string>(key: string, fallback: T, values: readonly T[]) =>
   usePreference(key, fallback, (value): value is T => values.includes(value as T))
+export const navigationDefaults = { mapWidth:145,lensWidth:145,mapX:100,mapY:12,lensX:100,lensY:65 }
+const numeric = (key:string,fallback:number,min:number,max:number) =>
+  usePreference(key,fallback,(v):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max)
 const settingsScope = effectScope(true)
 const createSettings = () => ({
-  language: choice('language', 'es', ['es', 'en']),
+  language: choice('language', 'es', ['es', 'en', 'ca', 'gl', 'eu']),
   density: choice('density', 'normal', ['normal', 'large']),
+  contrast: choice('contrast', 'system', ['system', 'high']),
+  backupReminder: numeric('backup-reminder-days', 0, 0, 90),
+  lastBackup: numeric('last-backup', 0, 0, Number.MAX_SAFE_INTEGER),
   motion: choice('motion', 'system', ['system', 'reduced', 'full']),
   units: choice('units', 'mm', ['mm', 'cm', 'in']),
   keyboard: choice('keyboard', 'on', ['on', 'off']),
@@ -26,6 +32,12 @@ const createSettings = () => ({
   axes: choice('default-axes', 'exercise', ['exercise', 'none', 'x', 'y', 'positive', 'full']),
   snap: choice('default-snap', 'exercise', ['exercise', 'on', 'off']),
   layers: choice('default-layers', 'collapsed', ['collapsed', 'expanded']),
+  mapVisible:choice('map-visible','off',['on','off']),
+  lensVisible:choice('lens-visible','off',['on','off']),
+  mapWidth:numeric('map-width',navigationDefaults.mapWidth,80,360),
+  lensWidth:numeric('lens-width',navigationDefaults.lensWidth,80,360),
+  mapX:numeric('map-x',navigationDefaults.mapX,0,100), mapY:numeric('map-y',navigationDefaults.mapY,0,100),
+  lensX:numeric('lens-x',navigationDefaults.lensX,0,100), lensY:numeric('lens-y',navigationDefaults.lensY,0,100),
 })
 let settings: ReturnType<typeof createSettings> | undefined
 export function useStudioSettings() {

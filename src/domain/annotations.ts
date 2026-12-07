@@ -3,21 +3,62 @@ import type { Coordinates } from './project'
 
 export const CoordinateSchema = z.tuple([z.number(), z.number()])
 export const ClosedCurveSchema = z.array(CoordinateSchema).min(3).max(500)
-export const DimensionMarkSchema = z.enum(['arrow', 'open-arrow', 'diamond', 'dot', 'tick', 'dimension'])
+export const ArcSettingsSchema = z.object({
+  radius: z.number().positive().optional(),
+  degrees: z.number().positive().lt(360).optional(),
+  direction: z.enum(['after', 'before', 'both']).optional(),
+})
+export type ArcSettings = z.infer<typeof ArcSettingsSchema>
+export const DimensionMarkSchema = z.enum(['arrow', 'open-arrow', 'diamond', 'dot', 'ring', 'letter', 'tick', 'dimension'])
 export type DimensionMark = z.infer<typeof DimensionMarkSchema>
 export const markStyles = [
   { value: 'arrow', label: 'Flecha cerrada' },
   { value: 'open-arrow', label: 'Flecha abierta' },
   { value: 'diamond', label: 'Rombo' },
   { value: 'dot', label: 'Punto' },
+  { value: 'ring', label: 'Círculo' },
   { value: 'tick', label: 'Trazo oblicuo' },
   { value: 'dimension', label: 'Flecha con cota' },
 ] as const satisfies readonly { value: DimensionMark; label: string }[]
+export const LabelModeSchema = z.enum(['none', 'upper', 'lower', 'number'])
+export type LabelMode = z.infer<typeof LabelModeSchema>
+export const labelModes: Record<LabelMode, string> = {
+  none: 'Ninguno', upper: 'Mayúsculas', lower: 'Minúsculas', number: 'Números',
+}
 export const SegmentMarksSchema = z.object({
   from: DimensionMarkSchema.optional(),
   to: DimensionMarkSchema.optional(),
+  labelMode: LabelModeSchema.optional(),
 })
 export type SegmentMarks = z.infer<typeof SegmentMarksSchema>
+
+export function drawingLetter(index:number):string {
+  let value=index+1, label=''
+  while(value>0){
+    value--
+    label=String.fromCharCode(65+value%26)+label
+    value=Math.floor(value/26)
+  }
+  return label
+}
+export function sequenceLabel(index:number, mode:LabelMode) {
+  if(mode==='none') return ''
+  if(mode==='number') return String(index+1)
+  const letter=drawingLetter(index)
+  return mode==='lower'?letter.toLowerCase():letter
+}
+
+export function nextSequenceLabel(used:Iterable<string>, mode:LabelMode) {
+  if(mode==='none') return ''
+  const occupied=new Set(used)
+  let index=0
+  while(occupied.has(sequenceLabel(index,mode))) index++
+  return sequenceLabel(index,mode)
+}
+
+export function endpointHasLabel(marks:SegmentMarks,side:'from'|'to') {
+  return marks.labelMode ? marks.labelMode!=='none' : marks[side]==='letter'
+}
 
 export function segmentMetrics(from: Coordinates, to: Coordinates) {
   const dx = to[0] - from[0]
@@ -26,16 +67,17 @@ export function segmentMetrics(from: Coordinates, to: Coordinates) {
   return { length, angle: length ? (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360 : null }
 }
 
-export type DirectionMode = 'parallel-segment' | 'perpendicular-segment' | 'parallel-line'
+export type DirectionMode = 'parallel-segment' | 'perpendicular-segment' | 'parallel-line' | 'perpendicular-line'
+export const directionIsLine = (mode: DirectionMode) => mode === 'parallel-line' || mode === 'perpendicular-line'
 export function isDirectionMode(type: string): type is DirectionMode {
-  return type === 'parallel-segment' || type === 'perpendicular-segment' || type === 'parallel-line'
+  return type === 'parallel-segment' || type === 'perpendicular-segment' || type === 'parallel-line' || type === 'perpendicular-line'
 }
 export function directedUnit(a: Coordinates, b: Coordinates, mode: DirectionMode): Coordinates | null {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
   const length = Math.hypot(dx, dy)
   if (!Number.isFinite(length) || length < 1e-8) return null
-  return mode === 'perpendicular-segment' ? [-dy / length, dx / length] : [dx / length, dy / length]
+  return mode === 'perpendicular-segment' || mode === 'perpendicular-line' ? [-dy / length, dx / length] : [dx / length, dy / length]
 }
 
 export function fineCoordinates([x, y]: Coordinates): Coordinates {
