@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { solidExercises } from '../content/solid-exercises'
-import { block, initialSolidOrbit, isoPoint, isometricDrawing, orthoCell, orthographicDrawing, orthoPoint, sameSolid, solidSurface, validCell } from './solid'
+import { advancedIsometricExercises } from '../content/advanced-isometric-exercises'
+import { advancedIsometricModels } from '../content/advanced-isometric-models'
+import { isometricPreviewModels } from '../content/isometric-preview-models'
+import { ExerciseSchema, getExerciseSolutionState } from './exercise'
+import { axisIndices, block, cellKey, displaced, initialSolidOrbit, isoPoint, isometricDrawing, orthoCell, orthographicDrawing, orthoPoint, sameSolid, solidSurface, validCell } from './solid'
 
 describe('proyecciones y cortes de piezas', () => {
+  it('ofrece una vista 3D para todos los ejercicios isométricos del banco', () => {
+    const original = import.meta.glob('../content/exercises/isometrica-*.json', { eager: true, import: 'default' })
+    const exercises = [...Object.values(original), ...advancedIsometricExercises].map(raw => ExerciseSchema.parse(raw))
+    expect(exercises).toHaveLength(28)
+    for (const { id } of exercises) {
+      const model = isometricPreviewModels.get(id)
+      expect(model?.length, id).toBeGreaterThan(0)
+      expect(model?.every(validCell), id).toBe(true)
+    }
+  })
   it('cambia las caras visibles al girar y conserva las soluciones guiadas completas', () => {
     const surface = solidSurface([[0, 0, 0]], null)
     const initial = isometricDrawing(surface)
@@ -11,12 +25,53 @@ describe('proyecciones y cortes de piezas', () => {
     expect(rotated.filter(face => face.axis !== 2).every(face => face.dir === -1)).toBe(true)
     const guided = solidExercises.filter(task => task.guide)
     expect(guided.filter(task => task.section)).toHaveLength(5)
-    expect(guided.filter(task => !task.section)).toHaveLength(5)
+    expect(guided.filter(task => !task.section)).toHaveLength(25)
     for (const task of guided) {
       expect(task.guide!.length).toBeGreaterThanOrEqual(11)
       const last = task.guide!.at(-1)!
       expect(sameSolid(last.cells, task.model)).toBe(true)
       expect(last.section).toEqual(task.section)
+    }
+  })
+  it('sincroniza 20 piezas avanzadas y distintas con sus vistas y construcciones a escala', () => {
+    expect(advancedIsometricExercises).toHaveLength(20)
+    const signatures = new Set(solidExercises.slice(0, -20).map(task => task.model.map(cellKey).sort().join('|')))
+    for (const [index, raw] of advancedIsometricExercises.entries()) {
+      const { id, model, scale } = advancedIsometricModels[index]
+      const exercise = ExerciseSchema.parse(raw)
+      const studio = solidExercises.find(task => task.id === id)!
+      const signature = model.map(cellKey).sort().join('|')
+      expect(signatures.has(signature), id).toBe(false)
+      signatures.add(signature)
+      const remaining = new Set(model.map(cellKey))
+      const pending = [model[0]]
+      while (pending.length) {
+        const cell = pending.pop()!
+        if (!remaining.delete(cellKey(cell))) continue
+        for (const axis of axisIndices) for (const direction of [-1, 1]) pending.push(displaced(cell, axis, direction))
+      }
+      expect(remaining.size, id).toBe(0)
+      expect(exercise.id).toBe(id)
+      expect(exercise.meta.difficulty).toBe('avanzado')
+      expect(studio.level).toBe('Avanzado')
+      expect(sameSolid(studio.model, model)).toBe(true)
+      expect(exercise.statement.views?.map(({ kind }) => kind)).toEqual(['front', 'top', 'left'])
+      expect(exercise.statement.views?.some(view => view.edges.some(edge => edge.hidden)), id).toBe(true)
+      const steps = exercise.solutions[0].steps
+      expect(steps.length, id).toBeGreaterThan(10)
+      const { scene } = getExerciseSolutionState(exercise, steps.length)
+      const drawn = new Set<string>()
+      for (const edge of Object.values(scene.entities)) {
+        if (edge.type !== 'segment' || edge.role !== 'result') continue
+        const from = scene.entities[edge.from]
+        const to = scene.entities[edge.to]
+        if (from.type !== 'point' || to.type !== 'point') throw new Error(`Arista inválida de ${id}`)
+        const key = [from.at.join(), to.at.join()].sort().join('|')
+        expect(drawn.has(key), id).toBe(false)
+        drawn.add(key)
+        expect(Math.hypot(to.at[0] - from.at[0], to.at[1] - from.at[1])).toBeCloseTo(10 * scale[0] / scale[1])
+      }
+      expect(drawn.size, id).toBeGreaterThan(20)
     }
   })
   it('proyecta los tres ejes con la misma escala y conserva el sistema europeo', () => {

@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia'
 import { ExerciseSchema, localizeText, type Exercise } from '../domain/exercise'
 import { exerciseSearchText } from '../domain/exercise-search'
+import { advancedIsometricExercises } from '../content/advanced-isometric-exercises'
+import { planeExercises } from '../content/plane-exercises'
+import { polygonExercises } from '../content/polygon-exercises'
+import { chessTechnicalExercises } from '../content/chess-technical-exercises'
+import { symbolExercises } from '../content/symbol-exercises'
+import { appliedExercises } from '../content/applied-sheets'
+import { technicalExercises } from '../content/technical-exercises'
 
 const LAST_EXERCISE_KEY = 'geodietrix-studio:player:exercise:v1'
 const STEP_PREFIX = 'geodietrix-studio:player:step:v1:'
@@ -19,7 +26,12 @@ function loadExerciseBank(): { exercises: Exercise[]; errors: string[] } {
   const exercises: Exercise[] = []
   const errors: string[] = []
 
-  for (const [file, contents] of Object.entries(exerciseFiles)) {
+  const builtIn = [
+    ...Object.entries(exerciseFiles),
+    ...[...advancedIsometricExercises, ...planeExercises, ...polygonExercises, ...chessTechnicalExercises,
+      ...symbolExercises, ...technicalExercises, ...appliedExercises].map(item => [item.id, item] as const),
+  ]
+  for (const [file, contents] of builtIn) {
     const result = ExerciseSchema.safeParse(contents)
     if (result.success) {
       exercises.push(result.data)

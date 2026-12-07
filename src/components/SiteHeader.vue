@@ -48,6 +48,7 @@ watchEffect(() => {
       <RouterLink :to="player.exerciseId ? `/ejercicio/${player.exerciseId}` : '/ejercicios'">Estudio</RouterLink>
       <RouterLink to="/editor">Editor</RouterLink>
       <RouterLink to="/piezas">Piezas</RouterLink>
+      <RouterLink to="/ayuda" :class="{ 'router-link-exact-active': route.name === 'help' || route.name === 'drafting-lab' }">Ayuda</RouterLink>
     </nav>
     <div class="site-settings-controls">
     <ExerciseSearch />

@@ -2,7 +2,7 @@
 import { useStudioSettings } from '../preferences'
 import { shortcuts, snapShortcut } from '../domain/tool-shortcuts'
 
-const { language, density, motion, units, keyboard, grid, axes, snap } = useStudioSettings()
+const { language, density, motion, units, keyboard, grid, axes, snap, layers } = useStudioSettings()
 </script>
 
 <template>
@@ -33,6 +33,9 @@ const { language, density, motion, units, keyboard, grid, axes, snap } = useStud
     </label>
     <label>Atajos de herramientas
       <select v-model="keyboard"><option value="on">Activados</option><option value="off">Desactivados</option></select>
+    </label>
+    <label>Panel de capas y elementos al abrir el editor
+      <select v-model="layers"><option value="collapsed">Plegado</option><option value="expanded">Abierto</option></select>
     </label>
     <details class="shortcut-guide">
       <summary>Guía de atajos</summary>

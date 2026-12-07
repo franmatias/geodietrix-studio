@@ -25,6 +25,7 @@ const createSettings = () => ({
   grid: choice('default-grid', 'exercise', ['exercise', 'on', 'off']),
   axes: choice('default-axes', 'exercise', ['exercise', 'none', 'x', 'y', 'positive', 'full']),
   snap: choice('default-snap', 'exercise', ['exercise', 'on', 'off']),
+  layers: choice('default-layers', 'collapsed', ['collapsed', 'expanded']),
 })
 let settings: ReturnType<typeof createSettings> | undefined
 export function useStudioSettings() {

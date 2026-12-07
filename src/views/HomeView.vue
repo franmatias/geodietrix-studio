@@ -2,13 +2,14 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getExerciseSolutionState, localizeText } from '../domain/exercise'
-import { searchTerms } from '../domain/exercise-search'
+import { exerciseResultCount, searchTerms } from '../domain/exercise-search'
 import { locateOperation, solutionTimeline } from '../domain/timeline'
 import { initialCamera } from '../domain/viewport'
 import { usePlayerStore } from '../stores/player'
 import SolutionCanvas from '../components/SolutionCanvas.vue'
 import ExercisePreview from '../components/ExercisePreview.vue'
 import { useReducedMotion } from '../preferences'
+import { polygonSyllabusIds } from '../content/polygon-exercises'
 
 const player = usePlayerStore()
 const route = useRoute()
@@ -33,8 +34,11 @@ const availableLanguages = computed(() => [...new Set(player.exercises.flatMap((
 const tags = computed(() => [...new Set(player.exercises.flatMap(({ meta }) => meta.tags))].sort((a, b) => a.localeCompare(b, 'es')))
 const categoryNames: Record<string, string> = {
   axonometria: 'Perspectiva isométrica',
+  caballera: 'Perspectiva caballera',
+  normalizacion: 'Normalización',
   'construcciones-fundamentales': 'Construcciones fundamentales',
   'geometria-plana': 'Geometría plana',
+  'geometria-aplicada': 'Láminas de geometría aplicada',
   poligonos: 'Polígonos', transformaciones: 'Transformaciones', tangencias: 'Tangencias',
   curvas: 'Curvas y arcos', conicas: 'Curvas cónicas', diedrico: 'Sistema diédrico',
   ajedrez: 'Piezas de ajedrez', simbolos: 'Símbolos',
@@ -48,7 +52,7 @@ const exercises = computed(() => {
   const useScope = gallery.value ? scope.value : 'all'
   const matches = player.exercises.filter((exercise) =>
     (!difficulty.value || exercise.meta.difficulty === difficulty.value) &&
-    (!category.value || exercise.meta.category === category.value) &&
+    (!category.value || exercise.meta.category === category.value || (category.value === 'poligonos' && polygonSyllabusIds.has(exercise.id))) &&
     (!level.value || exercise.meta.levels.some(item => item === level.value)) &&
     (!kind.value || exercise.kind === kind.value) &&
     (!language.value || Object.hasOwn(exercise.statement.text, language.value)) &&
@@ -187,17 +191,18 @@ watch([gallery, motion], ([showGallery, reduce]) => {
         <button v-for="item in scopes" :key="item.id" type="button" :aria-pressed="scope === item.id" @click="scope = item.id">{{ item.label }}</button>
       </div>
       <p v-if="importError || player.activityError" role="alert">{{ importError || player.activityError }}</p>
+      <p class="gallery-result-count" role="status">{{ exerciseResultCount(exercises.length) }}</p>
       <div v-if="exercises.length" class="exercise-cards">
         <RouterLink v-for="exercise in exercises" :key="exercise.id" :to="`/ejercicio/${exercise.id}`" class="exercise-card">
           <ExercisePreview :exercise="exercise" />
           <div class="card-copy">
-            <p>{{ categoryName(exercise.meta.category) }} <span aria-hidden="true">·</span> {{ difficultyNames[exercise.meta.difficulty] }}</p>
+            <p>{{ categoryName(category || exercise.meta.category) }} <span aria-hidden="true">·</span> {{ difficultyNames[exercise.meta.difficulty] }}</p>
             <h3>{{ localizeText(exercise.meta.title, 'es') }}</h3>
             <span class="card-link">{{ exercise.id.startsWith('local-') ? 'Abrir ejercicio local' : exercise.kind === 'lesson' ? 'Abrir lección' : 'Abrir ejercicio' }} <span aria-hidden="true">↗</span></span>
           </div>
         </RouterLink>
       </div>
-      <p v-else role="status">{{ gallery && scope === 'favorites' && !player.favorites.length ? 'Aún no has añadido ejercicios a favoritos.'
+      <p v-else>{{ gallery && scope === 'favorites' && !player.favorites.length ? 'Aún no has añadido ejercicios a favoritos.'
         : gallery && scope === 'recent' && !player.recent.length ? 'Aún no has abierto ningún ejercicio.'
         : 'No hay ejercicios que coincidan con la búsqueda.' }}</p>
     </section>

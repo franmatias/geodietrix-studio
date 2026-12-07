@@ -136,22 +136,10 @@
         {
           "id": "paso-2",
           "order": 2,
-          "title": {
-            "es": "Construir el triángulo semejante"
-          },
           "instruction": {
-            "es": "Traza por B la paralela a AC. Su intersección con el otro lado es D. Verifica que OD = 36 × 32 / 24 = 48 mm."
+            "es": "Marca D en el cruce de la paralela por B con el rayo que contiene a C."
           },
-          "hints": [
-            {
-              "es": "La razón de ampliación es OB/OA = 1,5."
-            }
-          ],
-          "highlight": [
-            "d",
-            "paralela",
-            "cuarta"
-          ],
+          "hints": [],
           "operations": [
             {
               "id": "op-d",
@@ -171,7 +159,20 @@
                   "label": "D"
                 }
               ]
-            },
+            }
+          ],
+          "highlight": [
+            "d"
+          ]
+        },
+        {
+          "id": "paso-3",
+          "order": 3,
+          "instruction": {
+            "es": "Une B con D y verifica que BD es paralela a AC."
+          },
+          "hints": [],
+          "operations": [
             {
               "id": "op-paralela",
               "type": "segment",
@@ -186,7 +187,20 @@
                   "role": "aux"
                 }
               ]
-            },
+            }
+          ],
+          "highlight": [
+            "paralela"
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "instruction": {
+            "es": "Repasa OD. Su longitud es 48 mm."
+          },
+          "hints": [],
+          "operations": [
             {
               "id": "op-cuarta",
               "type": "segment",
@@ -202,6 +216,37 @@
                 }
               ]
             }
+          ],
+          "highlight": [
+            "cuarta"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "instruction": {
+            "es": "Repasa OB y comprueba la igualdad de las razones OA/OB y OC/OD."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-lado-ob",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "lado-ob",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "lado-ob"
           ]
         }
       ]

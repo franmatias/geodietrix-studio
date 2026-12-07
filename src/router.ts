@@ -6,6 +6,8 @@ const EditorView = () => import('./views/EditorView.vue')
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/ejercicios', name: 'exercises', component: HomeView },
+  { path: '/ayuda/:leccion?', name: 'help', component: () => import('./views/HelpView.vue') },
+  { path: '/ayuda/taller', name: 'drafting-lab', component: () => import('./views/DraftingLabView.vue') },
   { path: '/editor/:id?', name: 'editor', component: EditorView },
   { path: '/piezas/:id?', name: 'pieces', component: () => import('./views/SolidStudioView.vue') },
   { path: '/ejercicio/:id/paso/:step(\\d+)?', component: EditorView },

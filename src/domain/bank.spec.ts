@@ -4,6 +4,11 @@ import { dihedralQuadrant, projectDihedralPoint } from './dihedral'
 import { resolvePlane } from './dihedral-plane'
 import { circularArc } from './geometry'
 import { sampleSpiral } from './spiral'
+import { planeExercises } from '../content/plane-exercises'
+import { polygonExercises, polygonSyllabus } from '../content/polygon-exercises'
+import { symbolExercises, symbolDrawings, artworkPath, yantraCoordinates } from '../content/symbol-exercises'
+import { technicalExercises } from '../content/technical-exercises'
+import { helpGroups } from '../content/help-lessons'
 import type { Coordinates, Entity, SpatialCoordinates } from './project'
 
 const addedIds = [
@@ -70,6 +75,37 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('cubre los 70 objetivos de Polígonos y conserva 100 construcciones planas distintas con cinco pasos o más', () => {
+    const bank = new Map([...Object.values(exerciseFiles), ...planeExercises, ...polygonExercises].map(raw => {
+      const item = ExerciseSchema.parse(raw)
+      return [item.id, item]
+    }))
+    const plane = [...bank.values()].filter(item => item.meta.category === 'geometria-plana')
+    expect(plane).toHaveLength(100)
+    expect(new Set(plane.map(item => item.meta.title.es)).size).toBe(100)
+    expect(new Set(plane.map(item => item.meta.difficulty))).toEqual(new Set(['basico', 'intermedio', 'avanzado']))
+    expect(plane.filter(item => item.meta.title.es.startsWith('Circuncentro de un triángulo de base')).map(item => item.id))
+      .toEqual(['circuncentro-guiado-3'])
+    expect(Object.values(polygonSyllabus).map(block => block.length)).toEqual([20, 15, 12, 11, 12])
+    for (const id of Object.values(polygonSyllabus).flat(2)) expect(bank.has(id), id).toBe(true)
+    for (const id of [...plane, ...polygonExercises].map(item => item.id)) {
+      const item = bank.get(id)!
+      const { steps } = item.solutions[0]
+      expect(steps.length, id).toBeGreaterThanOrEqual(5)
+      const { scene } = getExerciseSolutionState(item, steps.length)
+      for (const entity of Object.values(scene.entities)) {
+        if (entity.type === 'point') expect(entity.at.every(Number.isFinite), id).toBe(true)
+        if (entity.type === 'arc') {
+          const center = point(scene.entities, entity.center)
+          const start = point(scene.entities, entity.from)
+          const end = point(scene.entities, entity.to)
+          expect(distance(center, start), id).toBeCloseTo(distance(center, end), 6)
+          expect(circularArc(center, start, end, entity.ccw), id).not.toBeNull()
+        }
+      }
+    }
+  })
+
   it('cierra la botella y la cuchara con arcos de los radios pedidos y transiciones tangentes', () => {
     const fixtures = [
       ['011', [2.5, 2.5, 10, 10, 12, 12, 30, 30]],
@@ -188,31 +224,46 @@ describe('construcciones del banco', () => {
     }
   })
 
-  it('construye las barras del euro y enlaza los dos lóbulos tangentes del dólar', () => {
-    const euro = solution('simbolo-euro-compas')
-    for (const [id, y, width] of [['barra-superior', 5, 48], ['barra-inferior', -5, 44]] as const) {
-      const bar = euro[id]
-      if (bar?.type !== 'segment') throw new Error(`Falta la barra ${id}`)
-      const start = point(euro, bar.from)
-      const end = point(euro, bar.to)
-      expect(start[1]).toBe(y)
-      expect(end[1]).toBe(y)
-      expect(end[0] - start[0]).toBe(width)
+  it('construye las láminas de símbolos con contornos válidos y datos reproducibles', () => {
+    expect(symbolExercises).toHaveLength(11)
+    for (const item of symbolExercises) {
+      const { steps } = item.solutions[0]
+      expect(steps.length).toBeGreaterThanOrEqual(5)
+      const entities = getExerciseSolutionState(item, steps.length).scene.entities
+      for (const edge of Object.values(entities)) {
+        if (edge.type === 'segment') expect(distance(point(entities, edge.from), point(entities, edge.to))).toBeGreaterThan(0)
+        if (edge.type === 'arc') {
+          const center = point(entities, edge.center), a = point(entities, edge.from), b = point(entities, edge.to)
+          expect(distance(center, a)).toBeCloseTo(distance(center, b), 7)
+          expect(circularArc(center, a, b, edge.ccw)).not.toBeNull()
+        }
+      }
     }
-    const dollar = solution('simbolo-dolar-arcos')
-    const top = dollar['arco-l-o']
-    const bottom = dollar['arco-o-r']
-    if (top?.type !== 'arc' || bottom?.type !== 'arc') throw new Error('Faltan los arcos del dólar')
-    expect(top.to).toBe(bottom.from)
-    expect(top.ccw).toBe(true)
-    expect(bottom.ccw).toBe(false)
-    const [x, y] = point(dollar, top.to)
-    expect(point(dollar, top.center)).toEqual([x, y + 20])
-    expect(point(dollar, bottom.center)).toEqual([x, y - 20])
-    const bar = dollar['barra-vertical']
-    if (bar?.type !== 'segment') throw new Error('Falta la barra del dólar')
-    expect(point(dollar, bar.from)).toEqual([x, y - 47])
-    expect(point(dollar, bar.to)).toEqual([x, y + 47])
+    for (const drawing of symbolDrawings) {
+      for (const fill of drawing.fills ?? []) expect(artworkPath(fill.strokes, true)).toMatch(/^M (?!.* M ).+Z$/)
+    }
+    const [euro, dollar] = symbolDrawings
+    expect(euro.stages[3].strokes.filter(stroke => stroke.type === 'arc').map(stroke => stroke.radius)).toEqual([31, 25])
+    expect(dollar.stages[4].strokes.filter(stroke => stroke.type === 'arc').map(stroke => stroke.radius)).toEqual([3, 3])
+    expect(yantraCoordinates[3][0]).toBe(yantraCoordinates[4][1])
+    const flower = symbolDrawings.find(drawing => drawing.id === 'simbolo-flor-de-la-vida')!
+    expect(flower.stages.filter(stage => !stage.guide).flatMap(stage => stage.strokes)).toHaveLength(19)
+  })
+
+  it('valida los ejercicios de los temas nuevos y los enlaces de las lecciones', () => {
+    const ids = new Set(technicalExercises.map(item => item.id))
+    expect(ids.size).toBe(10)
+    for (const data of technicalExercises) {
+      const item = ExerciseSchema.parse(data)
+      expect(item.meta.category).toMatch(/^(caballera|normalizacion)$/)
+      expect(item.solutions[0].steps).toHaveLength(5)
+    }
+    const lessons = helpGroups.flatMap(group => group.lessons)
+    expect(new Set(lessons.map(lesson => lesson.id)).size).toBe(lessons.length)
+    for (const lesson of lessons) {
+      if ('exercise' in lesson) expect(ids.has(lesson.exercise) || exercise(lesson.exercise).solutions.length > 0).toBe(true)
+      else expect(lesson.demo.length).toBeGreaterThanOrEqual(3)
+    }
   })
 
   it('construye la voluta, el óvalo y el ovoide con arcos tangentes', () => {
@@ -326,7 +377,7 @@ describe('construcciones del banco', () => {
     expect(distance(point(biela, 'C'), point(biela, 'H'))).toBe(4)
   })
 
-  it('contiene cinco ejercicios largos por categoría con una construcción reproducible en cada paso', () => {
+  it('conserva los ejercicios largos del banco con una construcción reproducible en cada paso', () => {
     const counts = new Map<string, number>()
     for (const file of Object.values(exerciseFiles)) {
       const item = ExerciseSchema.parse(file)
@@ -344,7 +395,8 @@ describe('construcciones del banco', () => {
       }
     }
     expect(counts.size).toBe(9)
-    expect([...counts.values()]).toEqual(Array(9).fill(5))
+    expect(counts.get('geometria-plana')).toBe(1)
+    expect([...counts.entries()].filter(([category]) => category !== 'geometria-plana').map(([, count]) => count)).toEqual(Array(8).fill(5))
   })
   it('traslada las cotas de los tres ejes según la escala indicada en cada ejercicio de isométrica', () => {
     const cases = [

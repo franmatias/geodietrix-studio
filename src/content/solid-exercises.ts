@@ -1,4 +1,5 @@
 import { block, size, unique, type Cell, type Section } from '../domain/solid'
+import { advancedIsometricModels } from './advanced-isometric-models'
 
 export type SolidGuideStep = {
   text: string
@@ -113,4 +114,9 @@ export const solidExercises: SolidExercise[] = [
   },
   ...addedBuilds.map(task => ({ ...task, guide: constructionGuide(task.model) })),
   ...addedCuts.map(task => ({ ...task, guide: sectionGuide(task.model, task.section!) })),
+  ...advancedIsometricModels.map(({ id, title, task, model }): SolidExercise => ({
+    id, title, level: 'Avanzado',
+    statement: `Reconstruye la pieza a partir del alzado, la planta y el perfil. ${task}`,
+    model, guide: constructionGuide(model),
+  })),
 ]

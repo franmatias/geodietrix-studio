@@ -18,6 +18,15 @@ import { closedCurvePath, constrainCurvePoint, containsPoint, directedUnit, encl
 import { movablePoints, translatedProject } from '../domain/translation'
 import { dihedralQuadrant, moveProjection, profileOrigin, projectDihedralPoint, type Projection } from '../domain/dihedral'
 import { usePlayerStore } from '../stores/player'
+import { advancedIsometricModels } from '../content/advanced-isometric-models'
+import { isometricPreviewModels } from '../content/isometric-preview-models'
+import IsometricExercisePreview from '../components/IsometricExercisePreview.vue'
+import { chessTechnicalModels } from '../content/chess-technical-models'
+import ChessTechnicalSheet from '../components/ChessTechnicalSheet.vue'
+import SymbolTechnicalSheet from '../components/SymbolTechnicalSheet.vue'
+import { symbolDrawings } from '../content/symbol-exercises'
+import { appliedSheets } from '../content/applied-sheets'
+import AppliedTechnicalSheet from '../components/AppliedTechnicalSheet.vue'
 import {
   getCircleRadius,
   isStroke,
@@ -81,7 +90,12 @@ const authoringExercise = computed(() => creating.value ? localExercises.value.f
 const canvas = ref<SVGSVGElement | null>(null)
 const drawingSurface = ref<HTMLElement | null>(null)
 const solutionSurface = ref<HTMLElement | null>(null)
-const inspectorOpen = ref(!window.matchMedia('(max-width: 1099px)').matches)
+const inspectorOpen = ref(settings.layers.value === 'expanded')
+const layersOpen = ref(inspectorOpen.value)
+watch([settings.layers, () => route.name, () => route.params.id], () => {
+  inspectorOpen.value = settings.layers.value === 'expanded'
+  layersOpen.value = inspectorOpen.value
+})
 const workspaceShell = ref<HTMLElement | null>(null)
 const inspectorWidth = usePreference('inspector-width', 24, (value): value is number =>
   typeof value === 'number' && value >= 18 && value <= 45)
@@ -402,6 +416,11 @@ const circleCountLabel = computed(() =>
     : t('app.circles', { count: circleCount.value }),
 )
 const activeExercise = computed(() => creating.value ? null : player.activeExercise)
+const chessTechnical = computed(() => chessTechnicalModels.find(piece => piece.id === activeExercise.value?.id))
+const symbolDrawing = computed(() => symbolDrawings.find(drawing => drawing.id === activeExercise.value?.id))
+const appliedSheet = computed(() => appliedSheets.find(drawing => drawing.id === activeExercise.value?.id))
+const isometricPreview = computed(() => activeExercise.value?.meta.category === 'axonometria'
+  ? isometricPreviewModels.get(activeExercise.value.id) : undefined)
 const activeSolution = computed(() => creating.value ? null : player.activeSolution)
 const solutionSteps = computed(() => activeSolution.value?.steps ?? [])
 const marks = computed(() => solutionTimeline(solutionSteps.value))
@@ -1451,6 +1470,12 @@ onUnmounted(() => {
         <summary>{{ exerciseTitle }}</summary>
         <p>{{ exerciseStatement }}</p>
         <OrthographicStatement v-if="activeExercise.statement.views" :views="activeExercise.statement.views" />
+        <ChessTechnicalSheet v-if="chessTechnical" :key="chessTechnical.id" :piece="chessTechnical" />
+        <SymbolTechnicalSheet v-if="symbolDrawing" :key="symbolDrawing.id" :drawing="symbolDrawing" />
+        <AppliedTechnicalSheet v-if="appliedSheet" :key="appliedSheet.id" :drawing="appliedSheet" />
+        <p v-if="advancedIsometricModels.some(model => model.id === activeExercise?.id)">
+          <RouterLink :to="{ name: 'pieces', params: { id: activeExercise.id } }">Reconstruir en el estudio 3D</RouterLink>
+        </p>
       </details>
       <div v-if="creating" class="shared-statement editor-intro">
         <strong>{{ authoringExercise ? localize(authoringExercise.meta.title) : 'Editor de dibujo' }}</strong>
@@ -2229,7 +2254,7 @@ onUnmounted(() => {
       <div v-show="inspectorOpen" id="panel-inspector" class="inspector-content">
         <SegmentProperties v-if="selectedSegment && editor.selectedId" :marks="selectedSegment.marks"
           :locked="!editor.canDeleteEntity(editor.selectedId)" @apply="(end, mark) => editor.setSegmentMarks(editor.selectedId!, end, mark)" />
-        <LayerPanel :entities="editor.project.scene.entities" :selected-id="editor.selectedId"
+        <LayerPanel v-model:open="layersOpen" :entities="editor.project.scene.entities" :selected-id="editor.selectedId"
           @select="(id) => { editor.setTool('select'); editor.setSelection(id) }" @change="editor.updatePresentation" />
         <details class="construction-log" open>
           <summary>Construcción · {{ editor.project.operations.length }}</summary>
@@ -2258,6 +2283,8 @@ onUnmounted(() => {
       </header>
       <DihedralViewer :entities="viewerEntities" :selected="viewerSelection" @select="selectViewerPoint" />
     </section>
+
+    <IsometricExercisePreview v-if="isometricPreview" :key="activeExercise?.id" :model="isometricPreview" />
 
     <footer class="statusbar">
       <div class="status-left">

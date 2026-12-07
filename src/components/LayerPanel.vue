@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import type { Entity, Presentation, Role } from '../domain/project'
 
-const props = defineProps<{ entities: Record<string, Entity>; selectedId: string | null }>()
-const emit = defineEmits<{ select: [id: string]; change: [id: string, changes: Presentation] }>()
+const props = defineProps<{ entities: Record<string, Entity>; selectedId: string | null; open: boolean }>()
+const emit = defineEmits<{ select: [id: string]; change: [id: string, changes: Presentation]; 'update:open': [value: boolean] }>()
 const roleNames: Record<Role, string> = { data: 'Datos', aux: 'Auxiliares', solution: 'Solución', result: 'Resultado' }
 const entityNames: Record<Entity['type'], string> = {
   point: 'Punto', segment: 'Segmento', line: 'Recta', ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', 'd-point': 'Punto diédrico',
@@ -26,7 +26,7 @@ const selected = computed(() => props.selectedId ? props.entities[props.selected
 </script>
 
 <template>
-  <details class="layer-panel">
+  <details class="layer-panel" :open="open" @toggle="emit('update:open', ($event.currentTarget as HTMLDetailsElement).open)">
     <summary>Capas y elementos</summary>
     <p v-if="!groups.length">Aún no hay elementos.</p>
     <label v-if="selected && selectedId && selected.role !== 'data' && !selected.locked">

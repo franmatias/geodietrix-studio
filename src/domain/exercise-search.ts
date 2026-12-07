@@ -14,3 +14,7 @@ export function exerciseSearchText(exercise: Exercise): string {
 export function searchTerms(query: string): string[] {
   return normalizeExerciseSearch(query.trim()).split(/\s+/).filter(Boolean)
 }
+
+export function exerciseResultCount(count: number): string {
+  return count === 1 ? '1 ejercicio encontrado' : `${count} ejercicios encontrados`
+}

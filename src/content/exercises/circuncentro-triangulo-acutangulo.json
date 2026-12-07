@@ -4,7 +4,7 @@
   "kind": "problem",
   "meta": {
     "title": {
-      "es": "Circuncentro de un triángulo acutángulo"
+      "es": "Ángulo central e inscrito en un triángulo acutángulo"
     },
     "category": "geometria-plana",
     "difficulty": "intermedio",
@@ -25,7 +25,7 @@
   },
   "statement": {
     "text": {
-      "es": "Construye la circunferencia que pasa por los tres vértices del triángulo ABC. Justifica por qué su centro queda dentro de este triángulo."
+      "es": "Construye la circunferencia que pasa por los tres vértices del triángulo ABC. Justifica por qué su centro queda dentro de este triángulo. Sobre la cuerda AB, compara después el ángulo inscrito ACB con el ángulo central AOB."
     }
   },
   "canvas": {
@@ -252,6 +252,100 @@
                 }
               ]
             }
+          ]
+        },
+        {
+          "id": "paso-4",
+          "order": 4,
+          "title": {
+            "es": "Construir el ángulo central"
+          },
+          "instruction": {
+            "es": "Une O con A y B para señalar el ángulo central que abarca la cuerda AB."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-radio-oa",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-oa",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-radio-ob",
+              "type": "segment",
+              "inputs": [
+                "o",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "radio-ob",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "radio-oa",
+            "radio-ob"
+          ]
+        },
+        {
+          "id": "paso-5",
+          "order": 5,
+          "title": {
+            "es": "Comparar con el ángulo inscrito"
+          },
+          "instruction": {
+            "es": "Marca el ángulo ACB. El ángulo central menor sobre el mismo arco es el doble del inscrito."
+          },
+          "hints": [],
+          "operations": [
+            {
+              "id": "op-angulo-ca",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "a"
+              ],
+              "outputs": [
+                {
+                  "id": "angulo-ca",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "id": "op-angulo-cb",
+              "type": "segment",
+              "inputs": [
+                "c",
+                "b"
+              ],
+              "outputs": [
+                {
+                  "id": "angulo-cb",
+                  "type": "segment",
+                  "role": "result"
+                }
+              ]
+            }
+          ],
+          "highlight": [
+            "angulo-ca",
+            "angulo-cb"
           ]
         }
       ]

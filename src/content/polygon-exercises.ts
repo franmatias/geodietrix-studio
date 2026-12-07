@@ -1,0 +1,92 @@
+import { polygonTriangles } from './polygon-triangles'
+import { polygonQuadrilaterals } from './polygon-quadrilaterals'
+import { polygonRegular } from './polygon-regular'
+import { polygonApplications } from './polygon-applications'
+
+export const polygonExercises = [...polygonTriangles, ...polygonQuadrilaterals, ...polygonRegular, ...polygonApplications]
+
+// Each entry maps one item in the requested syllabus to the exercises that cover it.
+export const polygonSyllabus = {
+  triangles: [
+    ['escaleno-tres-lados'],
+    ['plana-triangulo-lal-obtuso'],
+    ['plana-triangulo-base-angulos'],
+    ['poligonos-triangulo-caso-ambiguo'],
+    ['plana-triangulo-cateto-e-hipotenusa'],
+    ['poligonos-rectangulo-hipotenusa-angulo'],
+    ['poligonos-rectangulo-hipotenusa-suma'],
+    ['poligonos-rectangulo-hipotenusa-altura'],
+    ['poligonos-isosceles-base-altura'],
+    ['poligonos-isosceles-base-angulo-vertice'],
+    ['poligonos-isosceles-perimetro-altura'],
+    ['poligonos-escaleno-base-altura-angulo-opuesto'],
+    ['poligonos-triangulo-mediana-lado-correspondiente'],
+    ['poligonos-triangulo-tres-medianas'],
+    ['poligonos-triangulo-tres-alturas'],
+    ['poligonos-triangulo-perimetro-dos-angulos'],
+    ['selectividad-tomo-1-005'],
+    ['plana-recta-euler'],
+    ['plana-circunferencia-nueve-puntos'],
+    ['poligonos-triangulo-ortico'],
+  ],
+  quadrilaterals: [
+    ['cuadrado-desde-diagonal'],
+    ['poligonos-cuadrado-suma-diagonal'],
+    ['poligonos-cuadrado-diferencia-diagonal'],
+    ['poligonos-rectangulo-diagonal-lado'],
+    ['poligonos-rectangulo-suma-diagonal'],
+    ['plana-rombo-dos-diagonales'],
+    ['poligonos-rombo-lado-inradio'],
+    ['plana-paralelogramo-dos-lados'],
+    ['poligonos-romboide-lados-y-diagonal'],
+    ['plana-paralelogramo-diagonales'],
+    ['plana-trapecio-cuatro-lados'],
+    ['poligonos-trapecio-bases-diagonales'],
+    ['trapecio-isosceles-bases-altura'],
+    ['poligonos-trapecio-rectangulo-altura-diagonal'],
+    ['poligonos-trapezoide-diagonal-cuatro-lados'],
+  ],
+  inscribed: [
+    ['poligonos-equilatero-y-hexagono-inscritos'],
+    ['poligonos-cuadrado-y-octogono-inscritos'],
+    ['poligonos-pentagono-y-decagono-inscritos'],
+    ['poligonos-heptagono-inscrito-aproximado'],
+    ['poligonos-eneagono-inscrito-aproximado'],
+    ['poligono-regular-12'],
+    ['poligonos-pentadecagono-inscrito'],
+    ['poligonos-division-circunferencia-tales'],
+    ['poligonos-octogono-inscrito-apotema'],
+    ['poligonos-poligono-dentro-de-poligono'],
+    ['plana-pentagono-circunscrito', 'plana-dodecagono-apotema'],
+    ['poligonos-dos-circulos-del-hexagono'],
+  ],
+  bySide: [
+    ['equilatero-compas'],
+    ['poligonos-cuadrado-lado'],
+    ['poligonos-pentagono-lado-aureo'],
+    ['poligonos-hexagono-lado'],
+    ['poligonos-heptagono-lado-aproximado'],
+    ['poligonos-octogono-lado'],
+    ['poligonos-eneagono-lado-aproximado'],
+    ['plana-decagono-lado'],
+    ['poligonos-dodecagono-lado'],
+    ['poligonos-poligono-lado-homotecia'],
+    ['poligonos-pentagono-diagonal'],
+  ],
+  applications: [
+    ['poligonos-pentagrama', 'plana-heptagrama-salto-2'],
+    ['poligonos-heptagrama-paso-3', 'poligonos-octagrama-paso-3', 'poligonos-eneagrama-paso-3'],
+    ['poligonos-hexagrama', 'poligonos-dos-cuadrados'],
+    ['poligonos-saltos-estrella-doce'],
+    ['poligonos-irregular-coordenadas'],
+    ['poligonos-copia-por-triangulacion'],
+    ['poligonos-poligono-semejante-radiacion'],
+    ['poligonos-reducir-vertice-paralelismo'],
+    ['plana-cuadrar-triangulo', 'plana-cuadrar-rectangulo'],
+    ['poligonos-malla-triangular', 'poligonos-malla-cuadrada', 'poligonos-malla-hexagonal'],
+    ['poligonos-laceria-octogonal'],
+    ['poligonos-tornillo-tuerca-m12'],
+  ],
+}
+
+export const polygonSyllabusIds = new Set(Object.values(polygonSyllabus).flat(2))

@@ -62,6 +62,7 @@ describe('portada, lienzo y autoría', () => {
     input.dispatchEvent(new Event('input'))
     await nextTick()
     expect(dialog.querySelectorAll('li')).toHaveLength(1)
+    expect(dialog.querySelector('[role="status"]')?.textContent).toBe('1 ejercicio encontrado')
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/piezas/corte-perfil'))
     expect(dialog.open).toBe(false)
@@ -84,21 +85,71 @@ describe('portada, lienzo y autoría', () => {
     expect(host.querySelectorAll('.exercise-card').length).toBeGreaterThanOrEqual(5)
   })
 
+  it('abre Ayuda desde el menú y recorre lecciones con dibujos y ejercicios reproducibles', async () => {
+    running = await mountApp('/')
+    const { host, router } = running
+    const help = [...host.querySelectorAll<HTMLAnchorElement>('.site-header nav a')].find(link => link.textContent === 'Ayuda')!
+    help.click()
+    await vi.waitFor(() => expect(host.querySelector('.help-lesson h2')?.textContent).toBe('Regla y escalímetro'))
+    const next = [...host.querySelectorAll<HTMLButtonElement>('.help-controls button')].find(button => button.textContent === 'Siguiente')!
+    next.click()
+    await nextTick()
+    expect(host.querySelectorAll('.help-drawing path').length).toBeGreaterThan(30)
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain('Alinea el cero')
+    await router.push('/ayuda/normalizacion-placa-taladros')
+    await nextTick()
+    expect(host.querySelector('.help-stage .solution-canvas')).toBeTruthy()
+    expect(host.querySelectorAll('.help-steps li')).toHaveLength(5)
+    expect(host.querySelector('.help-lesson footer a')?.getAttribute('href')).toBe('/ejercicio/normalizacion-placa-taladros')
+    await router.push('/ejercicio/simbolo-euro-compas')
+    await nextTick()
+    const sheet = host.querySelector('.symbol-technical-sheet svg')!
+    expect(sheet.getAttribute('width')).toBe('210mm')
+    expect(host.querySelector('.symbol-technical-sheet')?.textContent).toContain('Descargar lámina A4')
+    const exported = new DOMParser().parseFromString(new XMLSerializer().serializeToString(sheet), 'image/svg+xml')
+    expect(exported.documentElement.namespaceURI).toBe('http://www.w3.org/2000/svg')
+    expect(exported.querySelector('parsererror')).toBeNull()
+  })
+
   it('filtra el banco y conserva el patrón al ocultar auxiliares en la solución', async () => {
     running = await mountApp('/ejercicios')
     const { host, router } = running
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(160)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(378)
     const [theme, difficulty] = host.querySelectorAll<HTMLSelectElement>('.gallery-filters select')
+    theme.value = 'geometria-plana'
+    theme.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(100)
+    expect(host.querySelector('.gallery-result-count')?.textContent).toBe('100 ejercicios encontrados')
+    const query = host.querySelector<HTMLInputElement>('.gallery-search input')!
+    query.value = 'sin coincidencia xe918'
+    query.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(host.querySelector('.gallery-result-count')?.textContent).toBe('0 ejercicios encontrados')
+    query.value = ''
+    query.dispatchEvent(new Event('input'))
+    theme.value = 'poligonos'
+    theme.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.textContent).toContain('Triángulo rectángulo a partir de una altura y su proyección')
+    expect(host.textContent).toContain('Pentadecágono inscrito como diferencia de dos giros')
     theme.value = 'ajedrez'
     theme.dispatchEvent(new Event('change'))
     await nextTick()
-    expect(host.querySelectorAll('.exercise-card')).toHaveLength(6)
+    expect(host.querySelectorAll('.exercise-card')).toHaveLength(12)
     theme.value = 'simbolos'
     theme.dispatchEvent(new Event('change'))
     await nextTick()
     expect([...host.querySelectorAll('.exercise-card h3')].map((card) => card.textContent)).toEqual(expect.arrayContaining([
-      'Símbolo del euro (€) con compás', 'Símbolo del dólar ($) con arcos tangentes',
+      'Símbolo del euro (€) · lámina técnica PRO', 'Símbolo del dólar ($) · lámina técnica PRO',
     ]))
+    for (const [category, count] of [['caballera', 5], ['normalizacion', 5], ['geometria-aplicada', 25]] as const) {
+      theme.value = category
+      theme.dispatchEvent(new Event('change'))
+      await nextTick()
+      expect(host.querySelectorAll('.exercise-card')).toHaveLength(count)
+      expect(host.querySelector('.gallery-result-count')?.textContent).toBe(`${count} ejercicios encontrados`)
+    }
     theme.value = 'diedrico'
     theme.dispatchEvent(new Event('change'))
     difficulty.value = 'avanzado'
@@ -136,6 +187,69 @@ describe('portada, lienzo y autoría', () => {
     expect(statement?.querySelector('a')).toBeNull()
     expect(running.player.activeExercise?.scene.entities.c).toMatchObject({ type: 'circle', radius: 14 })
     expect(running.host.querySelector('.solution-canvas .role-result circle')).toBeTruthy()
+  })
+
+  it('abre desde la isométrica avanzada el estudio 3D de la misma pieza', async () => {
+    const id = 'isometrica-cruce-conductos'
+    running = await mountApp(`/ejercicio/${id}`)
+    const { host, router } = running
+    const views = host.querySelectorAll('.orthographic-statement svg')
+    expect(views).toHaveLength(3)
+    expect(host.querySelector('.ortho-hidden-edge')).toBeTruthy()
+    const link = host.querySelector<HTMLAnchorElement>(`a[href="/piezas/${id}"]`)
+    expect(link?.textContent).toContain('estudio 3D')
+    link?.click()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(`/piezas/${id}`))
+    expect(host.textContent).toContain('Bloque con conductos que se cruzan')
+  })
+
+  it('abre el visor inferior de una isométrica original y permite girar, desplazar y acercar', async () => {
+    running = await mountApp('/ejercicio/isometrica-bancada-escalonada')
+    const { host, router } = running
+    const panel = host.querySelector<HTMLDetailsElement>('.isometric-exercise-preview')!
+    expect(panel.open).toBe(false)
+    expect(panel.querySelector('svg')).toBeNull()
+    panel.open = true
+    panel.dispatchEvent(new Event('toggle'))
+    await nextTick()
+    const svg = panel.querySelector<SVGSVGElement>('svg.iso-drawing')!
+    const before = svg.querySelector('polygon.iso-axis-2')?.getAttribute('points')
+    svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    await nextTick()
+    expect(svg.querySelector('polygon.iso-axis-2')?.getAttribute('points')).not.toBe(before)
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 500, 300))
+    const frame = () => svg.getAttribute('viewBox')
+    const zoomBefore = frame()
+    panel.querySelector<HTMLButtonElement>('[aria-label="Acercar isométrica"]')!.click()
+    await nextTick()
+    expect(frame()).not.toBe(zoomBefore)
+    const panBefore = frame()
+    const hand = [...panel.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'Mano')!
+    hand.click()
+    svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    await nextTick()
+    expect(frame()).not.toBe(panBefore)
+    await router.push('/ejercicio/isometrica-cruce-conductos')
+    await nextTick()
+    expect(host.querySelector<HTMLDetailsElement>('.isometric-exercise-preview')?.open).toBe(false)
+  })
+
+  it('muestra la lámina A3 del alfil con las vistas y la sección oblicua', async () => {
+    running = await mountApp('/ejercicio/ajedrez-tecnico-alfil')
+    const { host } = running
+    const [data, answer] = host.querySelectorAll<HTMLDetailsElement>('.chess-technical-sheet details')
+    expect(data.textContent).toContain('Centros y puntos de contacto calculados')
+    expect(answer.open).toBe(false)
+    answer.open = true
+    answer.dispatchEvent(new Event('toggle'))
+    await nextTick()
+    const sheet = answer.querySelector<SVGSVGElement>('svg')!
+    expect(sheet.getAttribute('width')).toBe('297mm')
+    expect(sheet.getAttribute('height')).toBe('420mm')
+    expect(sheet.textContent).toContain('PERFIL IZQUIERDO')
+    expect(sheet.textContent).toContain('SECCIÓN B–B · VERDADERA MAGNITUD')
+    expect(sheet.textContent).toContain('CORTE PARCIAL · ALOJAMIENTO INFERIOR')
+    expect(sheet.textContent).toContain('Escala 2:1')
   })
 
   it('edita un ejercicio local con Guardar y lo elimina solo tras confirmar', async () => {
@@ -184,7 +298,7 @@ describe('portada, lienzo y autoría', () => {
       manage().find(({ textContent }) => textContent === 'Eliminar')?.click()
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/editor'))
       expect(player.exercises.some(({ id }) => id === savedId)).toBe(false)
-      expect(player.exercises).toHaveLength(160)
+      expect(player.exercises).toHaveLength(378)
     } finally { confirm.mockRestore() }
   })
 
@@ -395,6 +509,10 @@ describe('portada, lienzo y autoría', () => {
     const toggle = host.querySelector<HTMLButtonElement>('.inspector-toggle')!
     expect(host.querySelector('#panel-inspector .layer-panel')).toBeTruthy()
     expect(host.querySelector('#panel-inspector .construction-log')).toBeTruthy()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    toggle.click()
+    await nextTick()
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
     toggle.click()
     await nextTick()
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
@@ -425,11 +543,37 @@ describe('portada, lienzo y autoría', () => {
     await nextTick()
     expect(canvas.querySelectorAll('.segment-dimensions polyline')).toHaveLength(2)
     expect(canvas.querySelector('.point-dot-shape')).toBeNull()
+    host.querySelector<HTMLButtonElement>('.inspector-toggle')?.click()
+    await nextTick()
     const separator = host.querySelector('[aria-label="Anchura del panel derecho"]')!
     const widthBefore = Number(separator.getAttribute('aria-valuenow'))
     separator.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' }))
     await nextTick()
     expect(Number(separator.getAttribute('aria-valuenow'))).toBe(widthBefore + 2)
+  })
+
+  it('permite elegir el estado inicial del panel de capas y lo guarda', async () => {
+    running = await mountApp('/editor')
+    const { host } = running
+    const setting = [...host.querySelectorAll<HTMLLabelElement>('.studio-settings label')]
+      .find(label => label.textContent?.includes('Panel de capas y elementos'))!.querySelector('select')!
+    const pane = host.querySelector('.inspector-toggle')!
+    const details = host.querySelector<HTMLDetailsElement>('.layer-panel')!
+    expect(setting.value).toBe('collapsed')
+    expect(details.open).toBe(false)
+    try {
+      setting.value = 'expanded'
+      setting.dispatchEvent(new Event('change'))
+      await nextTick()
+      expect(details.open).toBe(true)
+      expect(pane.getAttribute('aria-expanded')).toBe('true')
+      expect(stored.get('geodietrix-studio:preference:default-layers')).toBe('"expanded"')
+    } finally {
+      setting.value = 'collapsed'
+      setting.dispatchEvent(new Event('change'))
+      await nextTick()
+    }
+    expect(pane.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('sincroniza las cuatro vistas y permite verificar un corte', async () => {
@@ -447,13 +591,13 @@ describe('portada, lienzo y autoría', () => {
       .find(control => control.textContent === label)!
     button('Comprobar').click()
     await nextTick()
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('Revisa el eje')
+    expect(host.querySelector('.solid-status')?.textContent).toContain('Revisa el eje')
     button('Corte').click()
     await nextTick()
     expect(host.querySelector('.solid-iso .iso-cap')).toBeTruthy()
     button('Comprobar').click()
     await nextTick()
-    expect(host.querySelector('[role="status"]')?.textContent).toBe('Ejercicio resuelto.')
+    expect(host.querySelector('.solid-status')?.textContent).toBe('Ejercicio resuelto.')
   })
 
   it('limita el segmento a un eje isométrico desde un borrador vacío', async () => {
@@ -512,7 +656,7 @@ describe('portada, lienzo y autoría', () => {
     expect(Math.atan2(through[1] + 22.6, through[0] - 2.3) * 180 / Math.PI).toBeCloseTo(27)
   })
 
-  it('separa el arrastre de cámara del clic de edición y retira el indicador del bloque', async () => {
+  it('separa el arrastre de cámara del clic y añade bloques sin dibujar un círculo', async () => {
     running = await mountApp('/piezas')
     const { host } = running
     const svg = host.querySelector<SVGSVGElement>('.iso-drawing')!
@@ -531,18 +675,54 @@ describe('portada, lienzo y autoría', () => {
     host.querySelector<HTMLButtonElement>('[aria-label="Acercar isométrica"]')!.click()
     await nextTick()
     expect(svg.getAttribute('viewBox')).not.toBe(box)
-    vi.useFakeTimers()
-    try {
-      floor.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 140, clientY: 140 }))
-      floor.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 140 }))
-      floor.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 140 }))
-      await nextTick()
-      expect(svg.querySelector('.iso-feedback')).toBeTruthy()
-      expect(stored.has('geodietrix-studio:solid:draft')).toBe(true)
-      vi.advanceTimersByTime(321)
-      await nextTick()
-      expect(svg.querySelector('.iso-feedback')).toBeNull()
-    } finally { vi.useRealTimers() }
+    floor.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 140, clientY: 140 }))
+    floor.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 140 }))
+    floor.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 140 }))
+    await nextTick()
+    expect(stored.has('geodietrix-studio:solid:draft')).toBe(true)
+    expect(host.querySelector('.solid-views circle')).toBeNull()
+  })
+
+  it('cambia la capa de alzado, perfil y planta mediante deslizadores independientes', async () => {
+    running = await mountApp('/piezas')
+    const { host } = running
+    const views = ['front', 'left', 'top'] as const
+    const layers = ['Y', 'X', 'Z']
+    for (const [index, view] of views.entries()) {
+      const projection = host.querySelector(`.solid-${view}`)!
+      const slider = projection.querySelector<HTMLInputElement>('input[type="range"]')!
+      expect(projection.querySelector('select')).toBeNull()
+      expect(slider.closest('label')?.textContent).toContain(`Capa ${layers[index]}`)
+      expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['0', '5', '1', '0'])
+      slider.value = String(index + 2)
+      slider.dispatchEvent(new Event('input'))
+    }
+    await nextTick()
+    for (const [index, view] of views.entries()) {
+      expect(host.querySelector(`.solid-${view} .solid-layer-value`)?.textContent).toBe(String(index + 2))
+    }
+    for (const [view, cell] of [['front', '0, 2, 0'], ['left', '3, 0, 0'], ['top', '0, 0, 4']]) {
+      const target = host.querySelector(`.solid-${view} [aria-label="Añadir bloque ${cell}"]`)!
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    }
+    await nextTick()
+    expect(stored.get('geodietrix-studio:solid:draft')).toBe('[[0,2,0],[3,0,0],[0,0,4]]')
+    expect(host.querySelector('.solid-views circle')).toBeNull()
+  })
+
+  it('evita que el navegador inicie un arrastre sobre una celda de Piezas', async () => {
+    running = await mountApp('/piezas')
+    const { host } = running
+    const cell = host.querySelector('.solid-front [aria-label="Añadir bloque 0, 0, 1"]')!
+    for (const type of ['pointerdown', 'dragstart']) {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 })
+      cell.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+    }
+    cell.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await nextTick()
+    expect(stored.get('geodietrix-studio:solid:draft')).toBe('[[0,0,1]]')
+    expect(host.querySelector('.solid-views circle')).toBeNull()
   })
 
   it('abre el ejercicio de verdadera distancia con el visor activo y oculta H en Resultado', async () => {
