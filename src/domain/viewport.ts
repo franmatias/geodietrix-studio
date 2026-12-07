@@ -36,7 +36,7 @@ export function zoomCamera(camera: Camera, multiplier: number, anchor = camera.c
   }
 }
 
-export function centerCamera(camera: Camera, project: Project, showProfile = false): Camera {
+export function drawingBounds(project: Project, showProfile = false): GeometryBounds | null {
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
@@ -106,8 +106,11 @@ export function centerCamera(camera: Camera, project: Project, showProfile = fal
       for (const angle of angles) include([origin[0] + arc.radius * Math.cos(angle), origin[1] + arc.radius * Math.sin(angle)])
     }
   }
-  return {
-    zoom: camera.zoom,
-    center: minX === Infinity ? initialCamera(project.canvas).center : [minX / 2 + maxX / 2, minY / 2 + maxY / 2],
-  }
+  return minX === Infinity ? null : { minX, minY, maxX, maxY }
+}
+
+export function centerCamera(camera: Camera, project: Project, showProfile = false): Camera {
+  const bounds = drawingBounds(project, showProfile)
+  return { zoom: camera.zoom, center: bounds
+    ? [bounds.minX / 2 + bounds.maxX / 2, bounds.minY / 2 + bounds.maxY / 2] : initialCamera(project.canvas).center }
 }

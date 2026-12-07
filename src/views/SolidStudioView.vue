@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SolidProjection from '../components/SolidProjection.vue'
 import CanvasFullscreen from '../components/CanvasFullscreen.vue'
+import PrintableExerciseSheet from '../components/PrintableExerciseSheet.vue'
 import { solidExercises } from '../content/solid-exercises'
 import {
   axes, axisIndices, cellKey, kept, sameSolid, size, solidSurface, unique, validCell,
@@ -120,6 +121,7 @@ watch([source, cut, axis, at, keep], () => { status.value = '' })
     <section v-if="exercise" class="solid-statement panel">
       <h2>{{ exercise.title }}</h2>
       <p>{{ exercise.statement }}</p>
+      <PrintableExerciseSheet :key="exercise.id" :solid="exercise" />
     </section>
     <div ref="surfaceElement" class="solid-workbench">
       <div class="solid-actions">

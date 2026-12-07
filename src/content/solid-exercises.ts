@@ -9,7 +9,7 @@ export type SolidGuideStep = {
   hidden?: boolean
 }
 
-type SolidExercise = {
+export type SolidExercise = {
   id: string
   title: string
   level: 'Básico' | 'Intermedio' | 'Avanzado'

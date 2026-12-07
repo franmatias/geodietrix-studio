@@ -27,6 +27,7 @@ import SymbolTechnicalSheet from '../components/SymbolTechnicalSheet.vue'
 import { symbolDrawings } from '../content/symbol-exercises'
 import { appliedSheets } from '../content/applied-sheets'
 import AppliedTechnicalSheet from '../components/AppliedTechnicalSheet.vue'
+import PrintableExerciseSheet from '../components/PrintableExerciseSheet.vue'
 import {
   getCircleRadius,
   isStroke,
@@ -1471,8 +1472,9 @@ onUnmounted(() => {
         <p>{{ exerciseStatement }}</p>
         <OrthographicStatement v-if="activeExercise.statement.views" :views="activeExercise.statement.views" />
         <ChessTechnicalSheet v-if="chessTechnical" :key="chessTechnical.id" :piece="chessTechnical" />
-        <SymbolTechnicalSheet v-if="symbolDrawing" :key="symbolDrawing.id" :drawing="symbolDrawing" />
-        <AppliedTechnicalSheet v-if="appliedSheet" :key="appliedSheet.id" :drawing="appliedSheet" />
+        <SymbolTechnicalSheet v-else-if="symbolDrawing" :key="symbolDrawing.id" :drawing="symbolDrawing" />
+        <AppliedTechnicalSheet v-else-if="appliedSheet" :key="appliedSheet.id" :drawing="appliedSheet" />
+        <PrintableExerciseSheet v-else :key="activeExercise.id" :exercise="activeExercise" :locale="locale" />
         <p v-if="advancedIsometricModels.some(model => model.id === activeExercise?.id)">
           <RouterLink :to="{ name: 'pieces', params: { id: activeExercise.id } }">Reconstruir en el estudio 3D</RouterLink>
         </p>
