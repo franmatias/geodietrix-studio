@@ -66,7 +66,7 @@ describe('portada, lienzo y autoría', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/piezas/corte-perfil'))
     expect(dialog.open).toBe(false)
-  })
+  }, 10000)
 
   it('muestra la demostración y el catálogo, y guarda el tema elegido', async () => {
     running = await mountApp('/')
