@@ -200,7 +200,7 @@ describe('flujo del estudio', () => {
     expect(editor.project.operations.at(-1)?.type).toBe('create-point')
   })
 
-  it('muestra el etiquetado bajo el lienzo y lo separa de las puntas del segmento',async()=>{
+  it('muestra Aa en la caja de herramientas y separa el etiquetado de las puntas',async()=>{
     running=await openExercise('/editor')
     const {host,editor}=running
     editor.setTool('segment')
@@ -360,5 +360,214 @@ describe('flujo del estudio', () => {
       expect(entity.curve.b/entity.curve.a).toBeCloseTo(28/42)
     }else expect(entity).toMatchObject({type:'polygon',polygon:{kind:'rectangle',angle:0}})
     expect(editor.project.operations).toHaveLength(1)
+  })
+
+  it('abre el compás, previsualiza un arco mayor y guarda referencias exactas en un solo cambio', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    host.querySelector<HTMLButtonElement>('[data-tool="arc"]')!.click()
+    await nextTick()
+    const canvas=host.querySelector('.drawing-canvas')!
+    const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+    const at=(type:string,x:number,y:number)=>canvas.dispatchEvent(new MouseEvent(type,{
+      clientX:(x-left)*900/width,clientY:(-y-top)*900/width,bubbles:true,
+    }))
+    at('pointerdown',0,0)
+    at('pointermove',20,0)
+    await nextTick()
+    expect(Number(canvas.querySelector('.arc-radius-guide')?.getAttribute('r'))).toBeCloseTo(20)
+    at('pointerdown',20,0)
+    at('pointermove',0,24)
+    at('pointermove',-23,0)
+    at('pointermove',0,-30)
+    await nextTick()
+    expect(canvas.querySelector('.arc-radius-guide')).toBeNull()
+    expect(canvas.querySelector('[data-arc-draft]')?.getAttribute('d')).toMatch(/A20.* 0 1 1 /)
+    expect(editor.project.operations).toHaveLength(0)
+    at('pointerdown',0,-30)
+    const result=editor.project.scene.entities[editor.selectedId!]
+    expect(result).toMatchObject({type:'arc',ccw:true,arc:{degrees:expect.closeTo(270)}})
+    if(result.type!=='arc')throw new Error('Falta el arco')
+    expect(editor.project.scene.entities[result.to]).toMatchObject({at:[expect.closeTo(0),expect.closeTo(-20)]})
+    editor.undo()
+    expect(editor.project.operations).toHaveLength(0)
+  })
+
+  it('permite elegir Aa antes de dibujar y actualizar el etiquetado de una recta', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    const choose=(tool:string)=>host.querySelector<HTMLButtonElement>(`[data-tool="${tool}"]`)!.click()
+    const setMode=(value:string)=>{
+      const field=host.querySelector<HTMLSelectElement>('select[aria-label="Tipo de etiquetado"]')!
+      field.value=value
+      field.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    const canvas=host.querySelector('.drawing-canvas')!
+    const at=(x:number,y:number)=>{
+      const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+      canvas.dispatchEvent(new MouseEvent('pointerdown',{
+        clientX:(x-left)*900/width,clientY:(-y-top)*900/width,bubbles:true,altKey:true,
+      }))
+    }
+    choose('segment')
+    await nextTick()
+    expect(host.querySelector('.canvas-modifiers .label-mode-control')?.textContent).toContain('Aa')
+    setMode('none')
+    at(-45,-15)
+    at(-20,-15)
+    await nextTick()
+    expect(canvas.querySelectorAll('.segment-end-label,.point-label')).toHaveLength(0)
+
+    choose('line')
+    await nextTick()
+    setMode('lower')
+    at(0,20)
+    at(30,40)
+    await nextTick()
+    expect(editor.lines[0][1].marks).toEqual({labelMode:'lower'})
+    expect([...canvas.querySelectorAll('.segment-end-label')].map(node=>node.textContent)).toEqual([
+      expect.stringMatching(/^[a-z]+$/), expect.stringMatching(/^[a-z]+$/),
+    ])
+    choose('select')
+    editor.setSelection(editor.lines[0][0])
+    await nextTick()
+    setMode('none')
+    await nextTick()
+    expect(canvas.querySelectorAll('.segment-end-label,.point-label')).toHaveLength(0)
+    setMode('number')
+    await nextTick()
+    expect(editor.lines[0][1].marks?.labelMode).toBe('number')
+    expect([...canvas.querySelectorAll('.segment-end-label')].map(node=>node.textContent)).toEqual([
+      expect.stringMatching(/^\d+$/), expect.stringMatching(/^\d+$/),
+    ])
+  })
+
+  it('permite poner y quitar la etiqueta de referencia de una circunferencia', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    const center=editor.addPoint([0,0],'none')
+    const circle=editor.addCircleWithRadius(center,20)!
+    editor.setSelection(circle)
+    await nextTick()
+    const mode=host.querySelector<HTMLSelectElement>('select[aria-label="Tipo de etiquetado · Centro"]')!
+    expect(mode.value).toBe('none')
+    mode.value='number'
+    mode.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelector('.point-label')?.textContent).toBe('1')
+    mode.value='none'
+    mode.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelector('.point-label')).toBeNull()
+    expect(host.querySelector('.point-dot-shape')).not.toBeNull()
+    expect(editor.project.operations.find(op=>op.outputs[0].id===center)?.outputs[0].label).toBe('')
+  })
+
+  it('dibuja un círculo con un solo nombre y limpia su centro auxiliar al borrarlo', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    const choose=(tool:string)=>host.querySelector<HTMLButtonElement>(`[data-tool="${tool}"]`)!.click()
+    choose('circle')
+    await nextTick()
+    expect(host.querySelector('.canvas-modifiers [aria-label="Tipo de etiquetado"]')).not.toBeNull()
+    const canvas=host.querySelector('.drawing-canvas')!
+    const at=(x:number,y:number)=>{
+      const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+      canvas.dispatchEvent(new MouseEvent('pointerdown',{
+        clientX:(x-left)*900/width,clientY:(-y-top)*900/width,bubbles:true,altKey:true,
+      }))
+    }
+    at(0,0)
+    expect(editor.project.operations).toHaveLength(0)
+    at(24,0)
+    await nextTick()
+    expect([...canvas.querySelectorAll('.point-label')].map(node=>node.textContent)).toEqual(['A'])
+    expect(editor.points).toHaveLength(1)
+    choose('erase')
+    at(24,0)
+    expect(editor.project.operations).toHaveLength(0)
+    expect(editor.points).toHaveLength(0)
+    editor.undo()
+    expect(editor.circles).toHaveLength(1)
+    expect(editor.points).toHaveLength(1)
+  })
+
+  it('confirma un segmento de ángulo desde el HUD y muestra sus cotas dinámicas', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    const choose=(tool:string)=>host.querySelector<HTMLButtonElement>(`[data-tool="${tool}"]`)!.click()
+    const update=(field:HTMLInputElement|HTMLSelectElement,value:string)=>{
+      field.value=value
+      field.dispatchEvent(new Event(field instanceof HTMLSelectElement?'change':'input',{bubbles:true}))
+    }
+    editor.addLine(editor.addPoint([-60,0]),editor.addPoint([60,0]))
+    const initialOperations=editor.project.operations.length
+    const style={color:'#a4326c',dash:'dashed' as const,widthMm:.5}
+    editor.setStrokePaint(style,'result')
+    choose('angle-segment')
+    await nextTick()
+    const canvas=host.querySelector('.drawing-canvas')!
+    const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+    const at=(type:string,x:number,y:number)=>canvas.dispatchEvent(new MouseEvent(type,{
+      clientX:(x-left)*900/width,clientY:(-y-top)*900/width,bubbles:true,
+    }))
+    at('pointerdown',0,0)
+    await nextTick()
+    expect(canvas.querySelector('.angle-carrier-fixed')).not.toBeNull()
+    expect(canvas.querySelector('.polar-preview')).toBeNull()
+    at('pointerdown',-25,15)
+    at('pointermove',32,12)
+    await nextTick()
+    expect(editor.project.operations).toHaveLength(initialOperations)
+    expect(canvas.querySelector('.polar-angle-arc')).not.toBeNull()
+    const hud=host.querySelector<HTMLFormElement>('.polar-input')!
+    const [length, angle]=hud.querySelectorAll('input')
+    update(length,'40')
+    update(angle,'90')
+    hud.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))
+    const segment=Object.values(editor.project.scene.entities).find(entity=>entity.type==='segment')!
+    if(segment.type!=='segment')throw new Error('Falta el segmento')
+    expect(editor.project.scene.entities[segment.from]).toMatchObject({at:[expect.closeTo(-25),expect.closeTo(15)]})
+    expect(editor.project.scene.entities[segment.to]).toMatchObject({at:[expect.closeTo(-25),expect.closeTo(55)]})
+    expect(segment.style).toMatchObject(style)
+    await nextTick()
+    expect(canvas.querySelector('.polar-preview')).toBeNull()
+    choose('point')
+    at('pointermove',-25,35)
+    await nextTick()
+    expect(canvas.querySelector('[data-snap-kind="midpoint"]')).not.toBeNull()
+    choose('measurement-hud')
+    at('pointermove',-25,39)
+    await nextTick()
+    expect(host.querySelector('.measurement-hud')?.textContent).toContain('Longitud 40 mm · Ángulo 90°')
+    const polygon=editor.addPolygon({kind:'regular',center:[50,0],vertex:[65,0],sides:5})!
+    choose('fill')
+    await nextTick()
+    update([...host.querySelectorAll('select')].find(select=>select.querySelector('option[value="hatch"]'))!,'hatch')
+    await nextTick()
+    at('pointerdown',50,0)
+    expect(editor.project.scene.entities[polygon].style).toMatchObject({fill:true,hatch:{angle:45,spacing:3}})
+    await nextTick()
+    expect(canvas.querySelector('pattern[patternTransform="rotate(45)"]')).not.toBeNull()
+    expect(canvas.querySelector(`[data-path-id="${polygon}"]`)?.getAttribute('style')).toContain('url(')
+  })
+
+  it('ajusta la tangente de un vértice y deshace el cambio de la curva',async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    const id=editor.addClosedCurve([[-25,-10],[25,-10],[0,30]])!
+    editor.setSelection(id)
+    await nextTick()
+    const canvas=host.querySelector('.drawing-canvas')!
+    expect(canvas.querySelectorAll('.spline-guide')).toHaveLength(3)
+    const path=canvas.querySelector(`[data-path-id="${id}"]`)!
+    const initial=path.getAttribute('d')
+    canvas.querySelector('[data-curve-grip="tangent-0"]')!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+    await nextTick()
+    expect(path.getAttribute('d')).not.toBe(initial)
+    expect(editor.project.operations.at(-1)?.params?.handles).toMatchObject([[expect.any(Number),expect.any(Number)],null,null])
+    editor.undo()
+    await nextTick()
+    expect(path.getAttribute('d')).toBe(initial)
   })
 })

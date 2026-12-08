@@ -1,7 +1,7 @@
 import { getExerciseSolutionState, type Exercise } from './exercise'
 import { circularArc, clipStraightEntity, type GeometryBounds } from './geometry'
 import { polygonPath, polygonVertices } from './polygon'
-import { getCircleRadius, segmentLabelMaps, type Coordinates, type Entity, type Project } from './project'
+import { getCircleRadius, linearAnnotation, segmentLabelMaps, type Coordinates, type Entity, type Project } from './project'
 import { drawingBounds, initialCamera } from './viewport'
 import { conicPath, sampleConic } from './conic'
 import { sampleSpiral } from './spiral'
@@ -11,7 +11,7 @@ import { planeTrace, resolvePlane } from './dihedral-plane'
 import { isometricDrawing, orthographicDrawing, solidSurface, type Cell, type Section } from './solid'
 import { resolveTechnical, technicalProjections, linePath as technicalPath } from './technical-scene'
 
-export type PrintStroke = { path: string; tone?: 'guide' | 'axis' | 'point'; dash?: string; width?: number; fill?: string; opacity?: number; color?: string }
+export type PrintStroke = { path: string; tone?: 'guide' | 'axis' | 'point'; dash?: string; width?: number; fill?: string; opacity?: number; color?: string; hatch?: { angle:number; spacing:number } }
 export type PrintLabel = { at: Coordinates; text: string; side?: 'left' | 'middle'; rotate?: number }
 export type PrintDrawing = { bounds: GeometryBounds; strokes: PrintStroke[]; labels: PrintLabel[]; title?: string }
 type View = NonNullable<Exercise['statement']['views']>[number]
@@ -102,6 +102,11 @@ function frameFor(project:Project, profile:boolean):GeometryBounds {
 export function projectSheet(project: Project, commonBounds: GeometryBounds, profile:boolean, scale:number):PrintDrawing {
   const b=commonBounds, strokes: PrintStroke[]=[], labels: PrintLabel[]=[]
   const endLabels=segmentLabelMaps(project.scene.entities)
+  const annotations = new Map(Object.entries(project.scene.entities).flatMap(([id, entity]) => {
+    const annotation = entity.visible !== false && linearAnnotation(entity, project.scene.entities, endLabels)
+    return annotation ? [[id,annotation] as const] : []
+  }))
+  const managedLabels = new Set([...annotations.values()].flatMap(annotation => annotation.managedIds))
   const point=(id:string)=>{
     const e=project.scene.entities[id]
     return e?.type==='point'&&e.available!==false?e.at:undefined
@@ -110,7 +115,7 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
     const style=e.style
     strokes.push({path,tone:e.role==='aux'?'guide':undefined,dash:style?.dash==='dashed'?'2 1.15':style?.dash==='dash-dot'?'4 1 .6 1':undefined,
       fill:filled&&style?.fill?style.fillColor??'#e4e6e5':undefined,width:style?.widthMm??(style?.weight==='thick'?.5:undefined),
-      opacity:style?.opacity,color:style?.color})
+      opacity:style?.opacity,color:style?.color,hatch:filled&&style?.fill?style.hatch:undefined})
   }
   function mark(at: Coordinates,text:string) {
     strokes.push({path:circle(at,scale*.54),tone:'point'})
@@ -127,10 +132,10 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
     if(setup.axes?.labels!==false) labels.push({at:[1.4*scale,-b.maxY+3.5*scale],text:'y'})
   }
   if(profile) strokes.push(line([profileOrigin,-b.maxY],[profileOrigin,-b.minY],'axis'))
-  for(const e of Object.values(project.scene.entities)) {
+  for(const [id,e] of Object.entries(project.scene.entities)) {
     if(e.visible===false) continue
     if(e.type==='point') {
-      if(e.available!==false&&(e.label||e.showPoint||e.role==='data')) mark(p(e.at),e.label)
+      if(e.available!==false&&(e.label||e.showPoint||e.role==='data')) mark(p(e.at),managedLabels.has(id)?'':e.label)
     } else if(e.type==='label') {
       labels.push({at:p(e.at),text:e.text})
     } else if(e.type==='d-point') {
@@ -149,12 +154,12 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
         if(!segment) continue
         const [a,z]=segment.map(p)
         strokes.push({...line(a,z,'guide'),dash:'4 1 .6 1'})
-        labels.push({at:[a[0]*.35+z[0]*.65,a[1]*.35+z[1]*.65-scale],text:(type==='elevation'?'v':type==='plan'?'h':'p')+(e.label??'α')})
+        if(e.label!=='') labels.push({at:[a[0]*.35+z[0]*.65,a[1]*.35+z[1]*.65-scale],text:(type==='elevation'?'v':type==='plan'?'h':'p')+(e.label??'α')})
       }
     } else if(e.type==='polygon') {
       stroke(polygonPath(polygonVertices(e.polygon).map(p)),e,true)
     } else if(e.type==='conic'||e.type==='spiral'||e.type==='closed-curve') {
-      const path=e.type==='closed-curve'?closedCurvePath(e.vertices.map(p)):e.type==='conic'
+      const path=e.type==='closed-curve'?closedCurvePath(e.vertices.map(p),e.handles?.map(handle=>handle?p(handle):null)):e.type==='conic'
         ?conicPath(sampleConic(e.curve).map(branch=>branch.map(p)),e.curve.kind==='ellipse'):conicPath([sampleSpiral(e.curve).map(p)],false)
       stroke(path,e,e.type==='closed-curve'||(e.type==='conic'&&e.curve.kind==='ellipse'))
     } else if(e.type==='technical') {
@@ -185,9 +190,10 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
         if(!segment) continue
         const [u,v]=segment.map(p)
         stroke(linePath(u,v),e)
-        if(e.type==='segment'&&e.marks){
-          const names=endLabels[e.marks.labelMode??'legacy']
-          dimensions(u,v,e.marks,scale,labels,strokes,[names[e.from],names[e.to]])
+        const annotation=annotations.get(id)
+        if(annotation?.displayed){
+          const [start,end]=annotation.ends.map(p)
+          dimensions(start,end,annotation.marks,scale,labels,strokes,annotation.labels)
         }
       }
     }

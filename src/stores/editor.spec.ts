@@ -28,6 +28,23 @@ describe('editor store', () => {
     vi.unstubAllGlobals()
   })
 
+  it('conserva los puntos compartidos y retira los auxiliares al borrar su última figura', () => {
+    const editor = useEditorStore()
+    const radiusPoint = editor.addPoint([20,0])
+    const circle = editor.drawCircle({ at:[0,0] },20,'none',radiusPoint)!
+    const center = editor.circles[0][1].center
+    const segment = editor.drawBetween('segment',{ at:[0,0],id:center },{ at:[0,30] },'none',{labelMode:'none'})!
+    const end = editor.segments[0][1].to
+    editor.deleteEntity(circle)
+    expect(editor.project.scene.entities[center]).toBeDefined()
+    expect(editor.project.scene.entities[radiusPoint]).toBeDefined()
+    editor.deleteEntity(segment)
+    expect(Object.keys(editor.project.scene.entities)).toEqual([radiusPoint])
+    editor.undo()
+    expect(editor.project.scene.entities[end]?.constructionAnchor).toBe(true)
+    expect(editor.segments).toHaveLength(1)
+  })
+
   it('records point and segment operations and supports undo and redo', () => {
     const editor = useEditorStore()
     const start = editor.addPoint([0, 0])

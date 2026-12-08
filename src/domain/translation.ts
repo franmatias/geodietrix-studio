@@ -39,7 +39,8 @@ export function translatedProject(project: Project, id: string, delta: Coordinat
     changes.set(id,{entity:{...entity,polygon},params:{polygon}})
   } else if (entity.type === 'closed-curve') {
     const vertices = entity.vertices.map(shift)
-    changes.set(id, { entity: { ...entity, vertices }, params: { vertices } })
+    const handles = entity.handles?.map(handle => handle ? shift(handle) : null)
+    changes.set(id, { entity: { ...entity, vertices, handles }, params: { vertices, handles } })
   } else if (entity.type === 'conic') {
     const curve = { ...entity.curve, origin: shift(entity.curve.origin), angle:(entity.curve.angle??0)+angle }
     changes.set(id, { entity: { ...entity, curve }, params: curve })

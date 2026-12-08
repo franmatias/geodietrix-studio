@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
+import HatchDefinitions from '../components/HatchDefinitions.vue'
+import ObjectSnapMarker from '../components/ObjectSnapMarker.vue'
+import { angleReferenceAt, objectSnap, type AngleReference, type ObjectSnap } from '../domain/object-snap'
+import { guideShapes, smartAlignment, trackObjectSnaps, type SmartGuide, type TrackingMode } from '../domain/smart-guides'
 import TechnicalTools from '../components/TechnicalTools.vue'
 import TechnicalGeometry from '../components/TechnicalGeometry.vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { FREE_DRAFT_ID, useEditorStore, type Tool } from '../stores/editor'
+import { FREE_DRAFT_ID, useEditorStore, type DrawingAnchor, type Tool } from '../stores/editor'
 import { circularArc, clipStraightEntity, midpoint } from '../domain/geometry'
 import { getExerciseSolutionState } from '../domain/exercise'
 import { evaluateGeometryCheck } from '../domain/geometry-checks'
@@ -20,9 +24,9 @@ import { locateOperation, playbackDelta, solutionTimeline } from '../domain/time
 import { operationLabels as operationNames, readOperationAnimation, recordExercise, type ExerciseNotes, type OperationNotes } from '../domain/recording'
 import { readSnapshots } from '../domain/exercise-snapshots'
 import { displayLength, usePreference, useReducedMotion, useStudioSettings } from '../preferences'
-import { strokePaint, toneColor, type DrawingRole, type LineStyle } from '../domain/line-style'
+import { hatchIdFor, strokePaint, toneColor, type DrawingRole, type LineStyle } from '../domain/line-style'
 import { closedCurvePath, constrainCurvePoint, containsPoint, directionIsLine, directedUnit, enclosesArea, fineCoordinates,
-  endpointHasLabel, isDirectionMode, sampleClosedCurve, segmentMetrics, snappedCurveAngle, type DirectionMode, type LabelMode, type SegmentMarks } from '../domain/annotations'
+  isDirectionMode, sampleClosedCurve, segmentMetrics, snappedCurveAngle, type DirectionMode, type LabelMode, type SegmentMarks } from '../domain/annotations'
 import { movablePoints, translatedProject } from '../domain/translation'
 import { dihedralQuadrant, moveProjection, profileOrigin, projectDihedralPoint, type Projection } from '../domain/dihedral'
 import { usePlayerStore } from '../stores/player'
@@ -38,7 +42,7 @@ import AppliedTechnicalSheet from '../components/AppliedTechnicalSheet.vue'
 import PrintableExerciseSheet from '../components/PrintableExerciseSheet.vue'
 import {
   getCircleRadius,
-  segmentLabelMaps,
+  linearAnnotation, segmentLabelMaps,
   isStroke,
   type CircleEntity,
   type Coordinates,
@@ -334,19 +338,59 @@ const arcDirection=ref<'after'|'before'|'both'>('after')
 const fixedLength=ref(0)
 const lockBearing=ref(false)
 const bearingDegrees=ref(0)
+const segmentTool = computed(() => editor.tool==='segment'||editor.tool==='angle-segment')
+const linearTool = computed(() => segmentTool.value || editor.tool === 'line' || editor.tool === 'ray' || isDirectionMode(editor.tool))
+const usesLabelMode = computed(() => linearTool.value ||
+  ['point','d-point','d-plane','midpoint','intersect','circle','arc'].includes(editor.tool) ||
+  (editor.tool === 'measure' && !dihedral.value))
 const removeFill=ref(false)
+const hatchPrefix = useId()
+const fillMode = ref<'solid'|'hatch'>('solid')
+const hatchAngle = ref(45)
+const hatchSpacing = ref(3)
+const objectReferences = usePreference('object-references','on',(value):value is 'on'|'off'=>value==='on'||value==='off')
+const activeSnap = ref<ObjectSnap|null>(null)
+const smartGuides = usePreference('smart-guides', 'on', (value): value is 'on' | 'off' => value === 'on' || value === 'off')
+const trackingMode = usePreference('object-snap-tracking', 'orthogonal', (value): value is TrackingMode =>
+  value === 'off' || value === 'orthogonal' || value === 'polar')
+const activeGuides = ref<SmartGuide[]>([])
+const trackingAnchors = ref<Coordinates[]>([])
+const alignmentShapes = computed(() => guideShapes(editor.project))
+let pendingAnchor: ObjectSnap | null = null
+let trackingTimer: ReturnType<typeof setTimeout> | undefined
+
+function cancelPendingAnchor() {
+  clearTimeout(trackingTimer)
+  pendingAnchor = null
+}
+function clearGuides() {
+  cancelPendingAnchor()
+  trackingAnchors.value = []
+  activeGuides.value = []
+}
+function leaveDrawing() {
+  cancelPendingAnchor()
+  activeSnap.value = null
+  activeGuides.value = []
+  hoverAngleReference.value = null
+  hudTarget.value = null
+}
+watch([trackingMode, objectReferences], clearGuides)
+watch(smartGuides, () => { activeGuides.value = [] })
+const hudTarget = ref<string|null>(null)
+const hudPinned = ref<string|null>(null)
 const eraseWithDependencies=ref(true)
 function sizedEndpoint(from:Coordinates,toward:Coordinates):Coordinates{
   const dx=toward[0]-from[0],dy=toward[1]-from[1]
-  const length=editor.tool==='segment'&&Number.isFinite(fixedLength.value)&&fixedLength.value>0?fixedLength.value:Math.hypot(dx,dy)
+  const length=segmentTool.value&&Number.isFinite(fixedLength.value)&&fixedLength.value>0?fixedLength.value:Math.hypot(dx,dy)
   const bearing=lockBearing.value&&Number.isFinite(bearingDegrees.value)?bearingDegrees.value*Math.PI/180:Math.atan2(dy,dx)
   return [from[0]+length*Math.cos(bearing),from[1]+length*Math.sin(bearing)]
 }
+const planarStart = ref<DrawingAnchor | null>(null)
 const exactLinearEnd=computed(()=>{
-  const id=editor.segmentStartId
   const tool=editor.tool
   const requested=(tool==='segment'&&fixedLength.value>0)||lockBearing.value
-  return id && requested && ['segment','line','ray'].includes(tool) ? pointPosition(id) : null
+  return requested && ['segment','line','ray'].includes(tool) ? planarStart.value?.at ?? null : null
 })
 function stopFold() { cancelAnimationFrame(foldFrame) }
 const selectedFold = computed(() => {
@@ -511,6 +555,12 @@ let keyboardActivation = false
 function operateCanvasWithKeyboard(event: KeyboardEvent) {
   const surface = canvas.value
   if (!surface || event.target !== surface || settings.keyboard.value === 'off' || event.ctrlKey || event.metaKey) return
+  if (event.key === 'Enter' && polarOrigin.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    confirmPolar()
+    return
+  }
   const direction: Record<string, Coordinates> = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,1], ArrowDown: [0,-1] }
   const delta = direction[event.key]
   if (!delta && event.key !== 'Enter') return
@@ -563,7 +613,37 @@ const directionReference = ref<LinearEntity | null>(null)
 const directionOrigin = ref<{ at: Coordinates; id?: string } | null>(null)
 const measureStart = ref<Coordinates | null>(null)
 const measureEnd = ref<Coordinates | null>(null)
+const angleReference = ref<AngleReference | null>(null)
+const hoverAngleReference = ref<AngleReference | null>(null)
+const polarOrigin = ref<{ at: Coordinates; id?: string } | null>(null)
+const polarPointer = ref<Coordinates>([0,0])
+const polarShift = ref(false)
+const polarLength = ref('')
+const polarAngle = ref('')
+const polarLengthField = ref<HTMLInputElement>()
+const polarHudAnchor = ref<Coordinates | null>(null)
+const polarSnapPixels = 12
+function cancelPolar() {
+  angleReference.value=null
+  hoverAngleReference.value=null
+  polarOrigin.value=null
+  polarLength.value=''
+  polarAngle.value=''
+  polarShift.value=false
+  polarHudAnchor.value=null
+  activeSnap.value=null
+}
+watch(() => editor.project, () => {
+  cancelPolar()
+  planarStart.value = null
+})
 watch(() => editor.tool, () => {
+  cancelPolar()
+  planarStart.value = null
+  clearGuides()
+  activeSnap.value = null
+  hudTarget.value = null
+  hudPinned.value = null
   closedDraft.value = []
   polygonDraft.value = []
   directionReference.value = null
@@ -581,6 +661,134 @@ const isPlaying = ref(false)
 const frame = computed(() => viewport(drawingCamera.value, canvasSize.value))
 const unitPerPixel = computed(() => frame.value.scale)
 const visibleBounds = computed(() => frame.value.bounds)
+const angleCarrier = computed(() => {
+  const reference = angleReference.value ?? hoverAngleReference.value
+  if (!reference) return null
+  return editor.project.scene.entities[reference.id]?.type === 'line'
+    ? clipStraightEntity(reference.from, reference.to, visibleBounds.value, 'line')
+    : [reference.from, reference.to]
+})
+function aperture(pixels: number) {
+  const matrix = canvas.value?.getScreenCTM?.()
+  const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 0
+  return pixels * (scale ? 1 / scale : unitPerPixel.value)
+}
+function captureTrackingPoint(hit: ObjectSnap | null) {
+  if (!hit || hit.kind === 'edge' || trackingMode.value === 'off' || objectReferences.value !== 'on') {
+    cancelPendingAnchor()
+    return
+  }
+  const coincides = (at: Coordinates) => Math.hypot(at[0] - hit.at[0], at[1] - hit.at[1]) < 1e-8
+  if (pendingAnchor && coincides(pendingAnchor.at)) return
+  cancelPendingAnchor()
+  if (trackingAnchors.value.some(coincides)) return
+  pendingAnchor = hit
+  trackingTimer = setTimeout(() => {
+    trackingAnchors.value = [...trackingAnchors.value.slice(-1), hit.at]
+    pendingAnchor = null
+  }, 350)
+}
+function assistedTarget(raw: Coordinates, hit: ObjectSnap | null, moving?: { id: string; start: Coordinates }) {
+  activeGuides.value = []
+  if (hit && hit.kind !== 'edge') return hit.at
+  const tolerance = aperture(7)
+  if (objectReferences.value === 'on' && trackingAnchors.value.length) {
+    const tracking = trackObjectSnaps(trackingAnchors.value, raw, tolerance, trackingMode.value)
+    if (tracking.guides.length) {
+      activeGuides.value = tracking.guides
+      return tracking.at
+    }
+  }
+  if (smartGuides.value === 'on') {
+    const excluded = moving ? movablePoints(editor.project, moving.id) ?? [] : []
+    const alignment = smartAlignment(alignmentShapes.value, raw, tolerance, moving, excluded)
+    activeGuides.value = alignment.guides
+    if (alignment.guides.length) return alignment.at
+  }
+  return hit?.at ?? null
+}
+const polarDraft = computed(() => {
+  const reference=angleReference.value
+  const origin=polarOrigin.value?.at
+  if(!reference||!origin)return null
+  const dx=polarPointer.value[0]-origin[0], dy=polarPointer.value[1]-origin[1]
+  const bearing=Math.hypot(dx,dy)>1e-8 ? (Math.atan2(dy,dx)-reference.bearing)*180/Math.PI : 0
+  const cursorAngle=polarShift.value?Math.round(bearing/15)*15:bearing
+  const length=polarLength.value===''?Math.hypot(dx,dy):Number(polarLength.value)
+  const typedAngle=polarAngle.value===''?cursorAngle:Number(polarAngle.value)
+  if(!Number.isFinite(length)||length<0||!Number.isFinite(typedAngle))return null
+  const wrapped=((typedAngle%360)+360)%360
+  const angle=360-wrapped<1e-8?0:wrapped
+  const radians=reference.bearing+angle*Math.PI/180
+  const end:Coordinates=[origin[0]+length*Math.cos(radians),origin[1]+length*Math.sin(radians)]
+  const radius=18*unitPerPixel.value
+  const [cos,sin]=[Math.cos(reference.bearing),Math.sin(reference.bearing)]
+  const baseline: Coordinates = [origin[0]+44*unitPerPixel.value*cos, origin[1]+44*unitPerPixel.value*sin]
+  const arc=angle>1e-8?`M${origin[0]+radius*cos} ${origin[1]+radius*sin}A${radius} ${radius} 0 ${Number(angle>180)} 1 ${origin[0]+radius*Math.cos(radians)} ${origin[1]+radius*Math.sin(radians)}`:null
+  const middle = reference.bearing+angle*Math.PI/360
+  const label: Coordinates = [origin[0]+28*unitPerPixel.value*Math.cos(middle), origin[1]+28*unitPerPixel.value*Math.sin(middle)]
+  return {origin,end,length,angle,arc,baseline,label,bearingDegrees:reference.bearing*180/Math.PI}
+})
+const polarHudPosition = computed(() => {
+  const {minX,maxY}=visibleBounds.value
+  const scale=unitPerPixel.value
+  const [x,y]=polarHudAnchor.value??polarPointer.value
+  const cursorX=(x-minX)/scale, cursorY=(maxY-y)/scale
+  const {width,height}=canvasSize.value
+  return {
+    left: `${Math.max(4,cursorX+175<=width?cursorX+13:cursorX-175)}px`,
+    top: `${Math.max(4,cursorY+48<=height?cursorY+13:cursorY-48)}px`,
+  }
+})
+function polarReferenceAt(at:Coordinates, bypass:boolean) {
+  return angleReferenceAt(editor.project, at, aperture(polarSnapPixels), !bypass && objectReferences.value==='on')
+}
+function confirmPolar() {
+  const origin=polarOrigin.value, draft=polarDraft.value
+  if(!origin||!draft||draft.length<1e-8)return
+  const id=editor.drawPolarSegment(origin,draft.end,newSegmentMarks.value)
+  if(id) {
+    cancelPolar()
+    activeGuides.value = []
+    editor.setSelection(null)
+  }
+}
+function polarClick(at:Coordinates,event:PointerEvent) {
+  polarShift.value=event.shiftKey
+  if(polarOrigin.value){
+    polarPointer.value=polarTarget(at,event.altKey)
+    confirmPolar()
+    return
+  }
+  if (angleReference.value) {
+    const origin = polarTarget(at,event.altKey)
+    polarOrigin.value = { at: origin, id: activeSnap.value?.id }
+    polarPointer.value = origin
+    activeSnap.value = null
+    activeGuides.value = []
+    return
+  }
+  const reference = polarReferenceAt(at,event.altKey)
+  if (!reference) {
+    toolMessage.value = 'Acércate a una recta o a un segmento existente y haz clic para usarlo como referencia.'
+    return
+  }
+  toolMessage.value = ''
+  angleReference.value=reference
+  hoverAngleReference.value=null
+  activeSnap.value=null
+}
+function polarTarget(at: Coordinates, bypass: boolean, hover = false) {
+  const hit = !bypass && objectReferences.value === 'on' ? objectSnap(editor.project, at, aperture(8), polarOrigin.value?.at, smartGuides.value === 'on') : null
+  if (hover) captureTrackingPoint(hit)
+  activeSnap.value=hit
+  const target = bypass ? at : assistedTarget(at,hit) ?? at
+  if (hit && target !== hit.at) activeSnap.value = null
+  return target
+}
+function releasePolarShift(event:KeyboardEvent) {
+  if(event.key==='Shift')polarShift.value=false
+}
 const viewBox = computed(() => frame.value.viewBox)
 const pointCount = computed(() => editor.points.length)
 const segmentCount = computed(() => editor.segments.length)
@@ -801,22 +1009,35 @@ function changeGridStep(event: Event) {
   if (grid && Number.isFinite(step) && input.validity.valid) editor.setGrid({ ...grid, step })
   else input.value = String(grid?.step ?? 10)
 }
-function drawingTarget(raw: Coordinates, event: CurveModifiers) {
+function drawingTarget(raw: Coordinates, event: CurveModifiers, hover = false) {
+  activeSnap.value = null
+  activeGuides.value = []
+  if (hover && (event.altKey || (drawingCurve.value && (event.ctrlKey || event.shiftKey)))) cancelPendingAnchor()
   if (event.altKey) return { world: raw, existing: null }
-  const existing = nearestPoint(raw)
   if (drawingCurve.value && (event.ctrlKey || event.shiftKey)) {
-    const anchorId = editor.tool === 'arc' ? arcDraft.value[0] : editor.tool === 'circle' ? editor.segmentStartId : null
-    const anchor = anchorId ? pointPosition(anchorId) : editor.tool === 'closed-curve' ? closedDraft.value.at(-1) : null
+    const anchor = editor.tool === 'arc' ? arcDraft.value[0]?.at
+      : editor.tool === 'circle' ? planarStart.value?.at : editor.tool === 'closed-curve' ? closedDraft.value.at(-1) : null
     if (event.shiftKey && anchor) {
-      const start = editor.tool === 'arc' && arcDraft.value[1] ? pointPosition(arcDraft.value[1]) : null
+      const start = editor.tool === 'arc' ? arcDraft.value[1]?.at : null
       const angle = start ? Math.atan2(start[1] - anchor[1], start[0] - anchor[0]) : 0
       return { world: constrainCurvePoint(anchor, raw, event.ctrlKey, angle), existing: null }
     }
     if (event.ctrlKey) return { world: fineCoordinates(raw), existing: null }
   }
-  const start = editor.segmentStartId && pointPosition(editor.segmentStartId)
+  const anchor = planarStart.value?.at ??
+    (editor.tool==='arc' ? arcDraft.value[0]?.at : editor.tool==='measure'&&!measureEnd.value?measureStart.value:null)
+  const assist = !dihedral.value && !['move','erase','fill','pan'].includes(editor.tool)
+  const hit = assist && objectReferences.value==='on'
+    ? objectSnap(editor.project,raw,aperture(8),anchor,smartGuides.value === 'on') : null
+  if (hover) captureTrackingPoint(hit)
+  activeSnap.value = hit
+  const existing = hit?.id ? [hit.id,editor.project.scene.entities[hit.id]] as [string,PointEntity] : hit ? null : nearestPoint(raw)
+  const start = planarStart.value?.at
   if (!start || !isometricGrid.value || (!lockIsometric.value && !event.shiftKey) ||
-    !['segment', 'line', 'ray'].includes(editor.tool)) return { world: existing?.[1].at ?? snap(raw), existing }
+    !['segment', 'line', 'ray'].includes(editor.tool)) {
+    const assisted = assist && !existing ? assistedTarget(raw,hit) : null
+    return { world: existing?.[1].at ?? assisted ?? snap(raw), existing }
+  }
   const grid = editor.project.canvas.grid!
   const vertical = grid.orientation === 'vertical'
   const target = existing?.[1].at ?? raw
@@ -902,6 +1123,7 @@ function nearestLinear(point: Coordinates, onlySegments = false): [string, Linea
   return nearest
 }
 function chooseTool(tool: Tool) {
+  planarStart.value = null
   onPointerCancel()
   if(tool!=='select'&&tool!=='move')editor.setSelection(null)
   editor.setTool(tool)
@@ -1005,8 +1227,9 @@ function finishDirectedStroke(tool: DirectionMode, cursor = rawPointer.value) {
     toolMessage.value = 'Aleja el cursor en la dirección del segmento antes de terminar.'
     return
   }
-  const origin = draft.id ?? editor.addPoint(draft.at, false)
-  const id = editor.addDirectedStroke(tool, reference.from, reference.to, origin, geometry.length,directionIsLine(tool)?undefined:newSegmentMarks.value)
+  const {ids:[origin],project} = editor.stageDrawingPoints([draft],'none',false)
+  const marks = directionIsLine(tool) ? { labelMode: labelMode.value } : newSegmentMarks.value
+  const id = editor.addDirectedStroke(tool, reference.from, reference.to, origin, geometry.length, marks, project)
   if (!id) { toolMessage.value = 'Elige una referencia válida para el segmento.'; return }
   editor.setSelection(id)
   editor.setTool('select')
@@ -1048,13 +1271,13 @@ function setMeasurement(){
 }
 function markMeasurement(){
   setMeasurement()
-  if(measureEnd.value)editor.setSelection(dihedral.value ? editor.addLabel('×',measureEnd.value) : editor.addPoint(measureEnd.value))
+  if(measureEnd.value)editor.setSelection(dihedral.value ? editor.addLabel('×',measureEnd.value) : editor.addPoint(measureEnd.value,labelMode.value))
 }
 const helperMetrics = computed(() => {
   if (editor.tool === 'measure' && measureStart.value && measureTarget.value) return segmentMetrics(measureStart.value, measureTarget.value)
   if (directionPreview.value && editor.tool !== 'parallel-line' && editor.tool !== 'perpendicular-line') return segmentMetrics(directionPreview.value.origin, directionPreview.value.end)
-  if (editor.segmentStartId && (editor.tool === 'segment' || editor.tool === 'line' || editor.tool === 'ray')) {
-    const start = pointPosition(editor.segmentStartId)
+  if (planarStart.value && (segmentTool.value || editor.tool === 'line' || editor.tool === 'ray')) {
+    const start = planarStart.value.at
     if (start) return segmentMetrics(start, pointer.value)
   }
   const item = selectedLinear.value
@@ -1062,12 +1285,64 @@ const helperMetrics = computed(() => {
   return a && b ? segmentMetrics(a, b) : null
 })
 const formatHelper = new Intl.NumberFormat('es', { maximumFractionDigits: 2 })
+function hudHit(at:Coordinates, target:Element) {
+  const marker = target.closest?.('[data-path-id],[data-projection-id]')
+  const id = marker?.getAttribute('data-path-id') ?? marker?.getAttribute('data-projection-id')
+  if(id)return id
+  const tolerance=9*unitPerPixel.value
+  const arc=arcPaths.value.find(({arc,center})=>{
+    const dx=at[0]-center[0],dy=at[1]-center[1]
+    const turn=2*Math.PI
+    const delta=Math.sign(arc.sweep)*(Math.atan2(dy,dx)-arc.angle)
+    const offset=((delta%turn)+turn)%turn
+    return Math.hypot(at[0]-arc.start[0],at[1]-arc.start[1])<=tolerance
+      || Math.hypot(at[0]-arc.end[0],at[1]-arc.end[1])<=tolerance
+      || (offset<=Math.abs(arc.sweep)&&Math.abs(Math.hypot(dx,dy)-arc.radius)<=tolerance)
+  })
+  return arc?.id ?? nearestLinear(at)?.[0] ?? nearestCircle(at)?.[0] ?? nearestPoint(at)?.[0] ?? null
+}
+const hud = computed(() => {
+  if(editor.tool!=='measurement-hud') return null
+  const id=hudPinned.value??hudTarget.value
+  const entity=id&&editor.project.scene.entities[id]
+  if(!entity)return null
+  const measure=(value:number)=>`${formatHelper.format(displayLength(value,units.value))} ${units.value}`
+  const angle=(value:number)=>`${formatHelper.format(value)}°`
+  if(entity.type==='segment'||entity.type==='line'||entity.type==='ray'){
+    const ends=linearEndpoints(entity)
+    if(ends){
+      const {length,angle:direction}=segmentMetrics(...ends)
+      return `${entity.type==='segment'?'Longitud':'Distancia entre referencias'} ${measure(length)} · Ángulo ${angle(direction??0)}`
+    }
+  }
+  if(entity.type==='circle'){
+    const radius=getCircleRadius(editor.project,entity)
+    if(radius!==null)return `Radio ${measure(radius)} · Diámetro ${measure(2*radius)}`
+  }
+  if(entity.type==='arc'){
+    const center=pointPosition(entity.center),start=pointPosition(entity.from),end=pointPosition(entity.to)
+    const arc=center&&start&&end&&circularArc(center,start,end,entity.ccw,entity.arc)
+    if(arc)return `Radio ${measure(arc.radius)} · Arco ${measure(arc.radius*Math.abs(arc.sweep))} · ${angle(Math.abs(arc.sweep)*180/Math.PI)}`
+  }
+  if(entity.type==='point')return `X ${measure(entity.at[0])} · Y ${measure(entity.at[1])}`
+  if(entity.type==='d-point')return `X ${measure(entity.coords[0])} · Y ${measure(entity.coords[1])} · Z ${measure(entity.coords[2])}`
+  if(entity.type==='conic'&&entity.curve.kind==='ellipse')return `Semiejes ${measure(entity.curve.a)} × ${measure(entity.curve.b)}`
+  if(entity.type==='polygon'){
+    const vertices=polygonVertices(entity.polygon)
+    const perimeter=vertices.reduce((sum,[x,y],i)=>{
+      const [a,b]=vertices[(i+1)%vertices.length]
+      return sum+Math.hypot(a-x,b-y)
+    },0)
+    return `${vertices.length} lados · Perímetro ${measure(perimeter)}`
+  }
+  return null
+})
 function fillTarget(at: Coordinates, preferred?: string | null) {
   if (preferred && fillable(editor.project.scene.entities[preferred])) return preferred
   for (const [id, entity] of Object.entries(previewEntities.value).reverse()) {
     if (entity.visible === false || !editor.canDeleteEntity(id)) continue
     if (entity.type === 'polygon' && containsPoint(polygonVertices(entity.polygon), at)) return id
-    if (entity.type === 'closed-curve' && containsPoint(sampleClosedCurve(entity.vertices), at)) return id
+    if (entity.type === 'closed-curve' && containsPoint(sampleClosedCurve(entity.vertices,entity.handles), at)) return id
     if (entity.type === 'circle') {
       const center = circleCenter(entity)
       const radius = circleRadius(entity)
@@ -1090,27 +1365,54 @@ function startObjectDrag(id: string, origin: Coordinates, pointerId: number) {
 
 const linearPreview = computed(() => {
   const type = editor.tool
-  const start = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  const start = planarStart.value?.at
   if ((type !== 'line' && type !== 'ray') || !start) return null
   return clipStraightEntity(start, pointer.value, visibleBounds.value, type)
 })
+const guideMeasurement = computed(() => {
+  if (smartGuides.value !== 'on' || !['segment', 'line', 'ray'].includes(editor.tool)) return null
+  const start = planarStart.value?.at
+  if (!start) return null
+  const { length, angle } = segmentMetrics(start, pointer.value)
+  return angle === null ? null : `${guideLength(length)} · ${formatHelper.format(angle)}°`
+})
+function guideLength(mm: number) {
+  return `${formatHelper.format(displayLength(mm, units.value))} ${units.value}`
+}
 const midpointPreview = computed(() => {
-  const start = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  const start = planarStart.value?.at
   if (editor.tool !== 'midpoint' || !start) return null
   return midpoint(start, pointer.value)
 })
 const intersectionInput = ref<string | null>(null)
 const intersectionPair = ref<[string, string] | null>(null)
 const toolMessage = ref('')
-const arcDraft = ref<string[]>([])
-const arcCounterclockwise = ref(true)
-const arcSettings=computed(()=>({radius:radiusOverride.value||undefined,degrees:arcDegrees.value||undefined,direction:arcDirection.value}))
-function createSizedCircle(id:string,radius:number){
-  const at=pointPosition(id)
-  if(isoCircle.value&&isometricGrid.value&&at&&radius>0){
-    return editor.addConic({kind:'ellipse',origin:at,a:radius,b:radius/Math.sqrt(3),angle:Math.PI/6})
+const arcDraft = ref<{ at: Coordinates; id?: string }[]>([])
+const arcSense = ref<'auto'|'ccw'|'cw'>('auto')
+const arcMotion = ref({ angle: 0, sweep: 0 })
+const arcAngle = (center: Coordinates, at: Coordinates) => Math.atan2(at[1]-center[1], at[0]-center[0])
+const arcStartReference = computed(() => {
+  const [center,start]=arcDraft.value
+  const radius=radiusOverride.value
+  if(!start||!(radius>0))return start
+  if(Math.abs(Math.hypot(start.at[0]-center.at[0],start.at[1]-center.at[1])-radius)<1e-8)return start
+  const angle=arcAngle(center.at,start.at)
+  return {at:[center.at[0]+radius*Math.cos(angle),center.at[1]+radius*Math.sin(angle)] as Coordinates}
+})
+function trackArc(at: Coordinates) {
+  const [center, start] = arcDraft.value
+  if (!start || Math.hypot(at[0]-center.at[0],at[1]-center.at[1]) < 1e-8) return
+  const angle = arcAngle(center.at, at)
+  const delta = angle - arcMotion.value.angle
+  const limit = 2*Math.PI - 1e-5
+  arcMotion.value = { angle, sweep: Math.max(-limit, Math.min(limit,
+    arcMotion.value.sweep + Math.atan2(Math.sin(delta), Math.cos(delta)))) }
+}
+function createSizedCircle(center:DrawingAnchor,radius:number,through?:string){
+  if(isoCircle.value&&isometricGrid.value&&radius>0){
+    return editor.addConic({kind:'ellipse',origin:center.at,a:radius,b:radius/Math.sqrt(3),angle:Math.PI/6})
   }
-  return editor.addCircleWithRadius(id,radius)
+  return editor.drawCircle(center,radius,labelMode.value,through)
 }
 watch(() => editor.tool, cancelIntersection)
 function cancelIntersection() {
@@ -1120,32 +1422,43 @@ function cancelIntersection() {
   arcDraft.value = []
 }
 function chooseArcPoint(world: Coordinates, existingId?: string) {
-  const [centerId, startId] = arcDraft.value
-  const center = centerId ? pointPosition(centerId) : null
-  const start = startId ? pointPosition(startId) : null
-  if (!center) {
-    arcDraft.value = [existingId ?? editor.addPoint(world,labelMode.value)]
-    return
-  }
+  const [center, start] = arcDraft.value
+  if (!center) { arcDraft.value = [{ at: world, id: existingId }]; return }
   if (!start) {
-    if (Math.hypot(center[0] - world[0], center[1] - world[1]) > 1e-9) {
-      const direction=existingId??editor.addPoint(world,labelMode.value)
-      if(arcDegrees.value){
-        editor.setSelection(editor.addArc(centerId,direction,direction,arcCounterclockwise.value,arcSettings.value))
-        arcDraft.value=[]
-      }else arcDraft.value=[centerId,direction]
-    }
+    const radius = Math.hypot(world[0]-center.at[0], world[1]-center.at[1])
+    if (radius < 1e-8) return
+    const angle = arcAngle(center.at, world)
+    const fixed = radiusOverride.value > 0 ? radiusOverride.value : radius
+    const at: Coordinates = [center.at[0]+fixed*Math.cos(angle), center.at[1]+fixed*Math.sin(angle)]
+    arcDraft.value = [center, { at, id: fixed === radius ? existingId : undefined }]
+    arcMotion.value = { angle, sweep: 0 }
     return
   }
-  if (!circularArc(center, start, world, arcCounterclockwise.value,arcSettings.value)) return
-  const endId = existingId ?? editor.addPoint(world,labelMode.value)
-  editor.setSelection(editor.addArc(centerId, startId, endId, arcCounterclockwise.value,arcSettings.value))
+  trackArc(world)
+  const result = pendingArc.value
+  if (!result) return
+  const end = existingId && Math.hypot(world[0]-result.curve.end[0], world[1]-result.curve.end[1]) < 1e-7 ? existingId : undefined
+  editor.setSelection(editor.drawCompassArc([center,arcStartReference.value!,{at:result.curve.end,id:end}],result.ccw,result.settings,labelMode.value))
   arcDraft.value = []
 }
-const arcPreview = computed(() => {
-  if (editor.tool !== 'arc' || arcDraft.value.length !== 2) return null
-  const [center, start] = arcDraft.value.map(pointPosition)
-  return center && start ? circularArc(center, start, pointer.value, arcCounterclockwise.value,arcSettings.value)?.path : null
+const pendingArc = computed(() => {
+  const [center] = arcDraft.value
+  const start = arcStartReference.value
+  if (editor.tool !== 'arc' || !start) return null
+  const sweep = arcMotion.value.sweep
+  const ccw = arcSense.value === 'auto' ? sweep >= 0 : arcSense.value === 'ccw'
+  const automatic = arcSense.value === 'auto'
+  const degrees = arcDegrees.value > 0 ? Math.min(359.999,arcDegrees.value)
+    : automatic ? Math.abs(sweep)*180/Math.PI : undefined
+  if (degrees === 0) return null
+  const settings = { degrees, direction: arcDegrees.value > 0 ? arcDirection.value : 'after' as const }
+  const curve = circularArc(center.at, start.at, pointer.value, ccw, settings)
+  return curve && { curve, ccw, settings }
+})
+const arcRadiusPreview = computed(() => {
+  const [center,start] = arcDraft.value
+  return center && !start ? radiusOverride.value > 0 ? radiusOverride.value
+    : Math.hypot(pointer.value[0]-center.at[0],pointer.value[1]-center.at[1]) : 0
 })
 const choices = computed(() => {
   if (!intersectionPair.value) return []
@@ -1195,16 +1508,22 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
   if (event.button !== 0) return
   const raw = screenToWorld(event)
   rawPointer.value = raw
+  if (editor.tool==='angle-segment'&&!dihedral.value) { polarClick(raw,event); return }
   const target = event.target as Element
+  if (editor.tool==='measurement-hud') {
+    hudTarget.value=hudHit(raw,target)
+    hudPinned.value=hudPinned.value===hudTarget.value?null:hudTarget.value
+    return
+  }
   const pathId = target.closest?.('[data-path-id]')?.getAttribute('data-path-id')
   if (editor.tool === 'label') {
-    labelDraft.value=event.altKey?raw:snap(raw)
+    labelDraft.value=drawingTarget(raw,event).world
     if(labelText.value.trim()) submitInlineLabel()
     else void nextTick(()=>labelField.value?.focus())
     return
   }
   if (editor.tool === 'measure') {
-    const world = event.altKey ? raw : (dihedral.value ? snap(raw) : nearestPoint(raw)?.[1].at ?? snap(raw))
+    const world = dihedral.value ? (event.altKey ? raw : snap(raw)) : drawingTarget(raw,event).world
     if (!measureStart.value || measureEnd.value) {
       measureStart.value = world
       measureEnd.value = null
@@ -1245,7 +1564,7 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
         const [first, second] = planePoints.value
         if (!second) planePoints.value.push(pointId)
         else {
-          const plane = editor.addDihedralPlane([first, second, pointId])
+          const plane = editor.addDihedralPlane([first, second, pointId],labelMode.value)
           if (!plane) { planeStatus.value = 'Los tres puntos pertenecen a la misma recta. Selecciona otro punto.'; return }
           editor.setSelection(plane)
           editor.setTool('select')
@@ -1294,7 +1613,9 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     }
     const brush = editor.strokePaint
     const fillColor = brush.style?.color ?? toneColor[brush.style?.tone ?? brush.role]
-    editor.updatePresentation(id, { style: { ...entity.style, fill: !removeFill.value, fillColor:removeFill.value?undefined:fillColor } })
+    const hatch = !removeFill.value && fillMode.value === 'hatch'
+      ? { angle: Number(hatchAngle.value)||0, spacing: Math.max(.5,Math.min(100,Number(hatchSpacing.value)||3)) } : undefined
+    editor.updatePresentation(id, { style: { ...entity.style, fill: !removeFill.value, fillColor:removeFill.value?undefined:fillColor, hatch } })
     editor.setSelection(id)
     toolMessage.value = ''
     return
@@ -1340,6 +1661,7 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     return
   }
   if (editor.tool === 'arc') {
+    pointer.value = world
     chooseArcPoint(world, existing?.[0])
     return
   }
@@ -1355,29 +1677,25 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     editor.tool !== 'ray' &&
     editor.tool !== 'circle'
   ) return
+  const snapped = !activeSnap.value && !adjusted && !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
+  const hit = existing ?? snapped
+  const anchor: DrawingAnchor = { at: hit?.[1].at ?? world, id: hit?.[0] }
   if(editor.tool==='circle'&&radiusOverride.value>0){
-    const id=existing?.[0]??editor.addPoint(world,labelMode.value)
-    editor.setSelection(createSizedCircle(id,radiusOverride.value))
+    editor.setSelection(createSizedCircle(anchor,radiusOverride.value))
     return
   }
-
-  const snapped = !adjusted && !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
-  const pointId = existing?.[0] ?? snapped?.[0] ?? (editor.segmentStartId && pointPosition(editor.segmentStartId)?.every((value, i) => value === world[i])
-    ? editor.segmentStartId : editor.addPoint(world, editor.tool === 'segment' ? false : labelMode.value))
-  if (!editor.segmentStartId) {
-    editor.segmentStartId = pointId
-    editor.setSelection(pointId)
-  } else if (editor.segmentStartId !== pointId) {
-    if (editor.tool === 'circle' && isoCircle.value && isometricGrid.value) {
-      const a=pointPosition(editor.segmentStartId)!, b=pointPosition(pointId)!
-      createSizedCircle(editor.segmentStartId,Math.hypot(b[0]-a[0],b[1]-a[1]))
-    }else if (editor.tool === 'circle') editor.addCircle(editor.segmentStartId, pointId)
-    else if (editor.tool === 'midpoint') editor.addMidpoint(editor.segmentStartId, pointId,labelMode.value)
-    else if (editor.tool === 'line') editor.addLine(editor.segmentStartId, pointId)
-    else if (editor.tool === 'ray') editor.addRay(editor.segmentStartId, pointId)
-    else editor.addSegment(editor.segmentStartId, pointId,newSegmentMarks.value)
+  const start = planarStart.value
+  if (!start) {
+    planarStart.value = anchor
+    pointer.value = anchor.at
+    return
+  }
+  const id = editor.tool==='circle'
+    ? createSizedCircle(start,Math.hypot(anchor.at[0]-start.at[0],anchor.at[1]-start.at[1]),anchor.id)
+    : editor.drawBetween(editor.tool,start,anchor,labelMode.value,newSegmentMarks.value)
+  if (id) {
     editor.setSelection(null)
-    editor.segmentStartId = null
+    planarStart.value = null
   }
 }
 
@@ -1392,9 +1710,25 @@ function onPointerMove(event: PointerEvent) {
   if (drawingGestures.move(event)) return
   const world = screenToWorld(event)
   rawPointer.value = world
-  pointer.value = editor.tool === 'select' || editor.tool === 'pan' || editor.tool === 'intersect' || event.altKey
-    ? world : drawingTarget(world, event).world
+  activeGuides.value = []
+  if(editor.tool==='angle-segment'&&!panStart.value) {
+    if (angleReference.value) {
+      polarPointer.value=polarTarget(world,event.altKey,true)
+    } else {
+      hoverAngleReference.value=polarReferenceAt(world,event.altKey)
+      activeSnap.value=hoverAngleReference.value?.origin ?? null
+      captureTrackingPoint(event.altKey ? null : activeSnap.value)
+    }
+    polarShift.value=event.shiftKey
+    return
+  }
+  if(editor.tool==='measurement-hud') hudTarget.value=hudHit(world,event.target as Element)
+  if(event.altKey) activeSnap.value=null
+  pointer.value = panStart.value || ['select','pan','intersect','measurement-hud'].includes(editor.tool)
+    ? world : drawingTarget(world, event, true).world
   if(exactLinearEnd.value&&!event.altKey)pointer.value=sizedEndpoint(exactLinearEnd.value,pointer.value)
+  if(activeSnap.value && Math.hypot(activeSnap.value.at[0]-pointer.value[0],activeSnap.value.at[1]-pointer.value[1])>1e-8) activeSnap.value=null
+  if (editor.tool === 'arc') trackArc(pointer.value)
   if (editor.tool === 'conic' && conicPlaced.value) {
     adjustConicRotation(world, event)
     if (sizingEllipse.value) ellipseCursor.value = pointer.value
@@ -1415,8 +1749,11 @@ function onPointerMove(event: PointerEvent) {
       objectDelta.value = event.shiftKey ? constrainCurvePoint([0, 0], delta, event.ctrlKey) : fineCoordinates(delta)
       return
     }
-    const end = constrainMove(origin,event.altKey ? world : snap(world))
     const start = event.altKey ? origin : snap(origin)
+    const constrained = constrainMove(origin,world)
+    const aligned = !event.altKey && moveAxis.value === 'free' && !dihedral.value
+      ? assistedTarget(constrained,null,{ id, start }) : null
+    const end = constrainMove(origin,event.altKey ? world : aligned ?? snap(world))
     objectDelta.value = [end[0] - start[0], end[1] - start[1]]
     return
   }
@@ -1437,7 +1774,9 @@ function onPointerMove(event: PointerEvent) {
     if (distance < 3) return
     dragMoved.value = true
     const origin=pointPosition(draggingPoint.value)
-    dragPosition.value = origin ? constrainMove(origin,event.altKey?world:snap(world)) : world
+    const aligned = origin && !event.altKey && moveAxis.value === 'free' && !dihedral.value
+      ? assistedTarget(world,null,{ id: draggingPoint.value, start: origin }) : null
+    dragPosition.value = origin ? constrainMove(origin,event.altKey?world:aligned??snap(world)) : world
     return
   }
   if (!panStart.value) return
@@ -1472,6 +1811,7 @@ function onPointerUp(event: PointerEvent) {
 function onPointerCancel(event?: PointerEvent) {
   if(!event||shapeDrag.value?.pointer===event.pointerId)shapeDrag.value=null
   if (event && drawingGestures.end(event).handled) return
+  if (objectDrag.value || draggingPoint.value) activeGuides.value = []
   draggingPoint.value = null
   dragPosition.value = null
   dragOrigin.value = null
@@ -1515,17 +1855,37 @@ function centerSolutionView() {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') clearGuides()
   const target = event.target
   const isEditingText =
     target instanceof HTMLElement &&
     (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(target.tagName))
 
   const inControl = target instanceof Element && !!target.closest('input, select, textarea, [contenteditable], [role="separator"], .site-header')
+  if (event.key === 'Escape' && angleReference.value) {
+    event.preventDefault()
+    cancelPolar()
+    return
+  }
+  if (polarOrigin.value) {
+    if(event.key==='Shift')polarShift.value=true
+    if(event.key==='Enter'&&!inControl&&!(target instanceof HTMLButtonElement)) {
+      event.preventDefault()
+      confirmPolar()
+      return
+    }
+    if(!inControl&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&/^\d$/.test(event.key)&&polarLengthField.value){
+      event.preventDefault()
+      polarLengthField.value.focus()
+      polarLength.value=event.key
+      return
+    }
+  }
   if (!event.defaultPrevented && !inControl && !event.ctrlKey && !event.altKey && !event.metaKey &&
     settings.keyboard.value === 'on' && (creating.value || layout.value.mode !== 'solution')) {
     const key = event.key.toLowerCase()
     const tool = toolKeys.get(key)
-    if (key === snapShortcut || (tool && (dihedral.value ? tool!=='polygon' : (tool !== 'd-point' && tool !== 'd-plane')))) {
+    if (key === snapShortcut || (tool && (dihedral.value ? tool!=='polygon'&&tool!=='angle-segment' : (tool !== 'd-point' && tool !== 'd-plane')))) {
       event.preventDefault()
       if (!event.repeat) {
         if (key === snapShortcut) editor.toggleSnap()
@@ -1577,7 +1937,7 @@ function onKeydown(event: KeyboardEvent) {
     onPointerCancel()
     cancelIntersection()
     firstProjection.value = null
-    editor.segmentStartId = null
+    planarStart.value = null
     editor.setSelection(null)
     editor.setTool('select')
   }
@@ -1649,12 +2009,12 @@ const arcPaths = computed(() => Object.entries(previewEntities.value).flatMap(([
   const end = pointPosition(entity.to)
   if (!center || !start || !end) return []
   const arc = circularArc(center, start, end, entity.ccw, entity.arc)
-  return arc ? [{ id, path: arc.path, style: entity.style }] : []
+  return arc ? [{ id, path: arc.path, style: entity.style, arc, center }] : []
 }))
 const curvePaths = computed(() => Object.entries(previewEntities.value).flatMap(([id, entity]) => {
   if (entity.visible === false) return []
   if (entity.type === 'polygon') return [{id,style:entity.style,path:polygonPath(polygonVertices(entity.polygon)),closed:true}]
-  if (entity.type === 'closed-curve') return [{ id, style: entity.style, path: closedCurvePath(entity.vertices), closed: true }]
+  if (entity.type === 'closed-curve') return [{ id, style: entity.style, path: closedCurvePath(entity.vertices,entity.handles), closed: true }]
   if (entity.type === 'conic') {
     const closed = entity.curve.kind === 'ellipse'
     return [{ id, style: entity.style && !closed ? { ...entity.style, fill: false } : entity.style, path: conicPath(sampleConic(entity.curve), closed), closed }]
@@ -1665,16 +2025,13 @@ const curvePaths = computed(() => Object.entries(previewEntities.value).flatMap(
 const markedPoints = computed(() => new Set(visibleSegments.value.flatMap(([, segment]) => [
   ...(segment.marks?.from ? [segment.from] : []), ...(segment.marks?.to ? [segment.to] : []),
 ])))
-const letteredPoints=computed(()=>new Set(visibleSegments.value.flatMap(([,segment])=>[
-  ...(segment.marks&&endpointHasLabel(segment.marks,'from')?[segment.from]:[]),...(segment.marks&&endpointHasLabel(segment.marks,'to')?[segment.to]:[]),
-])))
+const visibleLinear = computed(() => [...visibleSegments.value,...visibleLines.value,...visibleRays.value])
 const endLabels=computed(()=>segmentLabelMaps(previewEntities.value))
-const dimensions = computed(() => visibleSegments.value.flatMap(([id, entity]) => {
-  if (!entity.marks) return []
-  const ends = linearEndpoints(entity)
-  const labels:Record<string,string>=endLabels.value[entity.marks.labelMode??'legacy']
-  return ends ? [{ id, ends, marks: entity.marks, color: entity.style?.color, labels:[labels[entity.from],labels[entity.to]] as [string,string] }] : []
-}))
+const dimensions = computed(() => new Map(visibleLinear.value.flatMap(([id, entity]) => {
+  const annotation = linearAnnotation(entity, previewEntities.value, endLabels.value)
+  return annotation ? [[id,annotation] as const] : []
+})))
+const letteredPoints = computed(() => new Set([...dimensions.value.values()].flatMap(annotation => annotation.managedIds)))
 const orderedStrokes = computed(() => {
   const scene = previewEntities.value
   const curves = [
@@ -1684,9 +2041,8 @@ const orderedStrokes = computed(() => {
   const circles = visibleCircles.value.map(([id,item]) => ({
     id, kind:'circle' as const, style:item.style, center:circleCenter(item), radius:circleRadius(item),
   }))
-  const marks = new Map(dimensions.value.map(dimension=>[dimension.id,dimension]))
-  const lines = [...visibleSegments.value,...visibleLines.value,...visibleRays.value].map(([id,item]) => ({
-    id, kind:'line' as const, style:item.style, type:item.type, ends:linearEndpoints(item), dimension:marks.get(id),
+  const lines = visibleLinear.value.map(([id,item]) => ({
+    id, kind:'line' as const, style:item.style, type:item.type, ends:linearEndpoints(item), dimension:dimensions.value.get(id),
   }))
   const constructions = Object.entries(scene).flatMap(([id,item]) =>
     item.type==='technical'&&item.visible!==false ? [{id,kind:'technical' as const}] : [])
@@ -1713,7 +2069,7 @@ function circleRadius(circle: CircleEntity): number | null {
 }
 
 function circlePreviewRadius(): number {
-  const center = editor.segmentStartId ? pointPosition(editor.segmentStartId) : null
+  const center = planarStart.value?.at
   return center ? Math.hypot(center[0] - pointer.value[0], center[1] - pointer.value[1]) : 0
 }
 
@@ -1728,6 +2084,7 @@ function onExerciseChange(event: Event) {
 }
 
 async function openRoute() {
+  clearGuides()
   const id = route.params.id
   presentationMode.value = route.query.incrustado === '1' && !creating.value
   pausePlayback()
@@ -1911,16 +2268,19 @@ onMounted(() => {
     resizeObserver.observe(canvas.value)
   }
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('keyup', releasePolarShift)
   window.addEventListener('pointerup', drawingGestures.endPen)
   window.addEventListener('pointercancel', drawingGestures.endPen)
 })
 
 onUnmounted(() => {
+  clearGuides()
   cancelAnimationFrame(foldFrame)
   pausePlayback()
   narrowScreen.removeEventListener?.('change', onScreenChange)
   resizeObserver?.disconnect()
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('keyup', releasePolarShift)
   window.removeEventListener('pointerup', drawingGestures.endPen)
   window.removeEventListener('pointercancel', drawingGestures.endPen)
 })
@@ -2086,6 +2446,13 @@ onUnmounted(() => {
             <input v-model="lockIsometric" type="checkbox" /> Direcciones isométricas
           </label>
           <DrawingViewTools :tool="editor.tool" :snap="editor.snapToGrid" @tool="chooseTool" @snap="editor.toggleSnap" />
+          <label v-if="!dihedral"><input type="checkbox" v-model="objectReferences" true-value="on" false-value="off" /> Referencia a objetos</label>
+          <label v-if="!dihedral"><input type="checkbox" v-model="smartGuides" true-value="on" false-value="off" /> Guías inteligentes</label>
+          <label v-if="!dihedral" title="Mantén el puntero sobre un punto notable para capturarlo sin hacer clic">Rastreo de objetos
+            <select v-model="trackingMode" :disabled="objectReferences==='off'">
+              <option value="off">Desactivado</option><option value="orthogonal">Ortogonal</option><option value="polar">Polar (15°)</option>
+            </select>
+          </label>
           <label v-if="dihedral"><input v-model="showHidden" type="checkbox" /> Aristas ocultas</label>
           <template v-if="selectedFold">
             <button type="button" class="studio-button" @click="animateFold()">Animar abatimiento</button>
@@ -2112,6 +2479,7 @@ onUnmounted(() => {
                 @blur="keyboardCursor=null"
                 :aria-label="`${pointCountLabel}, ${segmentCountLabel}, ${lineCountLabel}, ${rayCountLabel}, ${circleCountLabel}`"
                 @pointerdown="onPointerDown"
+                @pointerleave="leaveDrawing"
                 @pointermove="onPointerMove"
                 @pointerup="onPointerUp"
                 @pointercancel="onPointerCancel"
@@ -2127,18 +2495,19 @@ onUnmounted(() => {
                     :draft="firstProjection ? { elevation: firstProjection, plan: [firstProjection[0], pointer[1]] } : null"
                   />
                   <g v-else class="entity-layer">
+                    <HatchDefinitions :entities="previewEntities" :prefix="hatchPrefix" />
                     <DrawingLabels :entities="previewEntities" :scale="unitPerPixel" :selected="editor.selectedId" pickable />
                     <template v-for="item in orderedStrokes" :key="item.id">
                       <TechnicalGeometry v-if="item.kind === 'technical'" :only="item.id" :entities="previewEntities"
                         :scale="unitPerPixel" :selected="editor.selectedId" interactive />
-                      <path v-else-if="item.kind === 'path'" :d="item.path" :data-path-id="item.id" :style="strokePaint(item.style)"
+                      <path v-else-if="item.kind === 'path'" :d="item.path" :data-path-id="item.id" :style="strokePaint(item.style,hatchIdFor(hatchPrefix,item.id))"
                         :class="[item.arc ? 'entity-arc' : 'entity-conic', { selected: editor.selectedId === item.id, 'fillable-shape': item.closed }]" fill-rule="evenodd" />
                       <circle v-else-if="item.kind === 'circle'" :cx="item.center?.[0]" :cy="item.center?.[1]" :r="item.radius ?? 0"
-                        :data-path-id="item.id" :class="['entity-circle', 'fillable-shape', { selected: editor.selectedId === item.id }]" :style="strokePaint(item.style)" />
+                        :data-path-id="item.id" :class="['entity-circle', 'fillable-shape', { selected: editor.selectedId === item.id }]" :style="strokePaint(item.style,hatchIdFor(hatchPrefix,item.id))" />
                       <template v-else-if="item.ends">
                         <line :x1="item.ends[0][0]" :y1="item.ends[0][1]" :x2="item.ends[1][0]" :y2="item.ends[1][1]"
                           :class="[`entity-${item.type}`,{selected:editor.selectedId===item.id}]" :style="strokePaint(item.style)" />
-                        <SegmentDimension v-if="item.dimension" :ends="item.dimension.ends" :marks="item.dimension.marks"
+                        <SegmentDimension v-if="item.dimension?.displayed" :ends="item.dimension.ends" :marks="item.dimension.marks"
                           :scale="unitPerPixel" :color="item.dimension.color" :labels="item.dimension.labels" />
                       </template>
                     </template>
@@ -2148,19 +2517,22 @@ onUnmounted(() => {
                     <circle v-for="([x,y],i) in polygonDraft" :key="`polygon-vertex-${i}`" :cx="x" :cy="y" :r="(i===0?5:3)*unitPerPixel" class="draft-vertex" />
                     <path v-if="closedDraft.length > 1" :d="closedDraft.length > 2 ? closedCurvePath(closedDraft) : `M${closedDraft[0]}L${closedDraft[1]}`" class="arc-preview" />
                     <circle v-for="([x, y], i) in closedDraft" :key="i" :cx="x" :cy="y" :r="(i === 0 ? 5 : 3) * unitPerPixel" class="draft-vertex" />
-                    <path v-if="arcPreview" :d="arcPreview" class="arc-preview" :style="{ ...previewPaint, fill: 'none' }" />
+                    <circle v-if="arcRadiusPreview>0" class="arc-radius-guide" :cx="arcDraft[0].at[0]" :cy="arcDraft[0].at[1]" :r="arcRadiusPreview" />
+                    <circle v-if="arcDraft[0]" class="draft-vertex" :cx="arcDraft[0].at[0]" :cy="arcDraft[0].at[1]" :r="3*unitPerPixel" />
+                    <circle v-if="arcStartReference" class="draft-vertex" :cx="arcStartReference.at[0]" :cy="arcStartReference.at[1]" :r="3*unitPerPixel" />
+                    <path v-if="pendingArc" data-arc-draft :d="pendingArc.curve.path" class="arc-preview" :style="{ ...previewPaint, fill: 'none' }" />
                     <g
                       v-for="[id, point], index in renderedPoints"
                       :key="id"
                       class="entity-point"
                       :class="{
                         selected: editor.selectedId === id,
-                        'segment-start': editor.segmentStartId === id,
+                        'segment-start': planarStart?.id === id,
                         draggable: editor.canMoveFreePoint(id),
                       }"
                     >
                       <circle :cx="point.at[0]" :cy="point.at[1]" :r="5 * unitPerPixel" class="point-hit-area" />
-                      <circle v-if="((point.label || point.showPoint) && !markedPoints.has(id)) || (editor.tool === 'point' && editor.selectedId === id) || editor.segmentStartId === id"
+                      <circle v-if="((point.label || point.showPoint) && !markedPoints.has(id)) || (editor.tool === 'point' && editor.selectedId === id) || planarStart?.id === id"
                         :cx="point.at[0]" :cy="point.at[1]" :r="3 * unitPerPixel" class="point-dot-shape" />
                       <text
                         v-if="point.label && !letteredPoints.has(id)"
@@ -2171,10 +2543,12 @@ onUnmounted(() => {
                         class="point-label"
                       >{{ point.label }}</text>
                     </g>
+                    <circle v-if="planarStart && !planarStart.id" class="draft-vertex"
+                      :cx="planarStart.at[0]" :cy="planarStart.at[1]" :r="3 * unitPerPixel" />
                     <line
-                      v-if="editor.tool === 'segment' && editor.segmentStartId && pointer"
-                      :x1="pointPosition(editor.segmentStartId)?.[0]"
-                      :y1="pointPosition(editor.segmentStartId)?.[1]"
+                      v-if="editor.tool==='segment' && planarStart"
+                      :x1="planarStart.at[0]"
+                      :y1="planarStart.at[1]"
                       :x2="pointer[0]"
                       :y2="pointer[1]"
                       class="segment-preview"
@@ -2196,9 +2570,9 @@ onUnmounted(() => {
                       :x1="directionPreview.origin[0]" :y1="directionPreview.origin[1]"
                       :x2="directionPreview.end[0]" :y2="directionPreview.end[1]" />
                     <circle
-                      v-if="editor.tool === 'circle' && editor.segmentStartId && pointer"
-                      :cx="pointPosition(editor.segmentStartId)?.[0]"
-                      :cy="pointPosition(editor.segmentStartId)?.[1]"
+                      v-if="editor.tool === 'circle' && planarStart"
+                      :cx="planarStart.at[0]"
+                      :cy="planarStart.at[1]"
                       :r="circlePreviewRadius()"
                       class="circle-preview"
                       :style="previewPaint"
@@ -2233,13 +2607,48 @@ onUnmounted(() => {
                   </template>
                 </g>
                 <g transform="scale(1 -1)">
-                  <g v-for="grip in visibleCurveGrips" :key="grip.id" class="curve-grip" role="button" tabindex="0"
+                  <template v-for="grip in visibleCurveGrips" :key="grip.id">
+                  <line v-if="grip.anchor" class="spline-guide" :x1="grip.anchor[0]" :y1="grip.anchor[1]" :x2="grip.at[0]" :y2="grip.at[1]" />
+                  <g class="curve-grip" :class="{ 'spline-grip': grip.anchor }" role="button" tabindex="0"
                     :data-curve-grip="grip.id" :aria-label="grip.label" :transform="`translate(${grip.at[0]} ${grip.at[1]})`"
                     @pointerdown.stop.prevent="startShape($event,grip)" @keydown="nudgeShape($event,grip)">
                     <title>{{ grip.label }} · Arrastra o usa las flechas</title>
                     <circle class="curve-grip-hit" :r="12*unitPerPixel" />
                     <circle class="curve-grip-dot" :r="4*unitPerPixel" />
                   </g>
+                  </template>
+                  <line v-if="angleCarrier" class="angle-carrier" :class="{ 'angle-carrier-fixed': angleReference }" aria-hidden="true"
+                    :x1="angleCarrier[0][0]" :y1="angleCarrier[0][1]" :x2="angleCarrier[1][0]" :y2="angleCarrier[1][1]" />
+                  <g v-if="polarDraft" class="polar-preview" aria-hidden="true">
+                    <line class="polar-baseline" :x1="polarDraft.origin[0]" :y1="polarDraft.origin[1]"
+                      :x2="polarDraft.baseline[0]" :y2="polarDraft.baseline[1]" />
+                    <path class="polar-zero-arrow" d="M-6 -4L0 0 -6 4"
+                      :transform="`translate(${polarDraft.baseline.join(' ')}) rotate(${polarDraft.bearingDegrees}) scale(${unitPerPixel})`" />
+                    <text class="polar-zero-label" x="6" y="-6"
+                      :transform="`translate(${polarDraft.baseline.join(' ')}) scale(${unitPerPixel} ${-unitPerPixel})`">0°</text>
+                    <path v-if="polarDraft.arc" class="polar-angle-arc" :d="polarDraft.arc" />
+                    <circle class="draft-vertex" :cx="polarDraft.origin[0]" :cy="polarDraft.origin[1]" :r="2.5*unitPerPixel" />
+                    <text v-if="polarDraft.arc" class="polar-angle-label" y="4" text-anchor="middle"
+                      :transform="`translate(${polarDraft.label.join(' ')}) scale(${unitPerPixel} ${-unitPerPixel})`">{{ formatHelper.format(polarDraft.angle) }}°</text>
+                    <line class="segment-preview polar-ghost" :style="{ ...previewPaint, strokeDasharray: '6 4' }"
+                      :x1="polarDraft.origin[0]" :y1="polarDraft.origin[1]" :x2="polarDraft.end[0]" :y2="polarDraft.end[1]" />
+                  </g>
+                  <g class="smart-guide-overlay" aria-hidden="true">
+                    <g v-for="(at, index) in trackingAnchors" :key="`anchor-${index}`" class="tracking-anchor"
+                      :transform="`translate(${at.join(' ')}) scale(${unitPerPixel})`">
+                      <path d="M-5 0H5 M0 -5V5" />
+                    </g>
+                    <g v-for="(guide, index) in activeGuides" :key="index" :data-guide-kind="guide.kind">
+                      <line :x1="guide.from[0]" :y1="guide.from[1]" :x2="guide.to[0]" :y2="guide.to[1]" />
+                      <text v-if="guide.mm !== undefined"
+                        :transform="`translate(${(guide.from[0]+guide.to[0])/2} ${(guide.from[1]+guide.to[1])/2}) scale(${unitPerPixel} ${-unitPerPixel})`"
+                        x="5" y="-5">{{ guideLength(guide.mm) }}{{ guide.angle === undefined ? '' : ` · ${guide.angle}°` }}</text>
+                    </g>
+                    <text v-if="guideMeasurement" class="guide-measure"
+                      :transform="`translate(${pointer.join(' ')}) scale(${unitPerPixel} ${-unitPerPixel})`"
+                      x="10" y="-12">{{ guideMeasurement }}</text>
+                  </g>
+                  <ObjectSnapMarker v-if="objectReferences==='on'&&activeSnap" :target="activeSnap" :scale="unitPerPixel" />
                 </g>
                 <g class="canvas-center-mark" :transform="`translate(${center[0]} ${-center[1]})`">
                   <circle r="0.8" />
@@ -2248,11 +2657,30 @@ onUnmounted(() => {
                   :transform="`translate(${keyboardCursor[0]} ${-keyboardCursor[1]}) scale(${unitPerPixel})`"
                   d="M-8 0H8 M0 -8V8" />
               </svg>
+              <form v-if="polarOrigin" class="polar-input" aria-label="Entrada dinámica del segmento" :style="polarHudPosition"
+                @submit.prevent="confirmPolar"
+                @focusin="polarHudAnchor ??= polarPointer"
+                @focusout="!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node|null) && (polarHudAnchor=null)">
+                <label><span class="sr-only">Longitud del segmento en milímetros</span>
+                  <input ref="polarLengthField" :value="polarLength||polarDraft?.length.toFixed(1)" type="number" min="0" step="any"
+                    @focus="($event.target as HTMLInputElement).select()" @input="polarLength=($event.target as HTMLInputElement).value" />
+                  mm
+                </label>
+                <label><span class="sr-only">Ángulo del segmento en grados</span>
+                  <input :value="polarAngle||(polarDraft?Number(polarDraft.angle.toFixed(1)):undefined)" type="number" step="any"
+                    @focus="($event.target as HTMLInputElement).select()" @input="polarAngle=($event.target as HTMLInputElement).value" />
+                  °
+                </label>
+                <button type="submit" class="sr-only">Confirmar segmento</button>
+              </form>
+              <output v-if="hud" class="measurement-hud">{{ hud }}</output>
               <span id="canvas-keyboard-help" class="sr-only">
                 Usa las flechas para mover el cursor un milímetro y Mayús con las flechas para moverlo diez. Pulsa Intro para dibujar.
               </span>
 
-              <DrawingToolbox :active="editor.tool" :spatial="dihedral" @choose="chooseTool" />
+              <DrawingToolbox :active="editor.tool" :spatial="dihedral" @choose="chooseTool">
+                <template #modifiers><LabelModeSelector v-if="usesLabelMode" v-model="labelMode" label="Etiquetado rápido de la herramienta" /></template>
+              </DrawingToolbox>
               <form v-if="labelDraft && editor.tool==='label'" class="canvas-label-editor coordinate-form"
                 :style="{left:`${Math.min(72,Math.max(3,(labelDraft[0]-visibleBounds.minX)/(visibleBounds.maxX-visibleBounds.minX)*100))}%`,
                   top:`${Math.min(90,Math.max(3,(visibleBounds.maxY-labelDraft[1])/(visibleBounds.maxY-visibleBounds.minY)*100))}%`}"
@@ -2311,7 +2739,7 @@ onUnmounted(() => {
                 :map="minimap" :lens="magnifier" :profile="showProfile" @center="center = $event" />
             </div>
             <section class="canvas-modifiers" aria-label="Modificadores del dibujo">
-              <LabelModeSelector v-if="['point','d-point','midpoint','intersect','segment','line','ray','parallel-line','parallel-segment','perpendicular-line','perpendicular-segment','circle','arc'].includes(editor.tool)" v-model="labelMode" />
+              <LabelModeSelector v-if="usesLabelMode" v-model="labelMode" />
               <div v-if="editor.tool==='measure'" class="coordinate-form" aria-label="Ajustes de medición">
                 <label v-if="protractor">Radio del transportador (mm) <input v-model.number="protractorRadius" type="number" min=".1" step="any" @change="setMeasurement" /></label>
                 <label v-else>Longitud de la regla (mm) <input v-model.number="measureLength" type="number" min=".1" step="any" @change="setMeasurement" /></label>
@@ -2327,14 +2755,14 @@ onUnmounted(() => {
                 class="coordinate-form" aria-label="Ajuste de precisión de la herramienta">
                 <label><input type="checkbox" :checked="editor.snapToGrid" @change="editor.toggleSnap()" /> Ajustar a cuadrícula</label>
               </div>
-              <SegmentProperties v-if="['segment','parallel-segment','perpendicular-segment'].includes(editor.tool)"
+              <SegmentProperties v-if="segmentTool||['parallel-segment','perpendicular-segment'].includes(editor.tool)"
                 :marks="segmentMarks" :locked="false" @apply="(end,mark)=>{
                   if(end!=='to') segmentMarks.from=mark
                   if(end!=='from') segmentMarks.to=mark
                 }" />
               <div v-if="['segment','parallel-segment','perpendicular-segment','line','ray','erase','fill'].includes(editor.tool)"
                 class="coordinate-form" aria-label="Configuración de la herramienta">
-                <label v-if="['segment','parallel-segment','perpendicular-segment'].includes(editor.tool)">Longitud fija (mm, 0 libre)
+                <label v-if="segmentTool||['parallel-segment','perpendicular-segment'].includes(editor.tool)">Longitud fija (mm, 0 libre)
                   <input v-model.number="fixedLength" type="number" min="0" step="any" />
                 </label>
                 <template v-if="['segment','line','ray'].includes(editor.tool)">
@@ -2343,14 +2771,30 @@ onUnmounted(() => {
                 </template>
                 <label v-if="editor.tool==='erase'"><input v-model="eraseWithDependencies" type="checkbox" /> Borrar construcciones dependientes</label>
                 <label v-if="editor.tool==='fill'"><input v-model="removeFill" type="checkbox" /> Quitar relleno</label>
+                <template v-if="editor.tool==='fill'&&!removeFill">
+                  <label>Relleno <select v-model="fillMode"><option value="solid">Sólido</option><option value="hatch">Líneas paralelas</option></select></label>
+                  <template v-if="fillMode==='hatch'">
+                    <label>Ángulo (°) <input v-model.number="hatchAngle" type="number" step="any" /></label>
+                    <label>Separación (mm) <input v-model.number="hatchSpacing" type="number" min=".5" max="100" step=".1" /></label>
+                  </template>
+                </template>
               </div>
               <div v-if="editor.tool==='circle'||editor.tool==='arc'" class="coordinate-form" aria-label="Modificadores de la herramienta">
                 <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio <input v-model.number="radiusOverride" type="number" min="0" step="any" /></label>
                 <label v-if="editor.tool==='circle'&&isometricGrid"><input v-model="isoCircle" type="checkbox" /> Elipse isométrica</label>
                 <template v-if="editor.tool==='arc'">
                   <label>Amplitud (°, 0 por puntos) <input v-model.number="arcDegrees" type="number" min="0" max="359.999" step="any" /></label>
-                  <label>Sentido <select v-model="arcCounterclockwise"><option :value="true">Antihorario</option><option :value="false">Horario</option></select></label>
+                  <label>Sentido <select v-model="arcSense"><option value="auto">Automático por el cursor</option><option value="ccw">Antihorario</option><option value="cw">Horario</option></select></label>
                   <label v-if="arcDegrees">Desde la referencia <select v-model="arcDirection"><option value="before">Antes</option><option value="after">Después</option><option value="both">Ambos lados</option></select></label>
+                  <output v-if="arcDraft[0]">Centro {{ arcDraft[0].at.map(value=>formatHelper.format(value)).join(', ') }}
+                    <template v-if="arcRadiusPreview"> · Radio {{ formatHelper.format(arcRadiusPreview) }} mm</template>
+                    <template v-if="arcStartReference"> · Inicio {{ arcStartReference.at.map(value=>formatHelper.format(value)).join(', ') }}</template>
+                    <template v-if="pendingArc">
+                      · Radio {{ formatHelper.format(pendingArc.curve.radius) }} mm
+                      · Final {{ pendingArc.curve.end.map(value=>formatHelper.format(value)).join(', ') }}
+                      · {{ formatHelper.format(Math.abs(pendingArc.curve.sweep)*180/Math.PI) }}°
+                    </template>
+                  </output>
                 </template>
               </div>
               <ObjectModifiers v-if="editor.tool==='select'||editor.tool==='move'" @erase="eraseDrawingEntity" @move="editor.setTool('move')" />
@@ -2438,23 +2882,28 @@ onUnmounted(() => {
                 <span v-else-if="dihedral && editor.tool === 'select'">
                   {{ selectedSpatial ? (dihedralQuadrant(selectedSpatial.coords) ? `Cuadrante ${dihedralQuadrant(selectedSpatial.coords)}` : 'Punto en un plano de proyección') : 'Selecciona o arrastra una proyección.' }}
                 </span>
-                <span v-else-if="editor.tool === 'segment'">
-                  {{ editor.segmentStartId ? t('app.selectEnd') : t('app.selectStart') }}
+                <span v-else-if="editor.tool === 'measurement-hud'">Pasa el cursor por una figura. Haz clic para fijar o liberar sus cotas.</span>
+                <span v-else-if="editor.tool==='angle-segment'" role="status">{{ toolMessage || (polarOrigin
+                  ? 'Mueve el ratón para ajustar la inclinación y haz clic para dibujar. Mayús ajusta a 15°. También puedes introducir medidas y confirmar con Intro.'
+                  : angleReference ? 'Haz clic en el punto donde debe empezar el nuevo segmento.'
+                    : 'Haz clic en el segmento o la recta que quieres usar como referencia.') }}</span>
+                <span v-else-if="segmentTool">
+                  {{ planarStart ? t('app.selectEnd') : t('app.selectStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'midpoint'">
-                  {{ editor.segmentStartId ? t('app.midpointEnd') : t('app.midpointStart') }}
+                  {{ planarStart ? t('app.midpointEnd') : t('app.midpointStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'line'">
-                  {{ editor.segmentStartId ? t('app.lineEnd') : t('app.lineStart') }}
+                  {{ planarStart ? t('app.lineEnd') : t('app.lineStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'ray'">
-                  {{ editor.segmentStartId ? t('app.rayEnd') : t('app.rayStart') }}
+                  {{ planarStart ? t('app.rayEnd') : t('app.rayStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'circle'">
-                  {{ editor.segmentStartId ? t('app.circleEnd') : t('app.circleStart') }}
+                  {{ planarStart ? t('app.circleEnd') : t('app.circleStart') }}
                 </span>
                 <span v-else-if="editor.tool === 'arc'">
-                  {{ !arcDraft.length ? 'Marca el centro.' : arcDraft.length === 1 ? 'Marca el inicio y la abertura del compás.' : 'Marca la dirección del extremo del arco.' }}
+                  {{ !arcDraft.length ? 'Marca el centro.' : arcDraft.length === 1 ? 'Mueve el cursor para abrir el compás. Haz clic para fijar el inicio.' : 'Gira el compás con el cursor. Haz clic para fijar el extremo.' }}
                 </span>
                 <span v-else-if="editor.tool === 'intersect'" aria-live="polite">
                   {{ toolMessage || (intersectionPair ? 'Elige uno de los cruces marcados.' : intersectionInput ? 'Selecciona la segunda circunferencia.' : 'Selecciona la primera circunferencia.') }}
@@ -2493,7 +2942,7 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <TechnicalTools ref="technicalPanel" :spatial="dihedral" />
+        <TechnicalTools ref="technicalPanel" :spatial="dihedral" v-model="labelMode" />
         <DrawingSheetSettings v-if="creating" :setup="editor.project.canvas" :visible-length="measureEnd ? helperMetrics?.length : undefined"
           @apply="editor.setCanvasOptions" @fit="fitDrawing(false,true)" />
         <ConstructionMacros v-if="creating" />

@@ -44,7 +44,7 @@ function criterion(entity: Entity, project: Project): Criterion | null {
       } : null
     }
     case 'polygon': return { type: entity.type, points: polygonVertices(entity.polygon), closed: true }
-    case 'closed-curve': return { type: entity.type, points: sampleClosedCurve(entity.vertices), closed: true }
+    case 'closed-curve': return { type: entity.type, points: sampleClosedCurve(entity.vertices,entity.handles), closed: true }
     case 'conic': return { type: entity.type, points: sampleConic(entity.curve).flat(), closed: entity.curve.kind === 'ellipse' }
     case 'spiral': return { type: entity.type, points: sampleSpiral(entity.curve) }
     case 'd-plane': {

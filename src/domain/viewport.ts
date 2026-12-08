@@ -1,5 +1,6 @@
 import { circularArc, type GeometryBounds } from './geometry'
 import { polygonVertices } from './polygon'
+import { sampleClosedCurve } from './annotations'
 import { getCircleRadius, type Coordinates, type Project } from './project'
 import { profileOrigin, projectDihedralPoint } from './dihedral'
 import { sampleConic } from './conic'
@@ -38,7 +39,7 @@ export function zoomCamera(camera: Camera, multiplier: number, anchor = camera.c
   }
 }
 
-export function drawingBounds(project: Project, showProfile = false): GeometryBounds | null {
+export function drawingBounds(project: Project, showProfile = false, ids?: readonly string[]): GeometryBounds | null {
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
@@ -53,7 +54,9 @@ export function drawingBounds(project: Project, showProfile = false): GeometryBo
     const entity = project.scene.entities[id]
     return entity?.type === 'point' && entity.available !== false ? entity.at : null
   }
-  for (const entity of Object.values(project.scene.entities)) {
+  const entities = project.scene.entities
+  for (const entity of ids ? ids.map(id => entities[id]) : Object.values(entities)) {
+    if (!entity) continue
     if (entity.visible === false) continue
     if (entity.type === 'point') {
       if (entity.available !== false) include(entity.at)
@@ -62,7 +65,7 @@ export function drawingBounds(project: Project, showProfile = false): GeometryBo
     } else if (entity.type === 'polygon') {
       polygonVertices(entity.polygon).forEach(include)
     } else if (entity.type === 'closed-curve') {
-      entity.vertices.forEach(include)
+      sampleClosedCurve(entity.vertices,entity.handles).forEach(include)
     } else if (entity.type === 'd-point') {
       const { elevation, plan, profile } = projectDihedralPoint(entity.coords)
       include(elevation)

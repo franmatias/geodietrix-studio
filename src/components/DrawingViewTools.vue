@@ -3,17 +3,18 @@ import { snapShortcut, shortcuts } from '../domain/tool-shortcuts'
 import type { Tool } from '../stores/editor'
 
 defineProps<{ tool: Tool; snap: boolean }>()
-defineEmits<{ tool: [value: 'pan' | 'measure']; snap: [] }>()
+defineEmits<{ tool: [value: 'pan' | 'measure' | 'measurement-hud']; snap: [] }>()
 const tools = [
   { id: 'pan', path: 'M12 3v18M3 12h18m-15-3-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3m-6 12 3 3 3-3' },
   { id: 'measure', path: 'M3 16 16 3l5 5L8 21Zm7-7 2 2m1-5 2 2m-8 4 2 2m-5 1 2 2' },
+  { id: 'measurement-hud', path: 'M3 5h18v13H3zM6 14l4-5 3 3 4-4M7 21h10' },
 ] as const
 </script>
 
 <template>
   <div class="view-tools drawing-view-tools" role="group" aria-label="Vista y medidas">
     <button v-for="{ id, path } in tools" :key="id" class="tool-button" type="button"
-      :class="{ active: tool === id }" :aria-pressed="tool === id" :aria-label="shortcuts[id][1]"
+      :class="{ active: tool === id }" :data-tool="id" :aria-pressed="tool === id" :aria-label="shortcuts[id][1]"
       :title="`${shortcuts[id][1]} (${shortcuts[id][0].toUpperCase()})`"
       :aria-keyshortcuts="shortcuts[id][0].toUpperCase()" :data-shortcut="shortcuts[id][0].toUpperCase()"
       @click="$emit('tool', id)">

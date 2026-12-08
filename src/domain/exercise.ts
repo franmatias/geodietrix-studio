@@ -8,7 +8,7 @@ import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
 import { PolygonSchema } from './polygon'
 import { GeometryCheckSchema } from './geometry-checks'
-import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, isDirectionMode } from './annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, isDirectionMode, SplineHandlesSchema } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 const outputBase = z.object({ ...PresentationSchema.shape, id: z.string(), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })
@@ -40,7 +40,7 @@ const GeometryOperationSchema = z.discriminatedUnion('type', [
   }).passthrough(),
   z.object({
     id: z.string().min(1), type: z.literal('closed-curve'), inputs: z.tuple([]),
-    params: z.object({ vertices: ClosedCurveSchema }),
+    params: z.object({ vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional() }),
     outputs: z.tuple([outputBase.extend({ type: z.literal('closed-curve') })]),
   }).passthrough(),
   z.object({
@@ -431,7 +431,7 @@ export function getExerciseSolutionState(
       } else if (operation.type === 'polygon') {
         entities[output.id] = {...presentation,type:'polygon',role:output.role,polygon:operation.params.polygon}
       } else if (operation.type === 'closed-curve') {
-        entities[output.id] = { ...presentation, type: 'closed-curve', role: output.role, vertices: operation.params.vertices }
+        entities[output.id] = { ...presentation, type: 'closed-curve', role: output.role, ...operation.params }
       } else if (operation.type === 'd-plane') {
         entities[output.id] = { ...presentation, type: 'd-plane', role: output.role, label: output.label, by: { points: operation.inputs } }
       } else if (operation.type === 'conic') {

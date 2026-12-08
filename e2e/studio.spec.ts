@@ -1,6 +1,159 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
+
+function screenPoint(node: SVGCircleElement) {
+  const center = new DOMPoint(node.cx.baseVal.value, node.cy.baseVal.value).matrixTransform(node.getScreenCTM()!)
+  return { x: center.x, y: center.y }
+}
+
+test('mide el segmento de ángulo desde una referencia oblicua', async ({ page }) => {
+  await page.goto('./#/editor')
+  const drawing = page.locator('.drawing-canvas')
+  await page.getByLabel('Guías inteligentes').uncheck()
+  await page.getByRole('button', { name: 'Segmento', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Tipo de etiquetado', exact: true }).selectOption('none')
+  await drawing.scrollIntoViewIfNeeded()
+  const bounds = (await drawing.boundingBox())!
+  const x = Math.round(bounds.x + bounds.width * .42)
+  const y = Math.round(bounds.y + bounds.height * .55)
+  await page.mouse.click(x - 70,y + 70)
+  await page.mouse.click(x + 70,y - 70)
+  const segments = drawing.locator('.entity-segment')
+  await expect(segments).toHaveCount(1)
+  await expect(drawing.locator('.segment-end-label,.point-label')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Segmento de ángulo' }).click()
+  await drawing.scrollIntoViewIfNeeded()
+  const [a,b] = await drawing.locator('.point-hit-area').evaluateAll(nodes => nodes.map(node => {
+    const circle = node as SVGCircleElement
+    const point = new DOMPoint(circle.cx.baseVal.value,circle.cy.baseVal.value).matrixTransform(circle.getScreenCTM()!)
+    return { x: point.x, y: point.y, worldX: circle.cx.baseVal.value, worldY: circle.cy.baseVal.value }
+  }))
+  const referenceX = (a.x+b.x)/2, referenceY = (a.y+b.y)/2
+  const bearing = Math.atan2(b.worldY-a.worldY,b.worldX-a.worldX)
+  const length = page.getByRole('spinbutton', { name: 'Longitud del segmento en milímetros' })
+  const angle = page.getByRole('spinbutton', { name: 'Ángulo del segmento en grados' })
+  const segment = segments.nth(1)
+
+  await page.mouse.click(referenceX + 70, referenceY + 50)
+  await expect(length).toHaveCount(0)
+  await page.mouse.move(referenceX, referenceY + 2)
+  await expect(drawing.locator('.angle-carrier')).toHaveCount(1)
+  await page.mouse.click(referenceX, referenceY + 2)
+  await expect(drawing.locator('.angle-carrier-fixed')).toHaveCount(1)
+  await expect(drawing.locator('.polar-preview')).toHaveCount(0)
+  const originX = referenceX + 35, originY = referenceY + 65
+  await page.mouse.click(originX, originY)
+  await expect(drawing.locator('.polar-zero-label')).toHaveText('0°')
+  await page.mouse.move(originX, originY - 45)
+  await page.keyboard.down('Shift')
+  await expect(angle).toHaveValue('45')
+  await expect(drawing.locator('.polar-baseline')).toHaveCount(1)
+  await expect(drawing.locator('.polar-zero-label')).toHaveText('0°')
+  await expect(drawing.locator('.polar-angle-arc')).toBeVisible()
+  await expect(drawing.locator('.polar-angle-label')).toHaveText('45°')
+  await expect(segments).toHaveCount(1)
+  await page.keyboard.up('Shift')
+  await page.keyboard.press('2')
+  await page.keyboard.press('5')
+  await expect(length).toHaveValue('25')
+  await page.keyboard.press('Tab')
+  await expect(angle).toBeFocused()
+  await page.keyboard.press('1')
+  await page.keyboard.press('5')
+  await page.keyboard.press('Enter')
+  await expect(segments).toHaveCount(2)
+  const referenceStyle = await segments.first().evaluate(line => getComputedStyle(line).stroke)
+  await expect(segment).toHaveCSS('stroke', referenceStyle)
+  const [dx,dy] = await segment.evaluate((line: SVGLineElement) =>
+    [line.x2.baseVal.value-line.x1.baseVal.value, line.y2.baseVal.value-line.y1.baseVal.value])
+  expect(dx).toBeCloseTo(25*Math.cos(bearing+Math.PI/12))
+  expect(dy).toBeCloseTo(25*Math.sin(bearing+Math.PI/12))
+  await expect(drawing.locator('.polar-preview')).toHaveCount(0)
+
+  const initialPoint = await segment.evaluate((line: SVGLineElement) => {
+    const matrix = line.getScreenCTM()!
+    const from = new DOMPoint(line.x1.baseVal.value, line.y1.baseVal.value).matrixTransform(matrix)
+    return { x: from.x, y: from.y }
+  })
+  expect(Math.abs(initialPoint.x-originX)).toBeLessThan(1.5)
+  expect(Math.abs(initialPoint.y-originY)).toBeLessThan(1.5)
+  await page.mouse.move(initialPoint.x, initialPoint.y + 8)
+  await expect(drawing.locator('[data-snap-kind="endpoint"]')).toBeVisible()
+  await page.mouse.click(initialPoint.x, initialPoint.y + 8)
+  await page.keyboard.press('Escape')
+  await expect(length).toHaveCount(0)
+  await expect(drawing.locator('.angle-carrier-fixed')).toHaveCount(0)
+  await expect(segments).toHaveCount(2)
+
+  await page.mouse.click(initialPoint.x, initialPoint.y + 8)
+  await page.mouse.click(initialPoint.x, initialPoint.y + 45)
+  await page.mouse.move(initialPoint.x + 45, initialPoint.y + 45)
+  await expect(drawing.locator('.polar-angle-label')).toBeVisible()
+  await expect(segments).toHaveCount(2)
+  await page.mouse.click(initialPoint.x + 45, initialPoint.y + 45)
+  await expect(segments).toHaveCount(3)
+})
+
+test('captura dos referencias sin clic y alinea puntos al dibujar', async ({ page }) => {
+  await page.goto('./#/editor')
+  const canvas = page.locator('.drawing-canvas')
+  await page.getByLabel('Guías inteligentes').uncheck()
+  await page.getByRole('button', { name: 'Punto', exact: true }).click()
+  await canvas.scrollIntoViewIfNeeded()
+  const box = (await canvas.boundingBox())!
+  const x = Math.round(box.x + box.width * .45), y = Math.round(box.y + box.height * .55)
+  await page.mouse.click(x-55,y)
+  await page.mouse.click(x+35,y-55)
+  const points = canvas.locator('.point-hit-area')
+  await expect(points).toHaveCount(2)
+  const a = await points.first().evaluate(screenPoint)
+  const b = await points.last().evaluate(screenPoint)
+  await page.mouse.move(a.x,a.y)
+  await expect(canvas.locator('.tracking-anchor')).toHaveCount(1)
+  await page.mouse.move(b.x,b.y)
+  await expect(canvas.locator('.tracking-anchor')).toHaveCount(2)
+  await page.mouse.move(b.x+3,a.y+3)
+  await expect(canvas.locator('[data-guide-kind="tracking"]')).toHaveCount(2)
+  await page.mouse.click(b.x+3,a.y+3)
+  await expect(points).toHaveCount(3)
+  const drawn = await points.last().evaluate(screenPoint)
+  const horizontal = await points.first().evaluate(screenPoint)
+  const vertical = await points.nth(1).evaluate(screenPoint)
+  expect(drawn.x).toBeCloseTo(vertical.x,0)
+  expect(drawn.y).toBeCloseTo(horizontal.y,0)
+  await page.getByLabel('Rastreo de objetos').selectOption('off')
+  await page.getByLabel('Guías inteligentes').check()
+  await canvas.scrollIntoViewIfNeeded()
+  const first = await points.first().evaluate(screenPoint)
+  await page.mouse.move(first.x+4,first.y+36)
+  await expect(canvas.locator('[data-guide-kind="alignment"]')).toHaveCount(1)
+})
+
+test('traza un arco de compás y lee el radio en el HUD', async ({ page }) => {
+  await page.goto('./#/editor')
+  const drawing=page.locator('.drawing-canvas')
+  await page.getByRole('button',{name:'Arco de compás'}).click()
+  await drawing.scrollIntoViewIfNeeded()
+  const bounds=(await drawing.boundingBox())!
+  const x=bounds.x+bounds.width*.55, y=bounds.y+bounds.height*.5
+  await page.mouse.click(x,y)
+  await page.mouse.move(x+55,y)
+  await expect(drawing.locator('.arc-radius-guide')).toBeVisible()
+  await page.mouse.click(x+55,y)
+  await page.mouse.move(x,y-55)
+  await expect(drawing.locator('[data-arc-draft]')).toBeVisible()
+  await page.mouse.click(x,y-55)
+  await expect(drawing.locator('.entity-arc')).toHaveCount(1)
+  await page.getByRole('button',{name:'Cotas dinámicas'}).click()
+  await drawing.scrollIntoViewIfNeeded()
+  const arc=await drawing.locator('.entity-arc').evaluate((node:SVGPathElement)=>{
+    const point=node.getPointAtLength(node.getTotalLength()/2).matrixTransform(node.getScreenCTM()!)
+    return {x:point.x,y:point.y}
+  })
+  await page.mouse.move(arc.x+2,arc.y)
+  await expect(page.locator('.measurement-hud')).toContainText('Radio')
+})
 import { PNG } from 'pngjs'
 import pixelmatch from 'pixelmatch'
 

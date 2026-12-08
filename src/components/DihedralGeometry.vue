@@ -54,7 +54,7 @@ const planes = computed(() => planeEntries.value.flatMap(([id, entity]) => {
     const trace = planeTrace(plane, view, bounds)
     if (!trace) return []
     const [a, b] = trace
-    const label = `${view === 'elevation' ? 'v' : view === 'plan' ? 'h' : 'p'}${entity.label ?? 'α'}`
+    const label = entity.label === '' ? '' : `${view === 'elevation' ? 'v' : view === 'plan' ? 'h' : 'p'}${entity.label ?? 'α'}`
     const spans = traceClippers.value?.get(view)?.([[traceToSpace(a, view), traceToSpace(b, view)]]) ?? []
     return [{ view, a, b, label, spans: spans.filter(span => props.hidden !== false || !span.hidden) }]
   })
@@ -74,7 +74,7 @@ const planes = computed(() => planeEntries.value.flatMap(([id, entity]) => {
       <g v-for="trace in traces" :key="trace.view" :class="`plane-trace trace-${trace.view}`">
         <line v-for="({points:[a,b],hidden}, index) in trace.spans" :key="index"
           :x1="a[0]" :y1="a[1]" :x2="b[0]" :y2="b[1]" :class="{ 'trace-hidden': hidden }" :pointer-events="pickable ? 'stroke' : undefined" />
-        <text v-if="trace.spans.length" :x="trace.a[0] * .24 + trace.b[0] * .76" :y="-(trace.a[1] * .24 + trace.b[1] * .76) - 6 * scale" :font-size="11 * scale" transform="scale(1 -1)">{{ trace.label }}</text>
+        <text v-if="trace.spans.length && trace.label" :x="trace.a[0] * .24 + trace.b[0] * .76" :y="-(trace.a[1] * .24 + trace.b[1] * .76) - 6 * scale" :font-size="11 * scale" transform="scale(1 -1)">{{ trace.label }}</text>
       </g>
     </g>
     <g v-for="{ id, elevation, plan, profile: side } in points" :key="id" :data-projection-id="id"

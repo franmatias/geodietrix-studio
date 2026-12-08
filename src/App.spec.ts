@@ -657,10 +657,17 @@ describe('portada, lienzo y autoría', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c' }))
     act('pointerdown', 2.34, -22.64, { ctrlKey: true })
     const angle = 27.4 * Math.PI / 180
+    const pointCount = editor.points.length
+    act('pointermove', 2.3 + 23.45 * Math.cos(angle), -22.6 + 23.45 * Math.sin(angle), { ctrlKey: true, shiftKey: true })
+    await nextTick()
+    const coordinates = host.querySelectorAll('.canvas-coordinate span')
+    const x = Number(coordinates[0].textContent), y = Number(coordinates[2].textContent)
+    expect(Math.atan2(y + 22.6, x - 2.3) * 180 / Math.PI).toBeCloseTo(27,0)
+    const radius = Number(canvas.querySelector('.circle-preview')?.getAttribute('r'))
     act('pointerdown', 2.3 + 23.45 * Math.cos(angle), -22.6 + 23.45 * Math.sin(angle), { ctrlKey: true, shiftKey: true })
-    expect(editor.points.at(-2)?.[1].at).toEqual([2.3, -22.6])
-    const through = editor.points.at(-1)![1].at
-    expect(Math.atan2(through[1] + 22.6, through[0] - 2.3) * 180 / Math.PI).toBeCloseTo(27)
+    expect(editor.points).toHaveLength(pointCount+1)
+    expect(editor.points.at(-1)?.[1].at).toEqual([2.3, -22.6])
+    expect(editor.circles.at(-1)?.[1].radius).toBeCloseTo(radius)
   })
 
   it('separa el arrastre de cámara del clic y añade bloques sin dibujar un círculo', async () => {

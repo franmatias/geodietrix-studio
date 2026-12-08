@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { LineStyleSchema } from './line-style'
 import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
-import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, sequenceLabel, SegmentMarksSchema, type LabelMode } from './annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, endpointHasLabel, sequenceLabel, SegmentMarksSchema, SplineHandlesSchema, type LabelMode } from './annotations'
 import { matchesTechnicalRefs, technicalReferenceType, TechnicalRecipeSchema, toolSpec } from './technical-tools'
 import { matchesPointRecipe, PointRecipeSchema } from './point-constraints'
 import { PolygonSchema } from './polygon'
@@ -16,6 +16,7 @@ export const PresentationSchema = z.object({
   marks: SegmentMarksSchema.optional(),
   order: z.number().optional(),
   showPoint: z.boolean().optional(),
+  constructionAnchor: z.boolean().optional(),
   labelOffsets: z.object({ elevation: CoordinateSchema.optional(), plan: CoordinateSchema.optional(), profile: CoordinateSchema.optional() }).optional(),
 })
 const presentation = PresentationSchema.shape
@@ -96,7 +97,7 @@ const LabelSchema = z.object({
 }).passthrough()
 
 const ClosedCurveEntitySchema = z.object({
-  ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema,
+  ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional(),
 }).passthrough()
 export const TechnicalEntitySchema = z.object({
   ...presentation, type: z.literal('technical'), role: RoleSchema, label: z.string().optional(),
@@ -195,6 +196,7 @@ export function presentationOf(entity: Presentation): Presentation {
     ...(entity.marks ? { marks: entity.marks } : {}),
     ...(entity.order !== undefined ? { order: entity.order } : {}),
     ...(entity.showPoint !== undefined ? { showPoint: entity.showPoint } : {}),
+    ...(entity.constructionAnchor !== undefined ? { constructionAnchor: entity.constructionAnchor } : {}),
     ...(entity.labelOffsets ? { labelOffsets: entity.labelOffsets } : {}),
   }
 }
@@ -253,6 +255,25 @@ export function segmentLabelMaps(entities:Record<string,Entity>){
     legacy:segmentEndLabels(entities),
     upper:segmentEndLabels(entities,'upper'), lower:segmentEndLabels(entities,'lower'),
     number:segmentEndLabels(entities,'number'), none:{} as Record<string,string>,
+  }
+}
+
+export function linearAnnotation(entity: Entity, entities: Record<string, Entity>, maps: ReturnType<typeof segmentLabelMaps>) {
+  if ((entity.type !== 'segment' && entity.type !== 'line' && entity.type !== 'ray') || !entity.marks) return null
+  const { from, to } = entity
+  const a = entities[from], b = entities[to]
+  if (a?.type !== 'point' || b?.type !== 'point' || a.available === false || b.available === false) return null
+  const marks = entity.marks
+  const names = maps[marks.labelMode ?? 'legacy']
+  const labels: [string, string] = [
+    a.visible !== false && endpointHasLabel(marks, 'from') ? names[from] ?? '' : '',
+    b.visible !== false && endpointHasLabel(marks, 'to') ? names[to] ?? '' : '',
+  ]
+  return {
+    ends: [a.at, b.at] as [Coordinates, Coordinates], marks, labels, color: entity.style?.color,
+    displayed: !!(marks.from || marks.to || labels.some(Boolean)),
+    managedIds: [labels[0] || (entity.type !== 'segment' && marks.labelMode !== undefined && a.role !== 'data') ? from : '',
+      labels[1] || (entity.type !== 'segment' && marks.labelMode !== undefined && b.role !== 'data') ? to : ''].filter(Boolean),
   }
 }
 

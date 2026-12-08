@@ -9,7 +9,7 @@ import { circleIntersection, resolveDerivedPoints } from '../domain/construction
 import { paintDefaults, type DrawingRole, type LineStyle } from '../domain/line-style'
 import { spatialPlane } from '../domain/dihedral-plane'
 import { ConicSchema } from '../domain/conic'
-import { ArcSettingsSchema, ClosedCurveSchema, directionIsLine, directedUnit, enclosesArea, isDirectionMode, nextSequenceLabel, type ArcSettings, type DimensionMark, type DirectionMode, type LabelMode, type SegmentMarks } from '../domain/annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, directionIsLine, directedUnit, enclosesArea, isDirectionMode, labelModeFor, nextSequenceLabel, type ArcSettings, type DimensionMark, type DirectionMode, type LabelMode, type SegmentMarks } from '../domain/annotations'
 import { spatiallyTransformedProject, translatedProject } from '../domain/translation'
 import {
   createCircleEntity,
@@ -39,8 +39,9 @@ import {
 
 const STORAGE_KEY = 'geodietrix-studio:project:v1'
 export const FREE_DRAFT_ID = 'draft-editor'
+export type DrawingAnchor = { at: Coordinates; id?: string }
 export type Tool = 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'arc' | 'intersect' | 'pan' | 'd-point' | 'd-plane' | 'conic'
-  | 'erase' | 'move' | 'label' | DirectionMode | 'closed-curve' | 'polygon' | 'fill' | 'measure'
+  | 'erase' | 'move' | 'label' | DirectionMode | 'closed-curve' | 'polygon' | 'fill' | 'measure' | 'angle-segment' | 'measurement-hud'
 
 function projectStorageKey(project: Pick<Project, 'exerciseId'>): string {
   return project.exerciseId ? `${STORAGE_KEY}:${project.exerciseId}` : STORAGE_KEY
@@ -114,7 +115,6 @@ export const useEditorStore = defineStore('editor', {
       baseEntities: {} as Record<string, Entity>,
       tool: 'select' as Tool,
       selectedId: null as string | null,
-      segmentStartId: null as string | null,
       undoStack: [] as Project[],
       redoStack: [] as Project[],
       storageError: saved.error,
@@ -135,7 +135,7 @@ export const useEditorStore = defineStore('editor', {
     canDeleteEntity: (state) => (id: string) => canDeleteEntity(state.project, id),
   },
   actions: {
-    addTechnical(input:unknown,refs:string[]) {
+    addTechnical(input:unknown,refs:string[],labelMode:LabelMode='upper') {
       const parsed=TechnicalRecipeSchema.safeParse(input)
       if(!parsed.success) return null
       const spec=toolSpec(parsed.data.mode)
@@ -145,9 +145,14 @@ export const useEditorStore = defineStore('editor', {
       if(!drawing) return null
       const id=`technical-${crypto.randomUUID()}`
       if(spec.point&&drawing.point) {
-        const name=String.fromCharCode(65+(this.points.filter(([,point])=>point.label).length%26))
-        return this.addStroke(id,createPointEntity(id,name,drawing.point,'result'),
-          {...createOperation('technical-point',refs,id,'point',name),params:parsed.data})
+        const name=nextSequenceLabel(this.points.map(([,point])=>point.label),labelMode)
+        const point=createPointEntity(id,name,drawing.point,'result')
+        const operation=createOperation('technical-point',refs,id,'point',name)
+        if (labelMode==='none') {
+          point.showPoint=true
+          operation.outputs[0].showPoint=true
+        }
+        return this.addStroke(id,point,{...operation,params:parsed.data})
       }
       return this.addStroke(id,entity,{...createOperation('technical',refs,id,'technical',label),params:parsed.data})
     },
@@ -199,8 +204,8 @@ export const useEditorStore = defineStore('editor', {
       const entity=id&&this.project.scene.entities[id]
       if(!entity) return null
       const offset=([x,y]:Coordinates):Coordinates=>[x+8,y-8]
-      if(entity.type==='point') return this.addPoint(offset(entity.at))
-      if(entity.type==='d-point') return this.addDihedralPoint([entity.coords[0]+8,entity.coords[1],entity.coords[2]])
+      if(entity.type==='point') return this.addPoint(offset(entity.at),labelModeFor(entity.label))
+      if(entity.type==='d-point') return this.addDihedralPoint([entity.coords[0]+8,entity.coords[1],entity.coords[2]],labelModeFor(entity.label))
       const operation=this.project.operations.find(op=>op.outputs.length===1&&op.outputs[0].id===id)
       if(!operation) return null
       const next=`copy-${crypto.randomUUID()}`
@@ -256,8 +261,9 @@ export const useEditorStore = defineStore('editor', {
     addDirectedSegment(mode: 'parallel-segment' | 'perpendicular-segment', from: string, to: string, anchor: string, length: number) {
       return this.addDirectedStroke(mode, from, to, anchor, length)
     },
-    addDirectedStroke(mode: DirectionMode, from: string, to: string, anchor: string, length: number, marks?:SegmentMarks) {
-      const [a, b, start] = [from, to, anchor].map((id) => this.project.scene.entities[id])
+    addDirectedStroke(mode: DirectionMode, from: string, to: string, anchor: string, length: number, marks?:SegmentMarks, staged?: Project) {
+      const base = staged ?? this.project
+      const [a, b, start] = [from, to, anchor].map((id) => base.scene.entities[id])
       if (a?.type !== 'point' || b?.type !== 'point' || start?.type !== 'point' || a.available === false || b.available === false ||
         start.available === false || !directedUnit(a.at, b.at, mode) || !Number.isFinite(length) || Math.abs(length) <= 1e-8) return null
       const type = directionIsLine(mode) ? 'line' : 'segment'
@@ -270,9 +276,9 @@ export const useEditorStore = defineStore('editor', {
       }
       const stroke: Entity = { type, from: anchor, to: tip, role, style, marks }
       const project = {
-        ...this.project,
-        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: stroke } },
-        operations: [...this.project.operations, operation],
+        ...base,
+        scene: { entities: { ...base.scene.entities, [id]: stroke } },
+        operations: [...base.operations, operation],
       }
       this.commit({ ...project, scene: { ...project.scene, entities: resolveDerivedPoints(project) } })
       return id
@@ -287,6 +293,27 @@ export const useEditorStore = defineStore('editor', {
       }
       this.updatePresentation(id, { marks })
       return true
+    },
+    setReferenceLabels(ids: readonly string[], mode: LabelMode) {
+      const current=this.project.scene.entities
+      const labels=Object.values(current).flatMap(entity=>typeof entity.label==='string'?[entity.label]:[])
+      const changes=new Map<string, {label:string; showPoint?:boolean}>()
+      for (const id of new Set(ids)) {
+        const entity=current[id]
+        if (!entity || entity.visible===false || !this.canDeleteEntity(id) ||
+          (entity.type!=='point'&&entity.type!=='d-point'&&entity.type!=='d-plane')) continue
+        if (labelModeFor(entity.label)===mode && entity.label!==undefined) continue
+        const label=nextSequenceLabel(labels,mode)
+        labels.push(label)
+        changes.set(id,entity.type==='point'&&!label?{label,showPoint:true}:{label})
+      }
+      if (!changes.size) return
+      const entities={...current}
+      for (const [id,presentation] of changes) entities[id]={...entities[id],...presentation}
+      const operations=this.project.operations.map(operation=>operation.outputs.some(output=>changes.has(output.id))
+        ? {...operation,outputs:operation.outputs.map(output=>({...output,...changes.get(output.id)}))}
+        : operation)
+      this.commit({...this.project,scene:{entities},operations})
     },
     translateEntity(id: string, delta: Coordinates) {
       const result = translatedProject(this.project, id, delta)
@@ -309,7 +336,6 @@ export const useEditorStore = defineStore('editor', {
     },
     setTool(tool: Tool) {
       this.tool = tool
-      this.segmentStartId = null
     },
     setSelection(id: string | null) {
       this.selectedId = id
@@ -351,13 +377,14 @@ export const useEditorStore = defineStore('editor', {
         operations,
       })
     },
-    addStroke(id: string, entity: Entity, operation: Operation) {
+    addStroke(id: string, entity: Entity, operation: Operation, staged?: Project) {
+      const base = staged ?? this.project
       const { role, style } = this.strokePaint
       const stored = { ...operation, outputs: operation.outputs.map((output) => ({ ...output, role, ...(style ? { style } : {}) })) }
       this.commit({
-        ...this.project,
-        scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: { ...entity, role, ...(style ? { style } : {}) } } },
-        operations: [...this.project.operations, stored],
+        ...base,
+        scene: { ...base.scene, entities: { ...base.scene.entities, [id]: { ...entity, role, ...(style ? { style } : {}) } } },
+        operations: [...base.operations, stored],
       })
       return id
     },
@@ -381,7 +408,6 @@ export const useEditorStore = defineStore('editor', {
       const project = { ...imported, scene: { ...imported.scene, entities } }
       this.commit({ ...project, scene: { ...project.scene, entities: resolveDerivedPoints(project) } })
       this.selectedId = null
-      this.segmentStartId = null
     },
     addPoint(at: Coordinates, named: boolean | LabelMode = true): string {
       const id = `point-${crypto.randomUUID()}`
@@ -400,9 +426,10 @@ export const useEditorStore = defineStore('editor', {
       })
       return id
     },
-    addMidpoint(firstId: string, secondId: string, mode:LabelMode='upper'): string {
-      const first = this.project.scene.entities[firstId]
-      const second = this.project.scene.entities[secondId]
+    addMidpoint(firstId: string, secondId: string, mode:LabelMode='upper', staged?: Project): string {
+      const base = staged ?? this.project
+      const first = base.scene.entities[firstId]
+      const second = base.scene.entities[secondId]
       if (first?.type !== 'point' || second?.type !== 'point') {
         throw new Error('A midpoint requires two point entities')
       }
@@ -411,36 +438,37 @@ export const useEditorStore = defineStore('editor', {
       }
 
       const id = `point-${crypto.randomUUID()}`
-      const label = nextSequenceLabel(this.points.map(([,point])=>point.label),mode)
+      const label = nextSequenceLabel(getPointEntities(base).map(([,point])=>point.label),mode)
       const presentation = mode==='none' ? {showPoint:true} : {}
       const entities = {
-        ...this.project.scene.entities,
+        ...base.scene.entities,
         [id]: { ...createPointEntity(id, label, midpoint(first.at, second.at), 'result'), ...presentation },
       }
       const operation = createOperation('midpoint', [firstId, secondId], id, 'point', label)
       Object.assign(operation.outputs[0],presentation)
       this.commit({
-        ...this.project,
+        ...base,
         scene: { entities },
-        operations: [...this.project.operations, operation],
+        operations: [...base.operations, operation],
       })
       return id
     },
-    addSegment(from: string, to: string, marks?:SegmentMarks) {
+    addSegment(from: string, to: string, marks?:SegmentMarks, staged?: Project) {
       const id = `segment-${crypto.randomUUID()}`
       const operation = createOperation('segment', [from, to], id, 'segment')
       operation.outputs[0].marks = marks
-      return this.addStroke(id, { ...createSegmentEntity(from, to, 'result'), marks }, operation)
+      return this.addStroke(id, { ...createSegmentEntity(from, to, 'result'), marks }, operation, staged)
     },
-    addLine(from: string, to: string) {
-      this.addLinearEntity('line', from, to)
+    addLine(from: string, to: string, labelMode?: LabelMode) {
+      return this.addLinearEntity('line', from, to, labelMode)
     },
-    addRay(from: string, to: string) {
-      this.addLinearEntity('ray', from, to)
+    addRay(from: string, to: string, labelMode?: LabelMode) {
+      return this.addLinearEntity('ray', from, to, labelMode)
     },
-    addLinearEntity(type: 'line' | 'ray', from: string, to: string) {
-      const start = this.project.scene.entities[from]
-      const through = this.project.scene.entities[to]
+    addLinearEntity(type: 'line' | 'ray', from: string, to: string, labelMode?: LabelMode, staged?: Project) {
+      const base = staged ?? this.project
+      const start = base.scene.entities[from]
+      const through = base.scene.entities[to]
       if (start?.type !== 'point' || through?.type !== 'point') {
         throw new Error(`A ${type} requires two point entities`)
       }
@@ -453,11 +481,16 @@ export const useEditorStore = defineStore('editor', {
         ? createLineEntity(from, to, 'result')
         : createRayEntity(from, to, 'result')
       const operation = createOperation(type, [from, to], id, type)
-      return this.addStroke(id, entity, operation)
+      if (labelMode !== undefined) {
+        entity.marks = { labelMode }
+        operation.outputs[0].marks = entity.marks
+      }
+      return this.addStroke(id, entity, operation, base)
     },
-    addCircle(centerId: string, throughId: string) {
-      const center = this.project.scene.entities[centerId]
-      const through = this.project.scene.entities[throughId]
+    addCircle(centerId: string, throughId: string, staged?: Project) {
+      const base = staged ?? this.project
+      const center = base.scene.entities[centerId]
+      const through = base.scene.entities[throughId]
       if (center?.type !== 'point' || through?.type !== 'point') {
         throw new Error('A circle requires two point entities')
       }
@@ -467,7 +500,7 @@ export const useEditorStore = defineStore('editor', {
 
       const id = `circle-${crypto.randomUUID()}`
       const operation = createOperation('circle', [centerId, throughId], id, 'circle')
-      return this.addStroke(id, createCircleEntity(centerId, throughId, 'result'), operation)
+      return this.addStroke(id, createCircleEntity(centerId, throughId, 'result'), operation, base)
     },
     addCircleIntersection(firstId: string, secondId: string, branch: number, mode:LabelMode='upper'): string | null {
       const position = circleIntersection(this.project, firstId, secondId, branch)
@@ -484,20 +517,62 @@ export const useEditorStore = defineStore('editor', {
       })
       return id
     },
-    addArc(center: string, from: string, to: string, ccw: boolean, settings?: ArcSettings) {
-      const points = [center, from, to].map((id) => this.project.scene.entities[id])
+    addArc(center: string, from: string, to: string, ccw: boolean, settings?: ArcSettings, staged?: Project) {
+      const base = staged ?? this.project
+      const points = [center, from, to].map((id) => base.scene.entities[id])
       const [a, b, c] = points
       if (a?.type !== 'point' || b?.type !== 'point' || c?.type !== 'point' ||
         (settings && !ArcSettingsSchema.safeParse(settings).success) || !circularArc(a.at, b.at, c.at, ccw, settings)) return null
       const id = `arc-${crypto.randomUUID()}`
       const operation = { ...createOperation('arc', [center, from, to], id, 'arc'), params: { ccw, arc:settings } }
-      return this.addStroke(id, { type: 'arc', role: 'result', center, from, to, ccw, arc:settings }, operation)
+      return this.addStroke(id, { type: 'arc', role: 'result', center, from, to, ccw, arc:settings }, operation, base)
     },
-    addCircleWithRadius(center:string,radius:number) {
-      if(this.project.scene.entities[center]?.type!=='point'||!Number.isFinite(radius)||radius<=0) return null
+    stageDrawingPoints(anchors: DrawingAnchor[], mode: LabelMode, showPoints = mode==='none') {
+      const entities={ ...this.project.scene.entities }
+      const operations=[...this.project.operations]
+      const labels=this.points.map(([,point])=>point.label)
+      const ids=anchors.map(({at,id})=>{
+        if(id&&entities[id]?.type==='point')return id
+        const key=`point-${crypto.randomUUID()}`
+        const label=nextSequenceLabel(labels,mode)
+        labels.push(label)
+        const presentation = { showPoint:showPoints, constructionAnchor:true }
+        entities[key]={...createPointEntity(key,label,at,'result'),...presentation}
+        const operation=createOperation('create-point',[],key,'point',label,at)
+        Object.assign(operation.outputs[0],presentation)
+        operations.push(operation)
+        return key
+      })
+      return { ids, project: {...this.project,scene:{entities},operations} }
+    },
+    drawCompassArc(anchors: { at: Coordinates; id?: string }[], ccw: boolean, settings: ArcSettings, mode: LabelMode) {
+      if(anchors.length!==3)return null
+      const {ids:[center,from,to],project}=this.stageDrawingPoints(anchors,mode)
+      return this.addArc(center,from,to,ccw,settings,project)
+    },
+    drawPolarSegment(origin: { at: Coordinates; id?: string }, end: Coordinates, marks: SegmentMarks) {
+      if (!end.every(Number.isFinite) || Math.hypot(end[0]-origin.at[0],end[1]-origin.at[1]) < 1e-8) return null
+      const {ids:[from,to],project}=this.stageDrawingPoints([origin,{at:end}],'none',false)
+      return this.addSegment(from, to, marks, project)
+    },
+    addCircleWithRadius(center:string,radius:number,staged?:Project) {
+      const base = staged ?? this.project
+      if(base.scene.entities[center]?.type!=='point'||!Number.isFinite(radius)||radius<=0) return null
       const id=`circle-${crypto.randomUUID()}`
       return this.addStroke(id,{type:'circle',center,radius,role:'result'},
-        {...createOperation('circle',[center],id,'circle'),params:{radius}})
+        {...createOperation('circle',[center],id,'circle'),params:{radius}},base)
+    },
+    drawCircle(center: DrawingAnchor, radius: number, mode: LabelMode, through?: string) {
+      if (!Number.isFinite(radius) || radius <= 1e-8) return null
+      const { ids:[id],project } = this.stageDrawingPoints([center], mode)
+      return through ? this.addCircle(id,through,project) : this.addCircleWithRadius(id,radius,project)
+    },
+    drawBetween(tool: 'midpoint'|'segment'|'line'|'ray', start: DrawingAnchor, end: DrawingAnchor, mode: LabelMode, marks: SegmentMarks) {
+      if (Math.hypot(end.at[0]-start.at[0],end.at[1]-start.at[1])<1e-8) return null
+      const { ids:[from,to],project } = this.stageDrawingPoints([start,end],tool==='midpoint'?mode:'none',tool!=='segment'&&(tool!=='midpoint'||mode==='none'))
+      if (tool==='midpoint') return this.addMidpoint(from,to,mode,project)
+      if (tool==='segment') return this.addSegment(from,to,marks,project)
+      return this.addLinearEntity(tool,from,to,mode,project)
     },
     editGeometry(id:string, candidate:Entity, reference?:{from:string;to:string;anchor:string;length:number}, pointLabel?:string) {
       if(!canDeleteEntity(this.project,id)) return false
@@ -529,7 +604,7 @@ export const useEditorStore = defineStore('editor', {
       else if(entity.type==='polygon') changed={...operation,params:{polygon:entity.polygon}}
       else if(entity.type==='closed-curve'){
         if(!enclosesArea(entity.vertices))return false
-        changed={...operation,params:{vertices:entity.vertices}}
+        changed={...operation,params:{vertices:entity.vertices,handles:entity.handles}}
       }
       else if(entity.type==='circle'){
         if(typeof entity.radius!=='number'||!point(entity.center)) return false
@@ -576,14 +651,14 @@ export const useEditorStore = defineStore('editor', {
       })
       return id
     },
-    addDihedralPlane(points: [string, string, string]) {
+    addDihedralPlane(points: [string, string, string], mode?: LabelMode) {
       const [a, b, c] = points.map((id) => this.project.scene.entities[id])
       if (a?.type !== 'd-point' || b?.type !== 'd-point' || c?.type !== 'd-point' || !spatialPlane([a.coords, b.coords, c.coords])) return null
       const id = `plane-${crypto.randomUUID()}`
       const used = new Set(Object.values(this.project.scene.entities).flatMap((entity) => entity.type === 'd-plane' ? [entity.label] : []))
       let index = 1
       while (used.has(`α${index}`)) index++
-      const label = `α${index}`
+      const label = mode ? nextSequenceLabel([...used].filter((value):value is string=>typeof value==='string'),mode) : `α${index}`
       const operation = createOperation('d-plane', points, id, 'd-plane', label)
       this.commit({
         ...this.project,
@@ -665,6 +740,30 @@ export const useEditorStore = defineStore('editor', {
         }
       }
 
+      const removedOperations = this.project.operations.filter(operation => operation.outputs.some(output => removedIds.has(output.id)))
+      const survivingReferences = new Set(this.project.operations
+        .filter(operation => !operation.outputs.some(output => removedIds.has(output.id)))
+        .flatMap(operation => operation.inputs))
+      // Imported geometry may reference a point without a recorded operation.
+      for (const [entityId, entity] of Object.entries(this.project.scene.entities)) {
+        if (removedIds.has(entityId)) continue
+        if (entity.type === 'circle') {
+          survivingReferences.add(entity.center)
+          if (typeof entity.radius !== 'number') survivingReferences.add(entity.radius.through)
+        } else if (entity.type === 'arc' || entity.type === 'segment' || entity.type === 'line' || entity.type === 'ray') {
+          survivingReferences.add(entity.from)
+          survivingReferences.add(entity.to)
+          if (entity.type === 'arc') survivingReferences.add(entity.center)
+        } else if (entity.type === 'technical') {
+          entity.refs.forEach(ref => survivingReferences.add(ref))
+        }
+      }
+      for (const point of removedOperations.flatMap(operation => operation.inputs)) {
+        const anchor = this.project.scene.entities[point]
+        if (anchor?.type === 'point' && anchor.constructionAnchor && !survivingReferences.has(point) && this.canDeleteEntity(point)) {
+          removedIds.add(point)
+        }
+      }
       const entities = Object.fromEntries(
         Object.entries(this.project.scene.entities).filter(([entityId]) => !removedIds.has(entityId)),
       )
@@ -676,8 +775,7 @@ export const useEditorStore = defineStore('editor', {
         scene: { entities },
         operations,
       })
-      if (this.selectedId === id) this.selectedId = null
-      this.segmentStartId = null
+      if (this.selectedId && removedIds.has(this.selectedId)) this.selectedId = null
     },
     clearProject() {
       this.commit({
@@ -689,7 +787,6 @@ export const useEditorStore = defineStore('editor', {
         scene: { entities: cloneEntities(this.baseEntities) },
       })
       this.selectedId = null
-      this.segmentStartId = null
     },
     loadExercise(exerciseId: string, title: string, initialEntities: Record<string, Entity>, canvas: Project['canvas'] = { base: 'cartesian' }, source?: Project, reload = false) {
       if (this.project.exerciseId === exerciseId && !reload) return
@@ -745,7 +842,6 @@ export const useEditorStore = defineStore('editor', {
       this.undoStack = []
       this.redoStack = []
       this.selectedId = null
-      this.segmentStartId = null
       if (!invalidStoredProject) this.persist()
     },
     setGrid(grid: Project['canvas']['grid']) {
@@ -758,7 +854,6 @@ export const useEditorStore = defineStore('editor', {
       this.project = previous
       this.persist()
       this.selectedId = null
-      this.segmentStartId = null
     },
     redo() {
       const next = this.redoStack.pop()
@@ -767,7 +862,6 @@ export const useEditorStore = defineStore('editor', {
       this.project = next
       this.persist()
       this.selectedId = null
-      this.segmentStartId = null
     },
     persist() {
       try {

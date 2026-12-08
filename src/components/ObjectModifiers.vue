@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { directionIsLine, isDirectionMode, type LabelMode } from '../domain/annotations'
+import { directionIsLine, isDirectionMode, labelModeFor, type LabelMode } from '../domain/annotations'
 import { ConicSchema } from '../domain/conic'
 import { polygonSideLimit } from '../domain/polygon'
 import { getCircleRadius, type Entity } from '../domain/project'
@@ -49,13 +49,36 @@ watch([selected,directed],([entity,op])=>{
 watch(()=>editor.selectedId,()=>{message.value=''})
 const canEdit=computed(()=>selected.value && (['point','d-point','label','circle','arc','conic','segment','line','ray'].includes(selected.value.type)||
   (selected.value.type==='polygon'&&selected.value.polygon.kind==='regular')))
-const segmentLabels=computed<LabelMode>({
-  get:()=>selected.value?.marks?.labelMode??(selected.value?.marks?.from==='letter'||selected.value?.marks?.to==='letter'?'upper':'none'),
+const isLinear=computed(()=>selected.value?.type==='segment'||selected.value?.type==='line'||selected.value?.type==='ray')
+const linearLabels=computed<LabelMode>({
+  get:()=>{
+    const entity=selected.value
+    if (entity?.marks?.labelMode) return entity.marks.labelMode
+    if (entity?.marks?.from==='letter'||entity?.marks?.to==='letter') return 'upper'
+    if (entity?.type!=='line' && entity?.type!=='ray') return 'none'
+    const name=points.value.find(([id,point])=>(id===entity.from||id===entity.to)&&point.visible!==false&&point.label)?.[1].label
+    return labelModeFor(name)
+  },
   set:labelMode=>{
-    if(!editor.selectedId||!writable.value||selected.value?.type!=='segment')return
-    const {from,to}=selected.value.marks??{}
+    if(!editor.selectedId||!writable.value||!isLinear.value)return
+    const {from,to}=selected.value?.marks??{}
     editor.updatePresentation(editor.selectedId,{marks:{from:from==='letter'?undefined:from,to:to==='letter'?undefined:to,labelMode}})
   },
+})
+const labelReferences=computed(()=>{
+  const entity=selected.value, id=editor.selectedId
+  if (!entity || !id || !writable.value) return []
+  const refs:[string,string][]=[]
+  if (entity.type==='point'||entity.type==='d-point'||entity.type==='d-plane') refs.push([id,''])
+  if (entity.type==='circle'||entity.type==='arc') refs.push([entity.center,'Centro'])
+  if (entity.type==='circle'&&typeof entity.radius!=='number') refs.push([entity.radius.through,'Punto de radio'])
+  if (entity.type==='arc') refs.push([entity.from,'Inicio'],[entity.to,'Fin'])
+  return refs.flatMap(([key,caption],index)=>{
+    const point=editor.project.scene.entities[key]
+    if (!point || (point.type!=='point'&&point.type!=='d-point'&&point.type!=='d-plane')) return []
+    return editor.canDeleteEntity(key)&&point.visible!==false&&refs.findIndex(([ref])=>key===ref)===index
+      ? [{id:key, caption, mode:labelModeFor(point.type==='d-plane' ? point.label??'α' : point.label)}] : []
+  })
 })
 function save(){
   const id=editor.selectedId, source=selected.value, d=draft.value
@@ -138,7 +161,10 @@ function save(){
         <ModifierAction submit icon="apply" label="Aplicar propiedades" />
       </fieldset>
     </form>
-    <LabelModeSelector v-if="selected.type==='segment'&&writable" v-model="segmentLabels" />
+    <LabelModeSelector v-if="isLinear&&writable" v-model="linearLabels" />
+    <LabelModeSelector v-for="reference in labelReferences" :key="reference.id" :model-value="reference.mode"
+      :caption="reference.caption" :label="reference.caption ? `Tipo de etiquetado · ${reference.caption}` : undefined"
+      @update:model-value="editor.setReferenceLabels([reference.id], $event)" />
     <SegmentProperties v-if="selected.type==='segment'&&editor.selectedId" :marks="selected.marks" :locked="!writable"
       @apply="(end,mark)=>editor.setSegmentMarks(editor.selectedId!,end,mark)" />
     <p v-if="message" role="status">{{ message }}</p>

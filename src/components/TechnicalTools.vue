@@ -5,8 +5,11 @@ import { resolveTechnical } from '../domain/technical-scene'
 import { supportsSolidUnfold } from '../domain/technical-solid'
 import { useEditorStore } from '../stores/editor'
 import PointConstraints from './PointConstraints.vue'
+import LabelModeSelector from './LabelModeSelector.vue'
+import type { LabelMode } from '../domain/annotations'
 
 const props=defineProps<{ spatial:boolean }>()
+const labelMode=defineModel<LabelMode>({required:true})
 const open=ref(false)
 const panel=ref<HTMLDetailsElement>()
 const captureIndex=ref<number|null>(null)
@@ -81,7 +84,7 @@ function create() {
     if(updated) editing.value=null
     return
   }
-  const id=editor.addTechnical({mode:mode.value,values:values.value},[...references.value])
+  const id=editor.addTechnical({mode:mode.value,values:values.value},[...references.value],labelMode.value)
   message.value=id?'Construcción añadida. Puedes modificar sus puntos de partida.':'Revisa los puntos y los parámetros. La construcción no está definida con esos datos.'
   if(id){editor.setSelection(id);editor.setTool('select')}
 }
@@ -115,6 +118,7 @@ function bindPoint() {
         </select>
         <input v-else v-model.number="values[i]" type="number" step="any" min="-10000" max="10000" required>
       </label>
+      <LabelModeSelector v-if="spec.point && !editing" v-model="labelMode" />
       <button type="submit" class="studio-button" :disabled="spec.solid ? !solids.length : !points.length">{{ editing ? 'Aplicar cambios' : 'Construir' }}</button>
       <button v-if="spec.point && editor.selectedId && editor.canMoveFreePoint(editor.selectedId)" type="button" class="studio-button" @click="bindPoint">Restringir punto seleccionado</button>
       <button v-if="selection && !editing" type="button" class="studio-button" @click="load">Editar selección</button>

@@ -3,13 +3,13 @@ import { computed, useId } from 'vue'
 import DraftingInstrument from './DraftingInstrument.vue'
 import type { Instrument } from '../domain/timeline'
 import { circularArc, clipStraightEntity, type GeometryBounds } from '../domain/geometry'
-import { getCircleRadius, getPointEntities, segmentLabelMaps, type Coordinates, type Entity, type Project } from '../domain/project'
+import { getCircleRadius, getPointEntities, linearAnnotation, segmentLabelMaps, type Coordinates, type Entity, type Project } from '../domain/project'
 import { polygonPath, polygonVertices } from '../domain/polygon'
-import { endpointHasLabel } from '../domain/annotations'
-import { strokePaint } from '../domain/line-style'
+import { hatchIdFor, strokePaint } from '../domain/line-style'
 import { conicPath, sampleConic } from '../domain/conic'
 import { sampleSpiral } from '../domain/spiral'
 import { closedCurvePath } from '../domain/annotations'
+import HatchDefinitions from './HatchDefinitions.vue'
 import SegmentDimension from './SegmentDimension.vue'
 import DrawingLabels from './DrawingLabels.vue'
 import TechnicalGeometry from './TechnicalGeometry.vue'
@@ -43,7 +43,7 @@ const strokes = computed(() => Object.entries(props.project.scene.entities).flat
     return [{id,entity,start:vertices[0],end:vertices[0],radius:0,path:polygonPath(vertices)}]
   }
   if (entity.type === 'closed-curve') {
-    return [{ id, entity, start: entity.vertices[0], end: entity.vertices[0], radius: 0, path: closedCurvePath(entity.vertices) }]
+    return [{ id, entity, start: entity.vertices[0], end: entity.vertices[0], radius: 0, path: closedCurvePath(entity.vertices,entity.handles) }]
   }
   if (entity.type === 'conic') {
     const branches = sampleConic(entity.curve)
@@ -76,9 +76,11 @@ const strokes = computed(() => Object.entries(props.project.scene.entities).flat
 const markedPoints = computed(() => new Set(strokes.value.flatMap(({ entity }) => entity.type === 'segment' ? [
   ...(entity.marks?.from ? [entity.from] : []), ...(entity.marks?.to ? [entity.to] : []),
 ] : [])))
-const labelledPoints=computed(()=>new Set(strokes.value.flatMap(({entity,id})=>entity.type==='segment'&&entity.marks&&!animated(id)?[
-  ...(endpointHasLabel(entity.marks,'from')?[entity.from]:[]),...(endpointHasLabel(entity.marks,'to')?[entity.to]:[]),
-]:[])))
+const annotations = computed(() => new Map(strokes.value.flatMap(({ entity, id }) => {
+  const annotation = !animated(id) && linearAnnotation(entity, props.project.scene.entities, endLabels.value)
+  return annotation ? [[id, annotation] as const] : []
+})))
+const labelledPoints = computed(() => new Set([...annotations.value.values()].flatMap(annotation => annotation.managedIds)))
 const activeStroke = computed(() => props.instruments && (props.progress ?? 1) < 1
   ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'spiral' && entity.type !== 'closed-curve' && entity.type!=='polygon' && props.animatedIds?.includes(id)) : undefined)
 const activePoint = computed(() => props.instruments && (props.progress ?? 1) < 1
@@ -106,7 +108,7 @@ function strokePath(stroke: Stroke) {
   return `M${x + dx} ${y + dy}A${radius} ${radius} 0 0 1 ${x - dx} ${y - dy}A${radius} ${radius} 0 0 1 ${x + dx} ${y + dy}`
 }
 function renderedPaint(stroke: Stroke) {
-  const style = strokePaint(stroke.entity.style)
+  const style = strokePaint(stroke.entity.style,hatchIdFor(maskId,stroke.id))
   const tracing = animated(stroke.id)
   return {
     ...style,
@@ -133,6 +135,7 @@ const guide = computed<Instrument>(() => {
 
 <template>
   <g class="solution-geometry" pointer-events="none">
+    <HatchDefinitions :entities="project.scene.entities" :prefix="maskId" />
     <TechnicalGeometry :entities="project.scene.entities" :scale="scale" :display="display" :overlay="overlay" :animated="animatedIds" :progress="progress"
       :excluded="(progress??1)<=0?animatedIds:undefined" />
     <defs v-if="patternedStroke">
@@ -158,15 +161,15 @@ const guide = computed<Instrument>(() => {
         :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
         :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
       />
-      <SegmentDimension v-if="stroke.entity.type === 'segment' && stroke.entity.marks && !animated(stroke.id)"
-        :ends="[stroke.start, stroke.end]" :marks="stroke.entity.marks" :scale="scale" :color="stroke.entity.style?.color"
-        :labels="[endLabels[stroke.entity.marks.labelMode??'legacy'][stroke.entity.from],endLabels[stroke.entity.marks.labelMode??'legacy'][stroke.entity.to]]" />
+      <SegmentDimension v-if="annotations.get(stroke.id)?.displayed" :ends="annotations.get(stroke.id)!.ends"
+        :marks="annotations.get(stroke.id)!.marks" :labels="annotations.get(stroke.id)!.labels" :scale="scale"
+        :color="stroke.entity.style?.color" />
     </g>
     <DrawingLabels :entities="project.scene.entities" :scale="scale" :display="display" :overlay="overlay"
       :highlighted="highlighted" :excluded="(progress ?? 1) <= 0 ? animatedIds : []" />
     <g v-for="[id, entity] in points" :key="id" :class="['solution-node', ...emphasis(id, entity)]">
       <circle v-if="!markedPoints.has(id)" :cx="entity.at[0]" :cy="entity.at[1]" :r="3 * scale" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .22) / .28))" />
-      <text v-if="entity.label && !labelledPoints.has(id)" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .55) / .33))" :x="entity.at[0] + 8 * scale" :y="-entity.at[1] - 8 * scale" :font-size="12 * scale" transform="scale(1 -1)">{{ entity.label }}</text>
+      <text v-if="entity.label && !labelledPoints.has(id)" class="point-label" :opacity="Math.min(1, Math.max(0, (pointProgress(id) - .55) / .33))" :x="entity.at[0] + 8 * scale" :y="-entity.at[1] - 8 * scale" :font-size="12 * scale" transform="scale(1 -1)">{{ entity.label }}</text>
     </g>
     <DraftingInstrument v-if="activeStroke && secondaryInstrument && secondaryInstrument !== guide"
       :kind="secondaryInstrument" :start="activeStroke.start" :end="activeStroke.end" :scale="scale"

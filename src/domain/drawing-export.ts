@@ -19,20 +19,31 @@ export function drawingSvg(drawing: PrintDrawing, scale = 1) {
   const group = element('g', { transform: `translate(${margin} ${margin}) scale(${scale}) translate(${-b.minX} ${-b.minY})`,
     'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
   svg.append(group)
-  for (const stroke of drawing.strokes) {
+  const defs = element('defs', {})
+  svg.prepend(defs)
+  for (const [index,stroke] of drawing.strokes.entries()) {
     const guide = stroke.tone === 'guide' || stroke.tone === 'axis'
     const color = stroke.color ?? (guide ? '#6a7275' : '#171a1b')
     const width = stroke.width ?? (guide ? .22 : stroke.tone === 'point' ? 0 : .44)
     const dash = stroke.dash ?? (stroke.tone === 'axis' ? '5 1 .8 1' : '')
+    let fill=stroke.fill ?? (stroke.tone === 'point' ? color : 'none')
+    if(stroke.hatch) {
+      const {angle,spacing}=stroke.hatch
+      const id=`export-hatch-${index}`
+      const pattern=element('pattern',{id,patternUnits:'userSpaceOnUse',width:spacing,height:spacing,patternTransform:`rotate(${-angle})`})
+      pattern.append(element('path',{d:`M0 ${spacing/2}H${spacing}`,stroke:stroke.fill??color,'stroke-width':Math.min(.3,spacing/3)}))
+      defs.append(pattern)
+      fill=`url(#${id})`
+    }
     group.append(element('path', {
       d: stroke.path, stroke: color, 'stroke-width': width / scale, opacity: stroke.opacity ?? 1,
-      fill: stroke.fill ?? (stroke.tone === 'point' ? color : 'none'), 'fill-rule': 'evenodd',
+      fill, 'fill-rule': 'evenodd',
       'stroke-dasharray': dash ? dash.split(' ').map(value => Number(value) / scale).join(' ') : 'none',
     }))
   }
   for (const label of drawing.labels) {
     const [x, y] = label.at
-    const text = element('text', { x, y, 'font-family': 'sans-serif', 'font-size': 2.8 / scale,
+    const text = element('text', { x, y, 'font-family': document.documentElement.style.getPropertyValue('--drawing-label-font') || 'sans-serif', 'font-size': 2.8 / scale,
       'text-anchor': label.side === 'middle' ? 'middle' : 'start',
       transform: label.rotate ? `rotate(${label.rotate} ${x} ${y})` : '',
       fill: '#171a1b', stroke: '#fff', 'stroke-width': .45 / scale, 'paint-order': 'stroke' })

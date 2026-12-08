@@ -139,6 +139,12 @@ function download() {
             <pattern :id="`${id}-hatch-${i}`" :width="2.4/tile.k" :height="2.4/tile.k" patternUnits="userSpaceOnUse">
               <path :d="`M0 ${2.4/tile.k}L${2.4/tile.k} 0`" fill="none" stroke="#656d70" :stroke-width=".23/tile.k" />
             </pattern>
+            <template v-for="(stroke,j) in tile.drawing.strokes" :key="j">
+              <pattern v-if="stroke.hatch" :id="`${id}-custom-hatch-${i}-${j}`" :width="stroke.hatch.spacing" :height="stroke.hatch.spacing"
+                patternUnits="userSpaceOnUse" :patternTransform="`rotate(${-stroke.hatch.angle})`">
+                <path :d="`M0 ${stroke.hatch.spacing/2}H${stroke.hatch.spacing}`" :stroke="stroke.fill??'#171a1b'" stroke-width=".25" />
+              </pattern>
+            </template>
             <clipPath :id="`${id}-frame-${i}`"><rect :x="tile.x" :y="tile.y+9" :width="tile.w" :height="tile.h-9" /></clipPath>
           </defs>
           <rect :x="tile.x" :y="tile.y" :width="tile.w" :height="tile.h" fill="none" stroke="#c1c5c6" stroke-width=".21"/>
@@ -148,7 +154,7 @@ function download() {
               <path v-for="(stroke,j) in tile.drawing.strokes" :key="j" :d="stroke.path"
                 :stroke="stroke.tone==='guide'||stroke.tone==='axis'?'#6a7275':'#171a1b'" :stroke-width="pen(stroke)/tile.k"
                 :stroke-dasharray="(stroke.dash??(stroke.tone==='axis'?'5 1 .8 1':'')).split(' ').filter(Boolean).map(n=>Number(n)/tile.k).join(' ')||undefined"
-                :fill="stroke.fill==='hatch'?`url(#${id}-hatch-${i})`:stroke.fill??(stroke.tone==='point'?'#171a1b':'none')"
+                :fill="stroke.hatch?`url(#${id}-custom-hatch-${i}-${j})`:stroke.fill==='hatch'?`url(#${id}-hatch-${i})`:stroke.fill??(stroke.tone==='point'?'#171a1b':'none')"
                 :opacity="stroke.opacity" stroke-linecap="round" stroke-linejoin="round" />
               <text v-for="(label,j) in tile.drawing.labels" :key="j" :x="label.at[0]" :y="label.at[1]"
                 :transform="label.rotate?`rotate(${label.rotate} ${label.at.join(' ')})`:undefined"

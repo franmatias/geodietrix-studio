@@ -3,20 +3,21 @@ import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import SiteHeader from './components/SiteHeader.vue'
-import { useStudioSettings } from './preferences'
+import { labelFonts, useStudioSettings } from './preferences'
 import { applyAvailableUpdate, availableUpdate } from './offline'
 import { storageNotice } from './domain/technical-storage'
 
 const { locale } = useI18n({ useScope: 'global' })
 const route = useRoute()
 const embedded = computed(() => route.query.incrustado === '1')
-const { density, language, contrast, backupReminder, lastBackup } = useStudioSettings()
+const { density, language, contrast, backupReminder, lastBackup, labelFont } = useStudioSettings()
 const backupDue = computed(() => backupReminder.value > 0 && Date.now() - lastBackup.value > backupReminder.value * 86400000)
 watchEffect(() => {
   locale.value = language.value
   document.documentElement.dataset.interfaceSize = density.value
   document.documentElement.dataset.contrast = contrast.value
   document.documentElement.lang = language.value
+  document.documentElement.style.setProperty('--drawing-label-font',labelFonts.find(font=>font.id===labelFont.value)!.family)
 })
 </script>
 

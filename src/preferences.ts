@@ -16,12 +16,19 @@ export function usePreference<T extends string | number>(key: string, fallback: 
 const choice = <T extends string>(key: string, fallback: T, values: readonly T[]) =>
   usePreference(key, fallback, (value): value is T => values.includes(value as T))
 export const navigationDefaults = { mapWidth:145,lensWidth:145,mapX:100,mapY:12,lensX:100,lensY:65 }
+export const labelFonts = [
+  { id: 'technical', label: 'Técnica (Arial)', family: 'Arial, sans-serif' },
+  { id: 'humanist', label: 'Segoe UI', family: '"Segoe UI", "Helvetica Neue", sans-serif' },
+  { id: 'serif', label: 'Georgia', family: 'Georgia, serif' },
+  { id: 'mono', label: 'Consolas', family: 'Consolas, "Courier New", monospace' },
+] as const
 const numeric = (key:string,fallback:number,min:number,max:number) =>
   usePreference(key,fallback,(v):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max)
 const settingsScope = effectScope(true)
 const createSettings = () => ({
   language: choice('language', 'es', ['es', 'en', 'ca', 'gl', 'eu']),
   density: choice('density', 'normal', ['normal', 'large']),
+  labelFont: choice('label-font', 'technical', labelFonts.map(font=>font.id)),
   contrast: choice('contrast', 'system', ['system', 'high']),
   backupReminder: numeric('backup-reminder-days', 0, 0, 90),
   lastBackup: numeric('last-backup', 0, 0, Number.MAX_SAFE_INTEGER),

@@ -69,7 +69,10 @@ export function applyMacro(target: Project, macro: Exercise, offset: Coordinates
       switch (op.type) {
         case 'create-point':
         case 'label': op.params.at = shift(op.params.at); break
-        case 'closed-curve': op.params.vertices = op.params.vertices.map(shift); break
+        case 'closed-curve':
+          op.params.vertices = op.params.vertices.map(shift)
+          op.params.handles = op.params.handles?.map(handle => handle ? shift(handle) : null)
+          break
         case 'polygon': op.params.polygon = transformPolygon(op.params.polygon,shift); break
         case 'd-point': op.params.coords = [op.params.coords[0] + offset[0], op.params.coords[1] + offset[1], op.params.coords[2]]; break
         case 'conic':

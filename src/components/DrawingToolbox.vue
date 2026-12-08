@@ -13,6 +13,7 @@ const icons: Partial<Record<Tool,string>> = {
   label:'M4 5h16M12 5v14m-4 0h8M4 5v4m16-4v4',
   point:'M12 3v6m0 6v6M3 12h6m6 0h6M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
   midpoint:'M3 12h18m-9-4v8', segment:'M5 18 19 6M3 18h4m10-12h4',
+  'angle-segment':'M3 19h18M3 19 17 4M10 19a7 7 0 0 0-2-5',
   line:'M3 20 21 4', ray:'M5 18 20 3m-6 0h6v6',
   circle:'M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16m0 8 6-5',
   arc:'M4 13a8 8 0 0 1 16-2m-8 2-6 7m6-7 6 7',
@@ -27,7 +28,7 @@ const icons: Partial<Record<Tool,string>> = {
   'd-point':'M3 12h18M12 4v16m-2-15h4m-4 14h4', 'd-plane':'M4 19 9 5l11 11Z',
 }
 const edit:Tool[]=['select','erase','move','label']
-const planar:Tool[]=['point','midpoint','segment','line','ray','circle','arc','intersect','parallel-segment','parallel-line','perpendicular-segment','perpendicular-line','polygon','closed-curve','fill','conic']
+const planar:Tool[]=['point','midpoint','segment','angle-segment','line','ray','circle','arc','intersect','parallel-segment','parallel-line','perpendicular-segment','perpendicular-line','polygon','closed-curve','fill','conic']
 const space:Tool[]=['d-point','d-plane']
 const names:Partial<Record<Tool,string>>={arc:'Arco de compás',intersect:'Intersección de circunferencias','d-plane':'Plano por tres puntos'}
 const localizable:Tool[]=['select','point','midpoint','segment','line','ray','circle']
@@ -47,5 +48,6 @@ const label=(tool:Tool)=>localizable.includes(tool)?t(`app.${tool}`):(names[tool
         </button>
       </div>
     </template>
+    <slot name="modifiers" />
   </FloatingTools>
 </template>

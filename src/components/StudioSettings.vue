@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { navigationDefaults, useStudioSettings } from '../preferences'
+import { labelFonts, navigationDefaults, useStudioSettings } from '../preferences'
 import { shortcuts, snapShortcut } from '../domain/tool-shortcuts'
 import { useI18n } from 'vue-i18n'
 
 const settings=useStudioSettings()
 const { t } = useI18n()
-const { language, density, contrast, motion, units, keyboard, grid, axes, snap, layers,
+const { language, density, contrast, motion, units, keyboard, grid, axes, snap, layers, labelFont,
   mapVisible, lensVisible, mapWidth, lensWidth, mapX, mapY, lensX, lensY } = settings
 function resetNavigation(){
   for(const key of Object.keys(navigationDefaults) as (keyof typeof navigationDefaults)[]) settings[key].value=navigationDefaults[key]
@@ -21,6 +21,9 @@ function resetNavigation(){
     </label>
     <label>{{ t('ui.density') }}
       <select v-model="density"><option value="normal">Normal</option><option value="large">Grande</option></select>
+    </label>
+    <label>Tipografía de etiquetas
+      <select v-model="labelFont"><option v-for="font in labelFonts" :key="font.id" :value="font.id">{{ font.label }}</option></select>
     </label>
     <label>{{ t('ui.contrast') }}
       <select v-model="contrast"><option value="system">Como el sistema</option><option value="high">Alto contraste</option></select>

@@ -49,7 +49,7 @@ const format = new Intl.NumberFormat('es', { maximumFractionDigits: 2 })
       <line v-if="marker.mark === 'dimension'" :x1="marker.tick[0]" :y1="marker.tick[1]" :x2="marker.tick[2]" :y2="marker.tick[3]" />
     </g>
     <template v-for="(end,i) in ends" :key="i">
-      <text v-if="endpointHasLabel(marks,i===0?'from':'to')" class="segment-end-label" :x="end[0]+5*scale" :y="-end[1]-6*scale"
+      <text v-if="endpointHasLabel(marks,i===0?'from':'to') && labels?.[i] !== ''" class="segment-end-label" :x="end[0]+5*scale" :y="-end[1]-6*scale"
         :font-size="11*scale" transform="scale(1 -1)">{{ labels?.[i] ?? (i===0?'A':'B') }}</text>
     </template>
     <g v-if="drawing.ends.some((mark) => mark.mark === 'dimension')" :transform="`translate(${drawing.mid[0]} ${drawing.mid[1]}) rotate(${drawing.angle}) scale(1 -1)`">

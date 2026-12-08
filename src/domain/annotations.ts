@@ -22,6 +22,10 @@ export const markStyles = [
 ] as const satisfies readonly { value: DimensionMark; label: string }[]
 export const LabelModeSchema = z.enum(['none', 'upper', 'lower', 'number'])
 export type LabelMode = z.infer<typeof LabelModeSchema>
+export function labelModeFor(label: string | undefined): LabelMode {
+  if (!label) return 'none'
+  return /^\d+$/.test(label) ? 'number' : /^[a-z]+$/.test(label) ? 'lower' : 'upper'
+}
 export const labelModes: Record<LabelMode, string> = {
   none: 'Ninguno', upper: 'Mayúsculas', lower: 'Minúsculas', number: 'Números',
 }
@@ -96,28 +100,35 @@ export function constrainCurvePoint(origin: Coordinates, target: Coordinates, fi
   const angle = snappedCurveAngle(Math.atan2(dy, dx), fine, start)
   return [origin[0] + radius * Math.cos(angle), origin[1] + radius * Math.sin(angle)]
 }
-export function closedCurvePath(vertices: Coordinates[]) {
+export const SplineHandlesSchema = z.array(CoordinateSchema.nullable()).max(500)
+type SplineHandles = readonly (Coordinates | null)[]
+
+export function splineHandle(vertices: Coordinates[], index: number, handles?: SplineHandles): Coordinates {
+  const at = vertices[index]
+  const before = vertices[(index + vertices.length - 1) % vertices.length]
+  const after = vertices[(index + 1) % vertices.length]
+  return handles?.[index] ?? [at[0]+(after[0]-before[0])/6, at[1]+(after[1]-before[1])/6]
+}
+function splineSegment(vertices: Coordinates[], index: number, handles?: SplineHandles) {
+  const next = (index+1)%vertices.length
+  const p = vertices[index], q = vertices[next]
+  const outgoing = splineHandle(vertices,index,handles), opposite = splineHandle(vertices,next,handles)
+  return [p,outgoing,[2*q[0]-opposite[0],2*q[1]-opposite[1]],q] as const
+}
+
+export function closedCurvePath(vertices: Coordinates[], handles?: SplineHandles) {
   const n = vertices.length
   if (n < 3) return ''
-  const at = (index: number) => vertices[(index + n) % n]
-  const path = vertices.map((current, i) => {
-    const previous = at(i - 1)
-    const next = at(i + 1)
-    const after = at(i + 2)
-    return `C${current[0] + (next[0] - previous[0]) / 6} ${current[1] + (next[1] - previous[1]) / 6} ${next[0] - (after[0] - current[0]) / 6} ${next[1] - (after[1] - current[1]) / 6} ${next[0]} ${next[1]}`
-  })
+  const path = vertices.map((_, i) => `C${splineSegment(vertices,i,handles).slice(1).flat().join(' ')}`)
   return `M${vertices[0][0]} ${vertices[0][1]}${path.join('')}Z`
 }
 
-export function sampleClosedCurve(vertices: Coordinates[]) {
-  const n = vertices.length
-  const at = (index: number) => vertices[(index + n) % n]
-  return vertices.flatMap((p, i) => {
-    const previous = at(i - 1), next = at(i + 1), after = at(i + 2)
+export function sampleClosedCurve(vertices: Coordinates[], handles?: SplineHandles) {
+  return vertices.flatMap((_, i) => {
+    const [p,c1,c2,q] = splineSegment(vertices,i,handles)
     return Array.from({ length: 16 }, (_, j): Coordinates => {
       const t = j / 16, s = 1 - t
-      const axis = (k: 0 | 1) => s ** 3 * p[k] + 3 * s ** 2 * t * (p[k] + (next[k] - previous[k]) / 6) +
-        3 * s * t ** 2 * (next[k] - (after[k] - p[k]) / 6) + t ** 3 * next[k]
+      const axis = (k: 0 | 1) => s ** 3 * p[k] + 3 * s ** 2 * t * c1[k] + 3 * s * t ** 2 * c2[k] + t ** 3 * q[k]
       return [axis(0), axis(1)]
     })
   })

@@ -1,8 +1,9 @@
 import { circularArc } from './geometry'
 import { getCircleRadius, type Coordinates, type Entity, type Project } from './project'
 import { movePolygonVertex, polygonVertices } from './polygon'
+import { splineHandle } from './annotations'
 
-export type CurveGrip = { id:string; label:string; at:Coordinates }
+export type CurveGrip = { id:string; label:string; at:Coordinates; anchor?: Coordinates }
 const bearing = (center:Coordinates, point:Coordinates) => Math.atan2(point[1]-center[1],point[0]-center[0])
 const polar = (center:Coordinates, angle:number, radius:number):Coordinates =>
   [center[0]+radius*Math.cos(angle),center[1]+radius*Math.sin(angle)]
@@ -38,7 +39,12 @@ export function curveGrips(project:Project,entity:Entity):CurveGrip[]{
   }
   if(entity.type==='closed-curve'||entity.type==='polygon'){
     const vertices=entity.type==='polygon'?polygonVertices(entity.polygon):entity.vertices
-    return vertices.map((at,i)=>({id:`vertex-${i}`,label:`Mover vértice ${i+1}`,at}))
+    const grips: CurveGrip[] = vertices.map((at,i)=>({id:`vertex-${i}`,label:`Mover vértice ${i+1}`,at}))
+    if (entity.type === 'closed-curve') vertices.forEach((at,index) => grips.push({
+      id: `tangent-${index}`, label: `Ajustar tangente del vértice ${index+1}`,
+      anchor: at, at: splineHandle(vertices,index,entity.handles),
+    }))
+    return grips
   }
   if(entity.type==='technical'&&(entity.recipe.mode==='ellipseIsometric'||entity.recipe.mode==='ovoid')){
     const a=point(project,entity.refs[0]),b=point(project,entity.refs[1])
@@ -81,9 +87,18 @@ export function adjustCurve(project:Project,entity:Entity,handle:string,at:Coord
     const polygon=movePolygonVertex(entity.polygon,Number(handle.slice(7)),at)
     return polygon?{...entity,polygon}:null
   }
-  if(entity.type==='closed-curve'&&handle.startsWith('vertex-')){
-    const index=Number(handle.slice(7))
-    return {...entity,vertices:entity.vertices.map((vertex,i)=>i===index?[...at]:vertex)}
+  if(entity.type==='closed-curve'&&(handle.startsWith('vertex-')||handle.startsWith('tangent-'))){
+    const index=Number(handle.split('-')[1])
+    const vertex=entity.vertices[index]
+    if (!vertex) return null
+    const handles=entity.vertices.map((_, i) => entity.handles?.[i] ?? null)
+    if (handle.startsWith('tangent-')) {
+      handles[index]=[...at]
+      return {...entity,handles}
+    }
+    const previous=handles[index]
+    if(previous) handles[index]=[previous[0]+at[0]-vertex[0],previous[1]+at[1]-vertex[1]]
+    return {...entity,handles,vertices:entity.vertices.map((point,i)=>i===index?[...at]:point)}
   }
   if(entity.type==='technical'&&handle==='size'){
     const anchor=point(project,entity.refs[0])
