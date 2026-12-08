@@ -319,6 +319,10 @@ const labelMode=ref<LabelMode>('upper')
 const segmentMarks=ref<SegmentMarks>({})
 const newSegmentMarks=computed<SegmentMarks>(()=>({...segmentMarks.value,labelMode:labelMode.value}))
 const radiusOverride=ref(0)
+const compassOpening = usePreference('compass-opening', 0,
+  (value): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0)
+const lastCompassOpening = ref(0)
+const effectiveCompassRadius = computed(() => compassOpening.value || Math.max(0,Number(radiusOverride.value)||0))
 const isoCircle=ref(false)
 const moveAxis=ref<'free'|'x'|'y'|'z'>('free')
 const moveValue=ref(10)
@@ -1393,7 +1397,7 @@ const arcMotion = ref({ angle: 0, sweep: 0 })
 const arcAngle = (center: Coordinates, at: Coordinates) => Math.atan2(at[1]-center[1], at[0]-center[0])
 const arcStartReference = computed(() => {
   const [center,start]=arcDraft.value
-  const radius=radiusOverride.value
+  const radius=effectiveCompassRadius.value
   if(!start||!(radius>0))return start
   if(Math.abs(Math.hypot(start.at[0]-center.at[0],start.at[1]-center.at[1])-radius)<1e-8)return start
   const angle=arcAngle(center.at,start.at)
@@ -1409,10 +1413,11 @@ function trackArc(at: Coordinates) {
     arcMotion.value.sweep + Math.atan2(Math.sin(delta), Math.cos(delta)))) }
 }
 function createSizedCircle(center:DrawingAnchor,radius:number,through?:string){
-  if(isoCircle.value&&isometricGrid.value&&radius>0){
-    return editor.addConic({kind:'ellipse',origin:center.at,a:radius,b:radius/Math.sqrt(3),angle:Math.PI/6})
-  }
-  return editor.drawCircle(center,radius,labelMode.value,through)
+  const id = isoCircle.value&&isometricGrid.value&&radius>0
+    ? editor.addConic({kind:'ellipse',origin:center.at,a:radius,b:radius/Math.sqrt(3),angle:Math.PI/6})
+    : editor.drawCircle(center,radius,labelMode.value,through)
+  if (id) lastCompassOpening.value = radius
+  return id
 }
 watch(() => editor.tool, cancelIntersection)
 function cancelIntersection() {
@@ -1428,7 +1433,7 @@ function chooseArcPoint(world: Coordinates, existingId?: string) {
     const radius = Math.hypot(world[0]-center.at[0], world[1]-center.at[1])
     if (radius < 1e-8) return
     const angle = arcAngle(center.at, world)
-    const fixed = radiusOverride.value > 0 ? radiusOverride.value : radius
+    const fixed = effectiveCompassRadius.value || radius
     const at: Coordinates = [center.at[0]+fixed*Math.cos(angle), center.at[1]+fixed*Math.sin(angle)]
     arcDraft.value = [center, { at, id: fixed === radius ? existingId : undefined }]
     arcMotion.value = { angle, sweep: 0 }
@@ -1438,7 +1443,9 @@ function chooseArcPoint(world: Coordinates, existingId?: string) {
   const result = pendingArc.value
   if (!result) return
   const end = existingId && Math.hypot(world[0]-result.curve.end[0], world[1]-result.curve.end[1]) < 1e-7 ? existingId : undefined
-  editor.setSelection(editor.drawCompassArc([center,arcStartReference.value!,{at:result.curve.end,id:end}],result.ccw,result.settings,labelMode.value))
+  const id = editor.drawCompassArc([center,arcStartReference.value!,{at:result.curve.end,id:end}],result.ccw,result.settings,labelMode.value)
+  editor.setSelection(id)
+  if (id) lastCompassOpening.value = result.curve.radius
   arcDraft.value = []
 }
 const pendingArc = computed(() => {
@@ -1457,8 +1464,15 @@ const pendingArc = computed(() => {
 })
 const arcRadiusPreview = computed(() => {
   const [center,start] = arcDraft.value
-  return center && !start ? radiusOverride.value > 0 ? radiusOverride.value
+  return center && !start ? effectiveCompassRadius.value > 0 ? effectiveCompassRadius.value
     : Math.hypot(pointer.value[0]-center.at[0],pointer.value[1]-center.at[1]) : 0
+})
+const availableCompassOpening = computed(() => {
+  const [center,start] = arcDraft.value
+  if (radiusOverride.value > 0) return radiusOverride.value
+  if (editor.tool === 'arc' && center && start) return Math.hypot(start.at[0]-center.at[0],start.at[1]-center.at[1])
+  const draft = editor.tool === 'arc' ? arcRadiusPreview.value : circlePreviewRadius()
+  return draft > 1e-8 ? draft : lastCompassOpening.value
 })
 const choices = computed(() => {
   if (!intersectionPair.value) return []
@@ -1680,8 +1694,9 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
   const snapped = !activeSnap.value && !adjusted && !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
   const hit = existing ?? snapped
   const anchor: DrawingAnchor = { at: hit?.[1].at ?? world, id: hit?.[0] }
-  if(editor.tool==='circle'&&radiusOverride.value>0){
-    editor.setSelection(createSizedCircle(anchor,radiusOverride.value))
+  if(editor.tool==='circle'&&effectiveCompassRadius.value>0){
+    editor.setSelection(createSizedCircle(planarStart.value ?? anchor,effectiveCompassRadius.value))
+    planarStart.value = null
     return
   }
   const start = planarStart.value
@@ -1833,8 +1848,7 @@ function eraseDrawingEntity(id: string | null) {
     toolMessage.value='El elemento tiene construcciones dependientes. Activa su borrado para eliminarlo.'
     return
   }
-  editor.deleteEntity(id)
-  toolMessage.value = ''
+  toolMessage.value = editor.deleteEntity(id) ? '' : 'Hay una construcción dependiente bloqueada.'
 }
 
 function onWheel(event: WheelEvent) {
@@ -1926,7 +1940,7 @@ function onKeydown(event: KeyboardEvent) {
     editor.canDeleteEntity(editor.selectedId)
   ) {
     event.preventDefault()
-    editor.deleteEntity(editor.selectedId)
+    if (!editor.deleteEntity(editor.selectedId)) toolMessage.value = 'Hay una construcción dependiente bloqueada.'
   } else if (!isEditingText && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
     event.preventDefault()
     event.shiftKey ? editor.redo() : editor.undo()
@@ -2070,7 +2084,7 @@ function circleRadius(circle: CircleEntity): number | null {
 
 function circlePreviewRadius(): number {
   const center = planarStart.value?.at
-  return center ? Math.hypot(center[0] - pointer.value[0], center[1] - pointer.value[1]) : 0
+  return center ? effectiveCompassRadius.value || Math.hypot(center[0] - pointer.value[0], center[1] - pointer.value[1]) : 0
 }
 
 function localize(text: Record<string, string>) {
@@ -2780,7 +2794,10 @@ onUnmounted(() => {
                 </template>
               </div>
               <div v-if="editor.tool==='circle'||editor.tool==='arc'" class="coordinate-form" aria-label="Modificadores de la herramienta">
-                <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio <input v-model.number="radiusOverride" type="number" min="0" step="any" /></label>
+                <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio <input v-model.number="radiusOverride" :disabled="compassOpening > 0" type="number" min="0" step="any" /></label>
+                <button v-if="compassOpening > 0" type="button" class="studio-button" @click="compassOpening=0">Liberar abertura de {{ guideLength(compassOpening) }}</button>
+                <button v-else type="button" class="studio-button" :disabled="!availableCompassOpening"
+                  @click="compassOpening=availableCompassOpening">Fijar abertura del compás</button>
                 <label v-if="editor.tool==='circle'&&isometricGrid"><input v-model="isoCircle" type="checkbox" /> Elipse isométrica</label>
                 <template v-if="editor.tool==='arc'">
                   <label>Amplitud (°, 0 por puntos) <input v-model.number="arcDegrees" type="number" min="0" max="359.999" step="any" /></label>
@@ -3206,7 +3223,7 @@ onUnmounted(() => {
           <button type="submit" class="studio-button">Colocar rótulo</button>
           <button type="button" class="studio-button" @click="placeProjectionLabel(true)">Posición automática</button>
         </form>
-        <LayerPanel v-model:open="layersOpen" :entities="editor.project.scene.entities" :selected-id="editor.selectedId"
+        <LayerPanel v-model:open="layersOpen" :entities="editor.project.scene.entities" :selected-id="editor.selectedId" :spatial="dihedral"
           @select="(id) => { editor.setTool('select'); editor.setSelection(id) }" @change="editor.updatePresentation"
           @duplicate="editor.setSelection(editor.duplicateSelected() ?? editor.selectedId)" @reorder="editor.reorderSelected"
           @group="editor.groupEntities" @visibility="editor.setLayerVisibility" />

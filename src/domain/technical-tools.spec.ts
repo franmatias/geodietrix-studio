@@ -10,6 +10,35 @@ import { constructTechnical, rotateSpatial } from './technical-tools'
 import { sectionSolid, unfoldSolid } from './technical-solid'
 
 describe('construcciones técnicas', () => {
+  it('resuelve las ramas de enlaces recta–circunferencia y respeta los contactos interiores y exteriores', () => {
+    const line:Coordinates[] = [[-20,0],[20,0],[0,0],[0,10]]
+    for (const contact of [1,-1]) for (const branch of [1,-1]) {
+      const drawing = constructTechnical({mode:'lineCircleFillet',values:[4,1,contact,branch]},line)!
+      const [center,a,b]=drawing.labels!.map(mark=>mark.at)
+      expect(center[1]).toBeCloseTo(4)
+      expect(Math.sign(center[0])).toBe(branch)
+      expect(a).toEqual([center[0],0])
+      expect(Math.hypot(...b)).toBeCloseTo(10)
+      expect(Math.hypot(b[0]-center[0],b[1]-center[1])).toBeCloseTo(4)
+      expect(center[0]*b[1]-center[1]*b[0]).toBeCloseTo(0)
+    }
+    expect(constructTechnical({mode:'lineCircleFillet',values:[4,-1,1,1]},[[-20,0],[20,0],[0,40],[0,50]])).toBeNull()
+  })
+
+  it('enlaza dos circunferencias con contacto mixto y cierra los cuatro arcos del óvalo', () => {
+    const drawing=constructTechnical({mode:'circleFillet',values:[12,1,-1,1]},[[0,0],[10,0],[24,0],[32,0]])!
+    const [center,a,b]=drawing.labels!.map(mark=>mark.at)
+    expect(Math.hypot(...a)).toBeCloseTo(10)
+    expect(Math.hypot(b[0]-24,b[1])).toBeCloseTo(8)
+    for (const point of [a,b]) expect(Math.hypot(point[0]-center[0],point[1]-center[1])).toBeCloseTo(12)
+    for (const path of drawing.paths!) for (const [x,y] of path) expect(Math.hypot(x-center[0],y-center[1])).toBeCloseTo(12)
+    const paths=constructTechnical({mode:'oval',values:[30,18]},[[0,0],[1,0]])!.paths!
+    expect(paths).toHaveLength(4)
+    paths.forEach((path,index)=> {
+      const a=path.at(-1)!,b=paths[(index+1)%paths.length][0]
+      expect(Math.hypot(a[0]-b[0],a[1]-b[1])).toBeCloseTo(0)
+    })
+  })
   it('conserva la coincidencia y la tangencia después de editar, grabar y cargar', () => {
     setActivePinia(createPinia())
     const editor = useEditorStore()

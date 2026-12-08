@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { platonicSolids, solidPerspectives, technicalReferenceType, technicalTools, toolSpec, type TechnicalMode } from '../domain/technical-tools'
+import { platonicSolids, solidPerspectives, technicalChoices, technicalReferenceType, technicalTools, toolSpec, type TechnicalMode } from '../domain/technical-tools'
 import { resolveTechnical } from '../domain/technical-scene'
 import { supportsSolidUnfold } from '../domain/technical-solid'
 import { useEditorStore } from '../stores/editor'
@@ -115,6 +115,9 @@ function bindPoint() {
       <label v-for="([name],i) in spec.numbers" :key="`${mode}-value-${i}`">{{ name }}
         <select v-if="(mode==='solidPerspective' || mode==='dPlatonic') && i===0" v-model="values[i]">
           <option v-for="(choice, index) in mode==='dPlatonic' ? platonicSolids : solidPerspectives" :key="choice" :value="index">{{ choice }}</option>
+        </select>
+        <select v-else-if="technicalChoices(mode,i)" v-model.number="values[i]">
+          <option v-for="[choice, value] in technicalChoices(mode,i)" :key="value" :value="value">{{ choice }}</option>
         </select>
         <input v-else v-model.number="values[i]" type="number" step="any" min="-10000" max="10000" required>
       </label>

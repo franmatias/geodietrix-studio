@@ -7,6 +7,42 @@ function screenPoint(node: SVGCircleElement) {
   return { x: center.x, y: center.y }
 }
 
+test('explora una sección del glosario con el deslizador y la animación', async ({page}) => {
+  await page.emulateMedia({ reducedMotion:'no-preference' })
+  await page.goto('./#/glosario/seccion')
+  await expect(page.getByRole('heading',{name:'Sección',exact:true})).toBeVisible()
+  const slider=page.getByRole('slider',{name:'Distancia del plano al centro (mm)'})
+  const result=page.locator('.glossary-example output')
+  await expect(result).toContainText('= 20 mm')
+  await slider.press('End')
+  await expect(result).toContainText('= 0 mm')
+  await page.getByRole('button',{name:'Reiniciar',exact:true}).click()
+  await page.getByRole('button',{name:'Animar ejemplo'}).click()
+  await expect(page.getByRole('button',{name:'Pausar'})).toBeVisible()
+  await expect(slider).toHaveValue('20')
+  await expect(result).toContainText('= 0 mm')
+})
+
+test('reutiliza una abertura bloqueada al cambiar entre compás y circunferencia', async ({page}) => {
+  await page.goto('./#/editor')
+  await page.getByRole('button',{name:'Arco de compás'}).click()
+  await page.getByLabel('Radio',{exact:true}).fill('18')
+  await page.getByRole('button',{name:'Fijar abertura del compás'}).click()
+  await page.getByRole('button',{name:'Circunferencia',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Liberar abertura de 18 mm'})).toBeVisible()
+  const drawing=page.locator('.drawing-canvas')
+  await drawing.scrollIntoViewIfNeeded()
+  const bounds=(await drawing.boundingBox())!
+  const x=bounds.x+bounds.width*.6, y=bounds.y+bounds.height*.55
+  await page.mouse.click(x,y)
+  await expect(drawing.locator('.entity-circle')).toHaveAttribute('r','18')
+  await page.getByRole('button',{name:'Arco de compás'}).click()
+  await drawing.scrollIntoViewIfNeeded()
+  const current=(await drawing.boundingBox())!
+  await page.mouse.click(current.x+current.width*.5,current.y+current.height*.35)
+  await expect(drawing.locator('.arc-radius-guide')).toHaveAttribute('r','18')
+})
+
 test('mide el segmento de ángulo desde una referencia oblicua', async ({ page }) => {
   await page.goto('./#/editor')
   const drawing = page.locator('.drawing-canvas')

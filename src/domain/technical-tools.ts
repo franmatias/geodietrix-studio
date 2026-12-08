@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Coordinates as P2, SpatialCoordinates as P3 } from './project'
 import { convexSolid, projectSolid, sectionSolid, solidPerspectives, sphereMesh } from './technical-solid'
 import type { CurvedSurface } from './curved-section'
+import { intersectCircles } from './geometry'
 
 type ToolSpec = { label: string; refs: readonly string[]; numbers: readonly (readonly [string, number])[]; spatial?: true; point?: true; polygon?: true; solid?: true }
 export const technicalTools = {
@@ -10,6 +11,7 @@ export const technicalTools = {
   divide: {label:'Dividir segmento',refs:['Extremo A','Extremo B'],numbers:[['Partes',4]]},
   golden: {label:'Sección áurea de un segmento',refs:['Extremo A','Extremo B'],numbers:[]},
   rectify: {label:'Rectificar una circunferencia mediante su longitud',refs:['Centro','Punto en la circunferencia','Origen del segmento','Dirección'],numbers:[]},
+  rectifyArc: {label:'Rectificar un arco circular',refs:['Centro','Punto en la circunferencia','Origen del segmento','Dirección'],numbers:[['Amplitud (°)',90]]},
   regular: {label:'Polígono regular por el lado',refs:['A','B'],numbers:[['Lados',6]]},
   length: {label:'Transportar una distancia',refs:['A de referencia','B de referencia','Origen','Dirección'],numbers:[]},
   equal: {label:'Segmento de longitud exacta',refs:['Origen','Dirección'],numbers:[['Longitud (mm)',30]]},
@@ -25,6 +27,9 @@ export const technicalTools = {
   tangent: {label:'Tangentes desde un punto',refs:['Punto exterior','Centro','Punto de la circunferencia'],numbers:[]},
   commonTangents: {label:'Tangentes comunes a dos circunferencias',refs:['Centro A','Punto de A','Centro B','Punto de B'],numbers:[]},
   fillet: {label:'Enlace entre dos rectas concurrentes',refs:['Punto de la primera recta','Vértice','Punto de la segunda recta'],numbers:[['Radio (mm)',12]]},
+  lineCircleFillet: {label:'Enlace tangente entre recta y circunferencia',refs:['Inicio de recta','Dirección de recta','Centro de circunferencia','Punto de radio'],numbers:[['Radio de enlace (mm)',12],['Lado de la recta',1],['Contacto con la circunferencia',1],['Rama',1]]},
+  circleFillet: {label:'Enlace tangente entre dos circunferencias',refs:['Centro A','Punto de A','Centro B','Punto de B'],numbers:[['Radio de enlace (mm)',18],['Contacto con A',1],['Contacto con B',1],['Rama',1]]},
+  oval: {label:'Óvalo de cuatro centros por sus ejes',refs:['Centro','Dirección del eje mayor'],numbers:[['Semieje mayor (mm)',30],['Semieje menor (mm)',18]]},
   ellipseIsometric: {label:'Óvalo isométrico de cuatro centros',refs:['Centro','Dirección del eje mayor'],numbers:[['Semieje mayor (mm)',25]]},
   ovoid: {label:'Ovoide de cuatro centros',refs:['Centro de la base','Dirección del eje de simetría'],numbers:[['Radio base (mm)',20]]},
   spiral: {label:'Espiral de Arquímedes',refs:['Centro','Dirección inicial'],numbers:[['Paso (mm)',9],['Vueltas',3]]},
@@ -74,6 +79,13 @@ export const technicalTools = {
 export { solidPerspectives }
 export const platonicSolids = ['Tetraedro','Hexaedro','Octaedro','Dodecaedro','Icosaedro'] as const
 export type TechnicalMode = keyof typeof technicalTools
+export function technicalChoices(mode:TechnicalMode,index:number):readonly (readonly [string,number])[]|undefined {
+  const contacts = [['Exterior',1],['Interior',-1]] as const
+  const branches = [['Primera solución',1],['Segunda solución',-1]] as const
+  const sides = [['Izquierda',1],['Derecha',-1]] as const
+  if (mode==='lineCircleFillet') return [undefined,sides,contacts,branches][index]
+  if (mode==='circleFillet') return [undefined,contacts,contacts,branches][index]
+}
 export function toolSpec(mode:TechnicalMode):ToolSpec { return technicalTools[mode] }
 export function matchesTechnicalRefs(mode:TechnicalMode,count:number) {
   const spec=toolSpec(mode)
@@ -139,6 +151,19 @@ function bisectorWings(start:Vec,end:Vec):P2[][] {
   return [path(start,end),arrow(start,u),arrow(end,multiply(u,-1))]
 }
 
+function contactPoint(center:Vec,locus:Vec,radius:number,linkRadius:number,contact:number) {
+  const axis = normalized(subtract(locus,center))
+  if (!axis) return null
+  return add(center,multiply(axis,contact===-1 && linkRadius>radius ? -radius : radius))
+}
+
+function tangentLink(center:Vec, start:Vec | null, end:Vec | null, radius:number):TechnicalDrawing|null {
+  if (!start || !end || length(subtract(start,end))<epsilon) return null
+  const a=subtract(start,center), b=subtract(end,center)
+  return { paths:[sampleArc(center,radius,angleOf(a),sweepBetween(a,b))],
+    auxiliary:[path(start,center,end)],labels:[label(center,'O'),label(start,'T₁'),label(end,'T₂')] }
+}
+
 function planar(recipe:TechnicalRecipe,points:P2[]):TechnicalDrawing|null {
   const [A,B,C,D,E]=points
   const [measure=0,param=0]=recipe.values
@@ -176,9 +201,14 @@ function planar(recipe:TechnicalRecipe,points:P2[]):TechnicalDrawing|null {
       const division=add(A,multiply(u,ab/phi)), marker=multiply(normal2(u),2)
       return {paths:[path(A,B),path(subtract(division,marker),add(division,marker))],labels:[label(division,'Φ')]}
     }
+    case 'rectifyArc':
     case 'rectify': {
       const guide=normalized(subtract(D,C))
-      return u&&guide?{paths:[path(C,add(C,multiply(guide,2*Math.PI*ab)))],labels:[label(C,`2πr ≈ ${metric(2*Math.PI*ab)} mm`)]}:null
+      const degrees=recipe.mode==='rectify'?360:measure
+      if (!u||!guide||degrees<=0||degrees>360) return null
+      const distance=ab*rad(degrees)
+      return {paths:[path(C,add(C,multiply(guide,distance)))],
+        labels:[label(C,`${recipe.mode==='rectify'?'2πr':'r·θ'} ≈ ${metric(distance)} mm`)]}
     }
     case 'bisector': {
       if(!u) return null
@@ -254,7 +284,11 @@ function planar(recipe:TechnicalRecipe,points:P2[]):TechnicalDrawing|null {
     }
     case 'tangent': {
       const r=length(subtract(C,B))
-      if(!u||r<=epsilon||ab<=r+epsilon) return null
+      if(!u||r<=epsilon||ab<r-epsilon) return null
+      if (Math.abs(ab-r)<=epsilon) {
+        const n=multiply(normal2(u),r)
+        return {paths:[path(subtract(A,n),add(A,n))],labels:[label(A,'T')]}
+      }
       const d=angleOf(subtract(A,B)), delta=Math.acos(r/ab)
       const touches=[d+delta,d-delta].map(t=>add(B,multiply(direction(t),r)))
       return {paths:touches.map(t=>path(A,t)),labels:touches.map((t,i)=>label(t,`T${i+1}`))}
@@ -264,14 +298,50 @@ function planar(recipe:TechnicalRecipe,points:P2[]):TechnicalDrawing|null {
       if(!axis||r<=epsilon||R<=epsilon) return null
       const paths=[1,-1].flatMap(sign=>{
         const k=(r-sign*R)/gap
-        if(Math.abs(k)>=1-epsilon) return []
-        const h=Math.sqrt(1-k*k)
+        if(Math.abs(k)>1+epsilon) return []
+        const h=Math.sqrt(Math.max(0,1-k*k))
+        if (h<epsilon) {
+          const touch=add(A,multiply(axis,k*r)), direction=multiply(normal2(axis),Math.max(r,R))
+          return [path(subtract(touch,direction),add(touch,direction))]
+        }
         return [h,-h].map(side=>{
           const n=add(multiply(axis,k),multiply(normal2(axis),side))
           return path(add(A,multiply(n,r)),add(C,multiply(n,sign*R)))
         })
       })
       return paths.length?{paths}:null
+    }
+    case 'lineCircleFillet': {
+      const [,side,contact,branch] = recipe.values
+      const r=length(subtract(D,C)), locusRadius=Math.abs(r+contact*measure)
+      if (!u || measure<=epsilon || r<=epsilon || locusRadius<=epsilon ||
+        [side,contact,branch].some(sign=>Math.abs(sign)!==1)) return null
+      const offset=multiply(normal2(u),side*measure), origin=add(A,offset)
+      const foot=add(origin,multiply(u,dot(subtract(C,origin),u)))
+      const alongSquared=locusRadius**2-length(subtract(C,foot))**2
+      if(alongSquared < -epsilon) return null
+      const center=add(foot,multiply(u,branch*Math.sqrt(Math.max(0,alongSquared))))
+      return tangentLink(center,subtract(center,offset),contactPoint(C,center,r,measure,contact),measure)
+    }
+    case 'circleFillet': {
+      const [,firstContact,secondContact,branch] = recipe.values
+      const r=ab, R=length(subtract(D,C))
+      const first=Math.abs(r+firstContact*measure), second=Math.abs(R+secondContact*measure)
+      if (Math.min(measure,r,R,first,second)<=epsilon || [firstContact,secondContact,branch].some(sign=>Math.abs(sign)!==1)) return null
+      const centers=intersectCircles(A,first,C,second)
+      if(!centers) return null
+      const center=centers[branch===1?0:1]
+      return tangentLink(center,contactPoint(A,center,r,measure,firstContact),contactPoint(C,center,R,measure,secondContact),measure)
+    }
+    case 'oval': {
+      if (!u || param<=0 || measure<=param) return null
+      const r=param/2, c=measure-r, R=(c*c+param*param-r*r)/(2*(param-r)), d=R-param
+      const theta=Math.atan2(d,c)
+      const transform=([x,y]:P2)=>p2(add(A,add(multiply(u,x),multiply(normal2(u),y))))
+      return {paths:[
+        sampleArc([c,0],r,-theta,2*theta),sampleArc([0,-d],R,theta,Math.PI-2*theta),
+        sampleArc([-c,0],r,Math.PI-theta,2*theta),sampleArc([0,d],R,Math.PI+theta,Math.PI-2*theta),
+      ].map(trace=>trace.map(transform))}
     }
     case 'ellipseIsometric': {
       if(!u||measure<=0) return null

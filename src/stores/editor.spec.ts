@@ -28,6 +28,40 @@ describe('editor store', () => {
     vi.unstubAllGlobals()
   })
 
+  it('copia las dos salidas de una paralela y mantiene su grafo independiente', () => {
+    const editor=useEditorStore()
+    const a=editor.addPoint([0,0]), b=editor.addPoint([20,0]), c=editor.addPoint([0,10])
+    const original=editor.addDirectedStroke('parallel-line',a,b,c,10)!
+    editor.setSelection(original)
+    const duplicated=editor.duplicateSelected()!
+    const copy=editor.project.operations.at(-1)!
+    expect(copy.outputs).toHaveLength(2)
+    expect(copy.inputs).not.toContain(c)
+    expect(editor.project.scene.entities[duplicated]).toMatchObject({from:copy.inputs[2],to:copy.outputs[0].id})
+    editor.movePoint(c,[0,30])
+    expect(editor.project.scene.entities[copy.inputs[2]]).toMatchObject({at:[8,2]})
+  })
+
+  it('mueve, copia, ordena y bloquea un grupo sin desplazar dos veces sus puntos compartidos', () => {
+    const editor=useEditorStore()
+    const a=editor.addPoint([0,0]), b=editor.addPoint([20,0]), c=editor.addPoint([20,10])
+    const first=editor.addSegment(a,b), second=editor.addSegment(b,c)
+    editor.groupEntities([first,second],'Perfil')
+    expect(editor.moveLayer('Perfil',[5,8,0])).toBe(true)
+    expect(editor.project.scene.entities[b]).toMatchObject({at:[25,8]})
+    editor.undo()
+    expect(editor.project.scene.entities[b]).toMatchObject({at:[20,0]})
+    expect(editor.duplicateLayer('Perfil')).toBe('Perfil · copia')
+    expect(editor.updateLayer('Perfil','front')).toBe(true)
+    expect(editor.project.scene.entities[second].order).toBeGreaterThan(editor.project.scene.entities[first].order!)
+    editor.updateLayer('Perfil','lock')
+    expect(editor.moveLayer('Perfil',[5,8,0])).toBe(false)
+    expect(editor.deleteLayer('Perfil')).toBe(false)
+    editor.updateLayer('Perfil','unlock')
+    expect(editor.deleteLayer('Perfil')).toBe(true)
+    expect(editor.segments).toHaveLength(2)
+  })
+
   it('conserva los puntos compartidos y retira los auxiliares al borrar su última figura', () => {
     const editor = useEditorStore()
     const radiusPoint = editor.addPoint([20,0])

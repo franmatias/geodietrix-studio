@@ -11,6 +11,7 @@ import { spatialPlane } from '../domain/dihedral-plane'
 import { ConicSchema } from '../domain/conic'
 import { ArcSettingsSchema, ClosedCurveSchema, directionIsLine, directedUnit, enclosesArea, isDirectionMode, labelModeFor, nextSequenceLabel, type ArcSettings, type DimensionMark, type DirectionMode, type LabelMode, type SegmentMarks } from '../domain/annotations'
 import { spatiallyTransformedProject, translatedProject } from '../domain/translation'
+import { copySelection, moveSelection } from '../domain/selection-copy'
 import {
   createCircleEntity,
   createLineEntity,
@@ -200,19 +201,48 @@ export const useEditorStore = defineStore('editor', {
       return true
     },
     duplicateSelected() {
-      const id=this.selectedId
-      const entity=id&&this.project.scene.entities[id]
-      if(!entity) return null
-      const offset=([x,y]:Coordinates):Coordinates=>[x+8,y-8]
-      if(entity.type==='point') return this.addPoint(offset(entity.at),labelModeFor(entity.label))
-      if(entity.type==='d-point') return this.addDihedralPoint([entity.coords[0]+8,entity.coords[1],entity.coords[2]],labelModeFor(entity.label))
-      const operation=this.project.operations.find(op=>op.outputs.length===1&&op.outputs[0].id===id)
-      if(!operation) return null
-      const next=`copy-${crypto.randomUUID()}`
-      const output={...operation.outputs[0],id:next}
-      this.commit({...this.project,scene:{entities:{...this.project.scene.entities,[next]:EntitySchema.parse(entity)}},
-        operations:[...this.project.operations,{...operation,id:`op-${next}`,outputs:[output]}]})
-      return next
+      if (!this.selectedId) return null
+      const copy=copySelection(this.project,[this.selectedId],[8,-8,0])
+      if (!copy) return null
+      this.commit(copy.project)
+      return copy.ids[0]
+    },
+    layerMembers(layer:string) {
+      return Object.keys(this.project.scene.entities).filter(id=>this.project.scene.entities[id].layer===layer &&
+        this.project.scene.entities[id].role!=='data')
+    },
+    duplicateLayer(layer:string) {
+      const ids=this.layerMembers(layer)
+      const existing=new Set(Object.values(this.project.scene.entities).map(entity=>entity.layer))
+      const base=layer.slice(0,49)
+      let name=`${base} · copia`
+      for (let index=2;existing.has(name);index++) name=`${base} · copia ${index}`
+      const copy=copySelection(this.project,ids,[8,-8,0],name)
+      if (!copy) return null
+      this.commit(copy.project)
+      return name
+    },
+    moveLayer(layer:string,delta:SpatialCoordinates) {
+      const result=moveSelection(this.project,this.layerMembers(layer),delta)
+      if (!result) return false
+      this.commit(result)
+      return true
+    },
+    updateLayer(layer:string,change:'lock'|'unlock'|'front'|'back') {
+      const ids=this.layerMembers(layer)
+      if (!ids.length || (change!=='lock' && change!=='unlock' && ids.some(id=>!this.canDeleteEntity(id)))) return false
+      const max=Object.values(this.project.scene.entities).reduce((rank,e)=>Math.max(rank,e.order??0),0)
+      const min=Object.values(this.project.scene.entities).reduce((rank,e)=>Math.min(rank,e.order??0),0)
+      const ordered=ids.sort((a,b)=>(this.project.scene.entities[a].order??0)-(this.project.scene.entities[b].order??0))
+      const changes=new Map<string,Presentation>(ordered.map((id,index)=>[id,change==='lock'||change==='unlock'
+        ? {locked:change==='lock'} : {order:change==='front'?max+index+1:min-ids.length+index}]))
+      const entities=Object.fromEntries(Object.entries(this.project.scene.entities).map(([id,e])=>[id,changes.has(id)?{...e,...changes.get(id)}:e]))
+      const operations=this.project.operations.map(op=>({...op,outputs:op.outputs.map(output=>({...output,...changes.get(output.id)}))}))
+      this.commit({...this.project,scene:{entities},operations})
+      return true
+    },
+    deleteLayer(layer:string) {
+      return this.deleteEntities(this.layerMembers(layer))
     },
     setLayerVisibility(layer:string,visible:boolean) {
       const entities=Object.fromEntries(Object.entries(this.project.scene.entities).map(([id,e])=>[id,
@@ -721,7 +751,11 @@ export const useEditorStore = defineStore('editor', {
         throw new Error(`Entity "${id}" is fixed exercise data or does not exist`)
       }
 
-      const removedIds = new Set([id])
+      return this.deleteEntities([id])
+    },
+    deleteEntities(ids: string[]) {
+      if (!ids.length || ids.some(id=>!canDeleteEntity(this.project,id))) return false
+      const removedIds = new Set(ids)
       let changed = true
       while (changed) {
         changed = false
@@ -740,6 +774,7 @@ export const useEditorStore = defineStore('editor', {
         }
       }
 
+      if ([...removedIds].some(id=>!canDeleteEntity(this.project,id))) return false
       const removedOperations = this.project.operations.filter(operation => operation.outputs.some(output => removedIds.has(output.id)))
       const survivingReferences = new Set(this.project.operations
         .filter(operation => !operation.outputs.some(output => removedIds.has(output.id)))
@@ -776,6 +811,7 @@ export const useEditorStore = defineStore('editor', {
         operations,
       })
       if (this.selectedId && removedIds.has(this.selectedId)) this.selectedId = null
+      return true
     },
     clearProject() {
       this.commit({
