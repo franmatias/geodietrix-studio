@@ -10,7 +10,9 @@ import { sampleSpiral } from './spiral'
 import { closedCurvePath, endpointHasLabel, type SegmentMarks } from './annotations'
 import { projectDihedralPoint, profileOrigin } from './dihedral'
 import { planeTrace, resolvePlane } from './dihedral-plane'
-import { isometricDrawing, orthographicDrawing, solidSurface, type Cell, type Section } from './solid'
+import { orthoProject, projectShapes } from './piece-projection'
+import { defaultDimensions, type Placement } from './piece-workbench'
+import { initialSolidOrbit, solidCamera, isometricDrawing, orthographicDrawing, solidSurface, type Cell, type Section } from './solid'
 import { resolveTechnical, technicalProjections, linePath as technicalPath } from './technical-scene'
 
 export type PrintStroke = { path: string; tone?: 'guide' | 'axis' | 'point'; dash?: string; width?: number; fill?: string; opacity?: number; color?: string; hatch?: { angle:number; spacing:number } }
@@ -224,19 +226,31 @@ export function exercisePrintProject(exercise:Exercise, solved:boolean) {
   return {project,profile,bounds:frameFor(project,profile)}
 }
 
-export function solidSheets(model: Cell[], section:Section|null, solved:boolean):PrintDrawing[] {
+export function solidSheets(model: Cell[], section:Section|null, solved:boolean, shapes:Placement[]=[]):PrintDrawing[] {
   const surface=solidSurface(model,solved?section:null)
   const views=(['front','left','top'] as const).map(view=>{
     const drawing=orthographicDrawing(surface,view)
     const strokes=drawing.faces.filter(face=>face.cap).map((face):PrintStroke=>({path:pathPolygon(face.polygon),fill:'hatch',width:0}))
     strokes.push(...drawing.lines.map(({a,b,hidden}):PrintStroke=>({path:linePath(a,b),tone:hidden?'guide':undefined,dash:hidden?'1.55 .85':undefined})))
-    return {title:formatView[view],bounds:boundsOf(drawing.lines.flatMap(({a,b})=>[a,b]),.5),strokes,labels:[]}
+    const points:Coordinates[]=drawing.lines.flatMap(({a,b})=>[a,b])
+    const projection=orthoProject(view,defaultDimensions)
+    for(const shape of projectShapes(shapes,projection.project,projection.depth,view)){
+      strokes.push({path:pathPolygon(shape.polygon),fill:'#fff',width:0},{path:shape.path!,width:.44})
+      points.push(...toPoints(shape.polygon))
+    }
+    return {title:formatView[view],bounds:boundsOf(points,.5),strokes,labels:[]}
   })
   const bounds={minX:Math.min(...views.map(v=>v.bounds.minX)),maxX:Math.max(...views.map(v=>v.bounds.maxX)),
     minY:Math.min(...views.map(v=>v.bounds.minY)),maxY:Math.max(...views.map(v=>v.bounds.maxY))}
   views.forEach(view=>{view.bounds=bounds})
   if(!solved) return views
   const faces=isometricDrawing(surface)
-  const strokes=faces.flatMap(face=>[{path:pathPolygon(face.polygon),fill:face.cap?'hatch':'#edf0ef',width:0},{path:face.outline,width:.35}])
-  return [...views,{title:section?'Isométrica seccionada':'Isométrica',bounds:boundsOf(faces.flatMap(face=>toPoints(face.polygon)),.5),strokes,labels:[]}]
+  const camera=solidCamera(initialSolidOrbit)
+  const surfaces=faces.map(face=>({depth:face.corners.reduce((sum,p)=>sum+camera.depth(p)/4,0),
+    polygon:face.polygon,strokes:[{path:pathPolygon(face.polygon),fill:face.cap?'hatch':'#edf0ef',width:0},{path:face.outline,width:.35}]}))
+  for(const shape of projectShapes(shapes.map(s=>({...s,color:'#efefef'})),camera.point,camera.depth)){
+    surfaces.push({depth:shape.depth,polygon:shape.polygon,strokes:[{path:pathPolygon(shape.polygon),fill:shape.color,width:0}]})
+  }
+  surfaces.sort((a,b)=>a.depth-b.depth)
+  return [...views,{title:section?'Isométrica seccionada':'Isométrica',bounds:boundsOf(surfaces.flatMap(face=>toPoints(face.polygon)),.5),strokes:surfaces.flatMap(s=>s.strokes),labels:[]}]
 }

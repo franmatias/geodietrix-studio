@@ -1,3 +1,4 @@
+import { colorValues, solids, type Placement, type SolidKind } from '../domain/piece-workbench'
 import { block, size, unique, type Cell, type Section } from '../domain/solid'
 import { advancedIsometricModels } from './advanced-isometric-models'
 
@@ -5,6 +6,7 @@ export type SolidGuideStep = {
   text: string
   view: 'front' | 'top' | 'left' | 'iso'
   cells: Cell[]
+  shapes?: Placement[]
   section?: Section
   hidden?: boolean
 }
@@ -15,6 +17,7 @@ export type SolidExercise = {
   level: 'Básico' | 'Intermedio' | 'Avanzado'
   statement: string
   model: Cell[]
+  shapes?: Placement[]
   section?: Section
   guide?: SolidGuideStep[]
 }
@@ -78,7 +81,38 @@ const addedCuts: SolidExercise[] = [
     model: block(6, 5, 4).filter(([x, y, z]) => !((x >= 2 && x < 4 && z < 2) || (y >= 3 && z === 3))), section: { axis: 1, at: 3, keep: 'low' } },
 ]
 
-export const solidExercises: SolidExercise[] = [
+function mounted(kind:SolidKind,cell:Cell,turn=0):Placement {
+  return {kind,cell,turn,axis:2,color:colorValues[0]}
+}
+
+const assemblies: SolidExercise[] = [
+  { id:'rampa-doble',title:'Rampas enfrentadas',level:'Intermedio',
+    statement:'Construye una base de tres módulos por uno. Sobre sus extremos coloca dos cuñas que asciendan hacia el centro. Usa el plano XY y gira la segunda cuña con R.',
+    model:block(3,1,1),shapes:[mounted('wedge',[0,0,1]),mounted('wedge',[2,0,1],2)] },
+  { id:'poste-de-centrado',title:'Poste de centrado',level:'Básico',
+    statement:'Construye una placa cuadrada de tres por tres módulos. En su centro monta un cilindro vertical y remátalo con un cono del mismo diámetro. Identifica en planta el eje común.',
+    model:block(3,3,1),shapes:[mounted('cylinder',[1,1,1]),mounted('cone',[1,1,2])] },
+  { id:'placa-con-casquillos',title:'Placa con tres casquillos',level:'Avanzado',
+    statement:'Construye una placa de cinco por tres módulos. En la fila central coloca un tubo en cada extremo y un prisma hexagonal en el centro. Compara los huecos en planta y la altura común en alzado.',
+    model:block(5,3,1),shapes:[mounted('tube',[0,1,1]),mounted('hex',[2,1,1]),mounted('tube',[4,1,1])] },
+]
+
+function guidedExercise(task:SolidExercise):SolidExercise {
+  if(task.guide)return task
+  if(task.section)return {...task,guide:sectionGuide(task.model,task.section)}
+  const guide=constructionGuide(task.model)
+  const shapes:Placement[]=[]
+  for(const shape of task.shapes??[]){
+    shapes.push(shape)
+    const orientation=shape.kind==='wedge' ? `Gira la cuña a ${shape.turn*90}°` : 'Mantén el eje Z'
+    guide.push({view:'iso',cells:task.model,shapes:[...shapes],
+      text:`Selecciona ${solids[shape.kind]} en el plano XY, capa Z = ${shape.cell[2]}. ${orientation} y coloca la figura en X = ${shape.cell[0]}, Y = ${shape.cell[1]}.`})
+  }
+  return {...task,guide}
+}
+
+const catalog: SolidExercise[] = [
+  ...assemblies,
   {
     id: 'escalon', title: 'Pieza escalonada', level: 'Básico',
     statement: 'Reconstruye la pieza a partir del alzado y la planta. Las dos alturas se mantienen constantes en toda la profundidad.',
@@ -120,3 +154,5 @@ export const solidExercises: SolidExercise[] = [
     model, guide: constructionGuide(model),
   })),
 ]
+
+export const solidExercises = catalog.map(guidedExercise)

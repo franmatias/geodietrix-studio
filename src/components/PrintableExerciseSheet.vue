@@ -69,7 +69,7 @@ const drawingHeight=computed(()=>249-drawingY.value)
 
 const solution=computed(()=>props.exercise?exercisePrintProject(props.exercise,solved.value):null)
 const drawings=computed<PrintDrawing[]>(()=>{
-  if(props.solid) return solidSheets(props.solid.model,props.solid.section??null,solved.value)
+  if(props.solid) return solidSheets(props.solid.model,props.solid.section??null,solved.value,props.solid.shapes)
   const views=props.exercise?.statement.views
   if(views&&!solved.value) return orthographicSheets([...views].sort((a,b)=>['front','left','top'].indexOf(a.kind)-['front','left','top'].indexOf(b.kind)))
   const result=solution.value

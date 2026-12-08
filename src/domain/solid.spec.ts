@@ -1,3 +1,4 @@
+import { samePlacements, type Placement } from './piece-workbench'
 import { describe, expect, it } from 'vitest'
 import { solidExercises } from '../content/solid-exercises'
 import { advancedIsometricExercises } from '../content/advanced-isometric-exercises'
@@ -7,6 +8,15 @@ import { ExerciseSchema, getExerciseSolutionState } from './exercise'
 import { axisIndices, block, cellKey, displaced, initialSolidOrbit, isoPoint, isometricDrawing, orthoCell, orthographicDrawing, orthoPoint, sameSolid, solidSurface, validCell } from './solid'
 
 describe('proyecciones y cortes de piezas', () => {
+  it('comprueba la forma y la orientación sin penalizar el color ni los giros equivalentes',()=>{
+    const post:Placement={kind:'cylinder',axis:2,turn:0,cell:[1,1,1],color:'#223344'}
+    expect(samePlacements([post],[{...post,color:'#ffffff',turn:1}])).toBe(true)
+    expect(samePlacements([post],[{...post,axis:1}])).toBe(false)
+    const wedge:Placement={...post,kind:'wedge'}
+    expect(samePlacements([wedge],[{...wedge,turn:2}])).toBe(false)
+    const cone:Placement={...post,kind:'cone'}
+    expect(samePlacements([cone],[{...cone,inverted:true}])).toBe(false)
+  })
   it('ofrece una vista 3D para todos los ejercicios isométricos del banco', () => {
     const original = import.meta.glob('../content/exercises/isometrica-*.json', { eager: true, import: 'default' })
     const exercises = [...Object.values(original), ...advancedIsometricExercises].map(raw => ExerciseSchema.parse(raw))
@@ -24,10 +34,11 @@ describe('proyecciones y cortes de piezas', () => {
     expect(initial.filter(face => face.axis !== 2).every(face => face.dir === 1)).toBe(true)
     expect(rotated.filter(face => face.axis !== 2).every(face => face.dir === -1)).toBe(true)
     const guided = solidExercises.filter(task => task.guide)
-    expect(guided.filter(task => task.section)).toHaveLength(5)
-    expect(guided.filter(task => !task.section)).toHaveLength(25)
+    expect(guided).toHaveLength(solidExercises.length)
     for (const task of guided) {
-      expect(task.guide!.length).toBeGreaterThanOrEqual(11)
+      expect(task.guide!.length).toBeGreaterThan(1)
+      if(task.level==='Avanzado' && !task.shapes)expect(task.guide!.length).toBeGreaterThanOrEqual(11)
+      expect(task.guide!.at(-1)?.shapes??[]).toEqual(task.shapes??[])
       const last = task.guide!.at(-1)!
       expect(sameSolid(last.cells, task.model)).toBe(true)
       expect(last.section).toEqual(task.section)

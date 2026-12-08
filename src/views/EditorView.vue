@@ -323,8 +323,9 @@ const labelMode=ref<LabelMode>('upper')
 const segmentMarks=ref<SegmentMarks>({})
 const newSegmentMarks=computed<SegmentMarks>(()=>({...segmentMarks.value,labelMode:labelMode.value}))
 const radiusOverride=ref(0)
-const compassOpening = usePreference('compass-opening', 0,
-  (value): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0)
+const compassOpening = ref(0)
+const compassCenterPointer = ref<Coordinates>([0, 0])
+watch(() => editor.tool, () => { radiusOverride.value = 0 })
 const lastCompassOpening = ref(0)
 const effectiveCompassRadius = computed(() => compassOpening.value || Math.max(0,Number(radiusOverride.value)||0))
 const isoCircle=ref(false)
@@ -1090,7 +1091,17 @@ function drawingTarget(raw: Coordinates, event: CurveModifiers, hover = false) {
   if (!start || !isometricGrid.value || (!lockIsometric.value && !event.shiftKey) ||
     !['segment', 'line', 'ray'].includes(editor.tool)) {
     const assisted = assist && !existing ? assistedTarget(raw,hit) : null
-    return { world: existing?.[1].at ?? assisted ?? snap(raw), existing }
+    const world = existing?.[1].at ?? assisted ?? snap(raw)
+    const center = editor.tool === 'circle' ? planarStart.value?.at
+      : editor.tool === 'arc' ? arcDraft.value[0]?.at : undefined
+    // A coarse grid can return the center even after the pointer has left its snap aperture.
+    if (center && Math.hypot(world[0]-center[0],world[1]-center[1]) < 1e-8 &&
+      Math.hypot(raw[0]-center[0],raw[1]-center[1]) > aperture(8) &&
+      Math.hypot(raw[0]-compassCenterPointer.value[0],raw[1]-compassCenterPointer.value[1]) > aperture(8)) {
+      activeSnap.value = null
+      return { world: raw, existing: null }
+    }
+    return { world, existing }
   }
   const grid = editor.project.canvas.grid!
   const vertical = grid.orientation === 'vertical'
@@ -1446,14 +1457,7 @@ const arcDraft = ref<{ at: Coordinates; id?: string }[]>([])
 const arcSense = ref<'auto'|'ccw'|'cw'>('auto')
 const arcMotion = ref({ angle: 0, sweep: 0 })
 const arcAngle = (center: Coordinates, at: Coordinates) => Math.atan2(at[1]-center[1], at[0]-center[0])
-const arcStartReference = computed(() => {
-  const [center,start]=arcDraft.value
-  const radius=effectiveCompassRadius.value
-  if(!start||!(radius>0))return start
-  if(Math.abs(Math.hypot(start.at[0]-center.at[0],start.at[1]-center.at[1])-radius)<1e-8)return start
-  const angle=arcAngle(center.at,start.at)
-  return {at:[center.at[0]+radius*Math.cos(angle),center.at[1]+radius*Math.sin(angle)] as Coordinates}
-})
+const arcStartReference = computed(() => arcDraft.value[1])
 function trackArc(at: Coordinates) {
   const [center, start] = arcDraft.value
   if (!start || Math.hypot(at[0]-center.at[0],at[1]-center.at[1]) < 1e-8) return
@@ -1467,7 +1471,10 @@ function createSizedCircle(center:DrawingAnchor,radius:number,through?:string){
   const id = isoCircle.value&&isometricGrid.value&&radius>0
     ? editor.addConic(isocircle(center.at,radius,isoPlane.value,isoReduced.value))
     : editor.drawCircle(center,radius,labelMode.value,through)
-  if (id) lastCompassOpening.value = radius
+  if (id) {
+    lastCompassOpening.value = radius
+    radiusOverride.value = 0
+  }
   return id
 }
 function isoSource(at:Coordinates, pathId?:string|null){
@@ -1510,7 +1517,7 @@ function chooseArcPoint(world: Coordinates, existingId?: string) {
     if (radius < 1e-8) return
     const angle = arcAngle(center.at, world)
     const fixed = effectiveCompassRadius.value || radius
-    const at: Coordinates = [center.at[0]+fixed*Math.cos(angle), center.at[1]+fixed*Math.sin(angle)]
+    const at: Coordinates = fixed === radius ? world : [center.at[0]+fixed*Math.cos(angle), center.at[1]+fixed*Math.sin(angle)]
     arcDraft.value = [center, { at, id: fixed === radius ? existingId : undefined }]
     arcMotion.value = { angle, sweep: 0 }
     return
@@ -1519,9 +1526,12 @@ function chooseArcPoint(world: Coordinates, existingId?: string) {
   const result = pendingArc.value
   if (!result) return
   const end = existingId && Math.hypot(world[0]-result.curve.end[0], world[1]-result.curve.end[1]) < 1e-7 ? existingId : undefined
-  const id = editor.drawCompassArc([center,arcStartReference.value!,{at:result.curve.end,id:end}],result.ccw,result.settings,labelMode.value)
+  const id = editor.drawCompassArc([center,start,{at:result.curve.end,id:end}],result.ccw,result.settings,labelMode.value)
   editor.setSelection(id)
-  if (id) lastCompassOpening.value = result.curve.radius
+  if (id) {
+    lastCompassOpening.value = result.curve.radius
+    radiusOverride.value = 0
+  }
   arcDraft.value = []
 }
 const pendingArc = computed(() => {
@@ -1545,8 +1555,8 @@ const arcRadiusPreview = computed(() => {
 })
 const availableCompassOpening = computed(() => {
   const [center,start] = arcDraft.value
-  if (radiusOverride.value > 0) return radiusOverride.value
   if (editor.tool === 'arc' && center && start) return Math.hypot(start.at[0]-center.at[0],start.at[1]-center.at[1])
+  if (radiusOverride.value > 0) return radiusOverride.value
   const draft = editor.tool === 'arc' ? arcRadiusPreview.value : circlePreviewRadius()
   return draft > 1e-8 ? draft : lastCompassOpening.value
 })
@@ -1753,6 +1763,7 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     return
   }
   if (editor.tool === 'arc') {
+    if (!arcDraft.value.length) compassCenterPointer.value = raw
     pointer.value = world
     chooseArcPoint(world, existing?.[0])
     return
@@ -1769,22 +1780,19 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     editor.tool !== 'ray' &&
     editor.tool !== 'circle'
   ) return
-  const snapped = !activeSnap.value && !adjusted && !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
+  const snapped = editor.tool !== 'circle' && !activeSnap.value && !adjusted && !event.altKey && !isometricGrid.value && !(drawingCurve.value && (event.ctrlKey || event.shiftKey)) ? nearestPoint(world) : null
   const hit = existing ?? snapped
   const anchor: DrawingAnchor = { at: hit?.[1].at ?? world, id: hit?.[0] }
-  if(editor.tool==='circle'&&effectiveCompassRadius.value>0){
-    editor.setSelection(createSizedCircle(planarStart.value ?? anchor,effectiveCompassRadius.value))
-    planarStart.value = null
-    return
-  }
   const start = planarStart.value
   if (!start) {
+    if (editor.tool === 'circle') compassCenterPointer.value = raw
     planarStart.value = anchor
     pointer.value = anchor.at
     return
   }
   const id = editor.tool==='circle'
-    ? createSizedCircle(start,Math.hypot(anchor.at[0]-start.at[0],anchor.at[1]-start.at[1]),anchor.id)
+    ? createSizedCircle(start, effectiveCompassRadius.value || Math.hypot(anchor.at[0]-start.at[0],anchor.at[1]-start.at[1]),
+      effectiveCompassRadius.value ? undefined : anchor.id)
     : editor.drawBetween(editor.tool,start,anchor,labelMode.value,newSegmentMarks.value)
   if (id) {
     editor.setSelection(null)
@@ -2901,10 +2909,10 @@ onUnmounted(() => {
                 </template>
               </div>
               <div v-if="editor.tool==='circle'||editor.tool==='arc'" class="coordinate-form" aria-label="Modificadores de la herramienta">
-                <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio (mm) <input v-model.number="radiusOverride" :disabled="compassOpening > 0" type="number" min="0" step="any" /></label>
+                <label title="Vacío o cero mide con el cursor. Un valor se aplica al siguiente trazado.">Radio exacto (mm) <input v-model.number="radiusOverride" :disabled="compassOpening > 0 || !!arcStartReference" type="number" min="0" step="any" placeholder="Con el cursor" /></label>
                 <button v-if="compassOpening > 0" type="button" class="studio-button" @click="compassOpening=0">Liberar abertura de {{ guideLength(compassOpening) }}</button>
                 <button v-else type="button" class="studio-button" :disabled="!availableCompassOpening"
-                  @click="compassOpening=availableCompassOpening">Fijar abertura del compás</button>
+                  @click="compassOpening=availableCompassOpening; radiusOverride=0">Fijar abertura del compás</button>
                 <label v-if="editor.tool==='circle'&&isometricGrid"><input v-model="isoCircle" type="checkbox" /> Elipse isométrica</label>
                 <template v-if="editor.tool==='arc'">
                   <label>Amplitud (°, 0 por puntos) <input v-model.number="arcDegrees" type="number" min="0" max="359.999" step="any" /></label>

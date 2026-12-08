@@ -31,9 +31,9 @@ export function orthoCell(view: OrthoView, u: number, v: number, layer: number):
   cell[spec.depth] = layer
   return cell
 }
-export function orthoPoint(view: OrthoView, point: Cell): Point2 {
+export function orthoPoint(view: OrthoView, point: Cell, dimensions:Cell=[size,size,size]): Point2 {
   const { u, v } = ortho[view]
-  return [point[u], view === 'top' ? point[v] : size - point[v]]
+  return [point[u], view === 'top' ? point[v] : dimensions[v] - point[v]]
 }
 export function isoPoint(point: Cell, flip?: Axis): Point2 {
   const [x, y, z] = flip === undefined ? point : displaced(point, flip, size - 2 * point[flip])
@@ -86,7 +86,7 @@ export function solidSurface(cells: Cell[], section: Section | null) {
 }
 type Surface = ReturnType<typeof solidSurface>
 const polygon = (points: Point2[]) => points.map(point => point.join(',')).join(' ')
-export function orthographicDrawing(surface: Surface, view: OrthoView) {
+export function orthographicDrawing(surface: Surface, view: OrthoView, dimensions?:Cell) {
   const { u, v, depth, sign } = ortho[view]
   const visibleFaces = new Map<string, Face>()
   for (const face of surface.faces) {
@@ -97,8 +97,8 @@ export function orthographicDrawing(surface: Surface, view: OrthoView) {
   }
   const lines = new Map<string, { a: Point2; b: Point2; hidden: boolean }>()
   for (const [a, b] of surface.edges.values()) {
-    const projectedA = orthoPoint(view, a)
-    const projectedB = orthoPoint(view, b)
+    const projectedA = orthoPoint(view, a, dimensions)
+    const projectedB = orthoPoint(view, b, dimensions)
     if (projectedA.join() === projectedB.join()) continue
     const centerU = (a[u] + b[u]) / 2
     const centerV = (a[v] + b[v]) / 2
@@ -114,20 +114,20 @@ export function orthographicDrawing(surface: Surface, view: OrthoView) {
   }
   return {
     faces: [...visibleFaces.values()].map(face => ({
-      cap: face.cap, polygon: polygon(face.corners.map(point => orthoPoint(view, point))),
+      cell: face.cell, cap: face.cap, polygon: polygon(face.corners.map(point => orthoPoint(view, point, dimensions))),
     })),
     lines: [...lines.values()],
   }
 }
 export const initialSolidOrbit: Orbit = { azimuth: -Math.PI / 4, elevation: Math.atan(1 / Math.sqrt(2)) }
 
-export function solidCamera(orbit: Orbit, flip?: Axis) {
+export function solidCamera(orbit: Orbit, flip?: Axis, dimensions:Cell=[size,size,size]) {
   const project = spatialProjector(orbit)
   const scale = Math.sqrt(3 / 2)
-  const transform = (point: Cell): Cell => flip === undefined ? point : displaced(point, flip, size - 2 * point[flip])
+  const transform = (point: Cell): Cell => flip === undefined ? point : displaced(point, flip, dimensions[flip] - 2 * point[flip])
   const depth = (point: Cell) => project(transform(point)).depth
   const forward = axisIndices.map(axis => depth(displaced([0, 0, 0], axis, 1)) - depth([0, 0, 0]))
-  const pivot = project([size / 2, size / 2, size / 2])
+  const pivot = project([dimensions[0]/2,dimensions[1]/2,dimensions[2]/2])
   const point = (location: Cell): Point2 => {
     const { x, y } = project(transform(location))
     return [(x - pivot.x) * scale, (pivot.y - y) * scale]
@@ -135,8 +135,8 @@ export function solidCamera(orbit: Orbit, flip?: Axis) {
   return { point, depth, forward }
 }
 
-export function isometricDrawing(surface: Surface, flip?: Axis, orbit = initialSolidOrbit) {
-  const camera = solidCamera(orbit, flip)
+export function isometricDrawing(surface: Surface, flip?: Axis, orbit = initialSolidOrbit, dimensions?:Cell) {
+  const camera = solidCamera(orbit, flip, dimensions)
   const project = camera.point
   const depth = (face: Face) => face.corners.reduce((sum, point) => sum + camera.depth(point) / 4, 0)
   return surface.faces.filter(({ dir, axis }) => dir * camera.forward[axis] > 1e-8)

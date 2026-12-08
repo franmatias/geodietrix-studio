@@ -369,6 +369,70 @@ describe('flujo del estudio', () => {
     expect(editor.project.operations).toHaveLength(1)
   })
 
+  it('dimensiona cada circunferencia con el cursor aunque hubiera una abertura guardada', async()=>{
+    localStorage.setItem('geodietrix-studio:preference:compass-opening', '80')
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    host.querySelector<HTMLButtonElement>('[data-tool="circle"]')!.click()
+    await nextTick()
+    const canvas=host.querySelector('.drawing-canvas')!
+    const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+    const at=(type:string,x:number,y:number)=>canvas.dispatchEvent(new MouseEvent(type,{
+      clientX:(x-left)*900/width,clientY:(-y-top)*900/width,bubbles:true,altKey:true,
+    }))
+    const field=host.querySelector<HTMLInputElement>('input[placeholder="Con el cursor"]')!
+    field.value='17'
+    field.dispatchEvent(new Event('input',{bubbles:true}))
+    const circles=()=>Object.values(editor.project.scene.entities).filter(item=>item.type==='circle')
+    for(const [x,radius] of [[-60,17],[0,24],[80,40]]){
+      const before=circles().length
+      at('pointerdown',x,0)
+      expect(circles()).toHaveLength(before)
+      at('pointermove',x+radius+Number(before===0)*12,0)
+      await nextTick()
+      expect(Number(canvas.querySelector('.circle-preview')?.getAttribute('r'))).toBeCloseTo(radius)
+      at('pointerdown',x+radius+Number(before===0)*12,0)
+      await nextTick()
+      expect(circles()).toHaveLength(before+1)
+      expect(circles().at(-1)).toMatchObject({radius:expect.closeTo(radius)})
+    }
+    const openingButton=()=>[...host.querySelectorAll<HTMLButtonElement>('.coordinate-form button')]
+      .find(button=>button.textContent?.includes('abertura'))!
+    openingButton().click()
+    await nextTick()
+    at('pointerdown',-105,30)
+    at('pointermove',-75,30)
+    await nextTick()
+    expect(Number(canvas.querySelector('.circle-preview')?.getAttribute('r'))).toBeCloseTo(40)
+    openingButton().click()
+    await nextTick()
+    expect(Number(canvas.querySelector('.circle-preview')?.getAttribute('r'))).toBeCloseTo(30)
+  })
+
+  it('permite dimensionar entre pasos grandes de la cuadrícula sin aceptar dos clics idénticos', async()=>{
+    running=await openExercise('/editor')
+    const {host,editor}=running
+    editor.setGrid({step:100,style:'lines',snap:true})
+    editor.snapToGrid=true
+    host.querySelector<HTMLButtonElement>('[data-tool="circle"]')!.click()
+    await nextTick()
+    const canvas=host.querySelector('.drawing-canvas')!
+    const [left,top,width]=canvas.getAttribute('viewBox')!.split(/\s+/).map(Number)
+    const at=(type:string,x:number)=>canvas.dispatchEvent(new MouseEvent(type,{
+      clientX:(x-left)*900/width,clientY:-top*900/width,bubbles:true,
+    }))
+    at('pointerdown',10)
+    at('pointerdown',10)
+    expect(editor.project.operations).toHaveLength(0)
+    at('pointermove',23)
+    await nextTick()
+    expect(Number(canvas.querySelector('.circle-preview')?.getAttribute('r'))).toBeCloseTo(23)
+    at('pointerdown',23)
+    expect(Object.values(editor.project.scene.entities).find(item=>item.type==='circle')).toMatchObject({
+      radius:expect.closeTo(23),
+    })
+  })
+
   it('abre el compás, previsualiza un arco mayor y guarda referencias exactas en un solo cambio', async()=>{
     running=await openExercise('/editor')
     const {host,editor}=running
@@ -396,6 +460,17 @@ describe('flujo del estudio', () => {
     expect(result).toMatchObject({type:'arc',ccw:true,arc:{degrees:expect.closeTo(270)}})
     if(result.type!=='arc')throw new Error('Falta el arco')
     expect(editor.project.scene.entities[result.to]).toMatchObject({at:[expect.closeTo(0),expect.closeTo(-20)]})
+    at('pointerdown',70,0)
+    at('pointermove',106,0)
+    await nextTick()
+    expect(Number(canvas.querySelector('.arc-radius-guide')?.getAttribute('r'))).toBeCloseTo(36)
+    at('pointerdown',106,0)
+    at('pointermove',70,50)
+    at('pointerdown',70,50)
+    const second=editor.project.scene.entities[editor.selectedId!]
+    if(second.type!=='arc')throw new Error('Falta el segundo arco')
+    expect(editor.project.scene.entities[second.to]).toMatchObject({at:[expect.closeTo(70),expect.closeTo(36)]})
+    editor.undo()
     editor.undo()
     expect(editor.project.operations).toHaveLength(0)
   })

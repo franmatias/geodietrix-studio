@@ -44,11 +44,15 @@ describe('láminas imprimibles del catálogo',()=>{
 
   it('genera alzado, planta y perfil en práctica y añade la isométrica y el corte en la solución',()=>{
     for(const exercise of solidExercises){
-      const practice=solidSheets(exercise.model,exercise.section??null,false)
-      const solved=solidSheets(exercise.model,exercise.section??null,true)
+      const practice=solidSheets(exercise.model,exercise.section??null,false,exercise.shapes)
+      const solved=solidSheets(exercise.model,exercise.section??null,true,exercise.shapes)
       expect(practice,exercise.id).toHaveLength(3)
       expect(solved,exercise.id).toHaveLength(4)
       expect(practice.some(item=>item.strokes.some(stroke=>stroke.fill==='hatch')),exercise.id).toBe(false)
+      if(exercise.shapes?.length){
+        const base=solidSheets(exercise.model,null,true)
+        for(let i=0;i<4;i++)expect(solved[i].strokes.length).toBeGreaterThan(base[i].strokes.length)
+      }
       if(exercise.section) expect(solved.some(item=>item.strokes.some(stroke=>stroke.fill==='hatch')),exercise.id).toBe(true)
       for(const diagram of [...practice,...solved]) expectDrawable(diagram,exercise.id)
     }
