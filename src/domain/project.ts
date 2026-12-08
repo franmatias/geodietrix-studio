@@ -1,8 +1,9 @@
+import { PolylineSchema } from './polyline'
 import { z } from 'zod'
 import { LineStyleSchema } from './line-style'
 import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
-import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, endpointHasLabel, sequenceLabel, SegmentMarksSchema, SplineHandlesSchema, type LabelMode } from './annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, endpointHasLabel, sequenceLabel, SegmentMarksSchema, NurbsWeightsSchema, SplineHandlesSchema, type LabelMode } from './annotations'
 import { matchesTechnicalRefs, technicalReferenceType, TechnicalRecipeSchema, toolSpec } from './technical-tools'
 import { matchesPointRecipe, PointRecipeSchema } from './point-constraints'
 import { PolygonSchema } from './polygon'
@@ -96,8 +97,11 @@ const LabelSchema = z.object({
   text: z.string().trim().min(1).max(120),
 }).passthrough()
 
+const PolylineEntitySchema = z.object({
+  ...presentation, type: z.literal('polyline'), role: RoleSchema, polyline: PolylineSchema,
+}).passthrough()
 const ClosedCurveEntitySchema = z.object({
-  ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional(),
+  ...presentation, type: z.literal('closed-curve'), role: RoleSchema, vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional(), weights: NurbsWeightsSchema.optional(),
 }).passthrough()
 export const TechnicalEntitySchema = z.object({
   ...presentation, type: z.literal('technical'), role: RoleSchema, label: z.string().optional(),
@@ -117,13 +121,14 @@ export const EntitySchema = z.discriminatedUnion('type', [
   SpiralEntitySchema,
   LabelSchema,
   ClosedCurveEntitySchema,
+  PolylineEntitySchema,
   z.object({ ...presentation,type:z.literal('polygon'),role:RoleSchema,polygon:PolygonSchema }).passthrough(),
   TechnicalEntitySchema,
 ])
 
 export const OperationSchema = z.object({
   id: z.string(),
-  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'parallel-segment', 'perpendicular-segment', 'parallel-line', 'perpendicular-line', 'technical', 'technical-point']),
+  type: z.enum(['create-point', 'midpoint', 'segment', 'line', 'ray', 'circle', 'arc', 'intersect', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'polyline', 'parallel-segment', 'perpendicular-segment', 'parallel-line', 'perpendicular-line', 'technical', 'technical-point']),
   inputs: z.array(z.string()),
   params: z.record(z.string(), z.unknown()).optional(),
   branch: z.number().int().nonnegative().optional(),
@@ -132,7 +137,7 @@ export const OperationSchema = z.object({
     z.object({
       ...presentation,
       id: z.string(),
-      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'technical']),
+      type: z.enum(['point', 'segment', 'line', 'ray', 'circle', 'arc', 'd-point', 'd-plane', 'conic', 'spiral', 'label', 'closed-curve', 'polygon', 'polyline', 'technical']),
       label: z.string().optional(),
       role: z.enum(['aux', 'solution', 'result']),
     }).passthrough(),
@@ -338,7 +343,7 @@ export function projectHasValidReferences(project: Project): boolean {
         entity.refs.some((id,i)=>entities[id]?.type!==technicalReferenceType(entity.recipe.mode,i))) return false
       continue
     }
-    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'spiral' || entity.type === 'label' || entity.type === 'closed-curve' || entity.type==='polygon') continue
+    if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'conic' || entity.type === 'spiral' || entity.type === 'label' || entity.type === 'closed-curve' || (entity.type==='polygon'||entity.type==='polyline')) continue
     if (entity.type === 'd-plane') {
       if (new Set(entity.by.points).size !== 3 || entity.by.points.some((id) => !Object.hasOwn(entities, id) || entities[id].type !== 'd-point')) return false
       continue

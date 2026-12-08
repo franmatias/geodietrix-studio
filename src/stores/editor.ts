@@ -1,3 +1,5 @@
+import { collectPolyline, explodeParts } from '../domain/polyline-project'
+import { PolylineSchema } from '../domain/polyline'
 import { defineStore } from 'pinia'
 import { drawingStorage } from '../domain/technical-storage'
 import { TechnicalRecipeSchema, toolSpec } from '../domain/technical-tools'
@@ -42,7 +44,7 @@ const STORAGE_KEY = 'geodietrix-studio:project:v1'
 export const FREE_DRAFT_ID = 'draft-editor'
 export type DrawingAnchor = { at: Coordinates; id?: string }
 export type Tool = 'select' | 'point' | 'midpoint' | 'segment' | 'line' | 'ray' | 'circle' | 'arc' | 'intersect' | 'pan' | 'd-point' | 'd-plane' | 'conic'
-  | 'erase' | 'move' | 'label' | DirectionMode | 'closed-curve' | 'polygon' | 'fill' | 'measure' | 'angle-segment' | 'measurement-hud'
+  | 'erase' | 'move' | 'label' | DirectionMode | 'closed-curve' | 'polygon' | 'polyline' | 'isocircle' | 'fill' | 'measure' | 'angle-segment' | 'measurement-hud'
 
 function projectStorageKey(project: Pick<Project, 'exerciseId'>): string {
   return project.exerciseId ? `${STORAGE_KEY}:${project.exerciseId}` : STORAGE_KEY
@@ -278,8 +280,9 @@ export const useEditorStore = defineStore('editor', {
       if (!parsed.success || !enclosesArea(parsed.data)) return null
       const id = `curve-${crypto.randomUUID()}`
       const vertices = parsed.data
-      const operation = { ...createOperation('closed-curve', [], id, 'closed-curve'), params: { vertices } }
-      return this.addStroke(id, { type: 'closed-curve', role: 'result', vertices }, operation)
+      const weights=vertices.map(()=>1)
+      const operation = { ...createOperation('closed-curve', [], id, 'closed-curve'), params: { vertices, weights } }
+      return this.addStroke(id, { type: 'closed-curve', role: 'result', vertices, weights }, operation)
     },
     addPolygon(input:unknown) {
       const shape=PolygonSchema.safeParse(input)
@@ -383,7 +386,7 @@ export const useEditorStore = defineStore('editor', {
       }
       const current = this.project.scene.entities[id]
       if (!current || !isStroke(current) || current.role === 'data' || current.locked) return
-      this.updatePresentation(id, { style }, role)
+      this.updatePresentation(id, { style:current.style?.widthProfile ? {...style,widthProfile:current.style.widthProfile} : style }, role)
     },
     updatePresentation(id: string, changes: Presentation, role?: DrawingRole) {
       const current = this.project.scene.entities[id]
@@ -406,6 +409,42 @@ export const useEditorStore = defineStore('editor', {
         scene: { ...this.project.scene, entities: { ...this.project.scene.entities, [id]: changed } },
         operations,
       })
+    },
+    addPolyline(input:unknown, source?:Extract<Entity,{type:'polyline'}>) {
+      const polyline=PolylineSchema.safeParse(input).data
+      if(!polyline)return null
+      const id='polyline-'+crypto.randomUUID()
+      const op={...createOperation('polyline',[],id,'polyline'),params:{polyline}}
+      if(!source)return this.addStroke(id,{type:'polyline',role:'result',polyline},op)
+      const entity={...source,polyline}
+      Object.assign(op.outputs[0],{style:entity.style,role:entity.role,layer:entity.layer})
+      this.commit({...this.project,scene:{entities:{...this.project.scene.entities,[id]:entity}},operations:[...this.project.operations,op]})
+      return id
+    },
+    joinPolyline(id:string) {
+      const joined=collectPolyline(this.project,id)
+      if(!joined)return null
+      const {ids,polyline,source}=joined
+      if(this.project.operations.some(op=>op.outputs.some(out=>ids.includes(out.id))&&op.outputs.length!==1))return null
+      const key='polyline-'+crypto.randomUUID(), entity:Entity={type:'polyline',polyline,style:source.style,role:source.role,layer:source.layer}
+      const entities={...this.project.scene.entities,[key]:entity}
+      ids.forEach(old=>delete entities[old])
+      const operations=this.project.operations.filter(op=>!op.outputs.some(output=>ids.includes(output.id)))
+      operations.push({...createOperation('polyline',[],key,'polyline'),params:{polyline},outputs:[{...entity,id:key,role:entity.role==='data'?'result':entity.role}]})
+      this.commit({...this.project,scene:{entities},operations})
+      this.setSelection(key)
+      return key
+    },
+    explodePolyline(id:string) {
+      const source=this.project.scene.entities[id]
+      if(source?.type!=='polyline'||!this.canDeleteEntity(id)||this.project.operations.some(op=>op.inputs.includes(id)))return false
+      const exploded=explodeParts(source.polyline,source)
+      const entities={...this.project.scene.entities,...exploded.entities}
+      delete entities[id]
+      const operations=this.project.operations.filter(op=>!op.outputs.some(out=>out.id===id))
+      this.commit({...this.project,scene:{entities},operations:[...operations,...exploded.operations]})
+      this.setSelection(exploded.ids[0])
+      return true
     },
     addStroke(id: string, entity: Entity, operation: Operation, staged?: Project) {
       const base = staged ?? this.project
@@ -632,9 +671,10 @@ export const useEditorStore = defineStore('editor', {
       }else if(entity.type==='label') changed={...operation,params:{at:entity.at,text:entity.text}}
       else if(entity.type==='conic') changed={...operation,params:entity.curve}
       else if(entity.type==='polygon') changed={...operation,params:{polygon:entity.polygon}}
+      else if(entity.type==='polyline') changed={...operation,params:{polyline:entity.polyline}}
       else if(entity.type==='closed-curve'){
         if(!enclosesArea(entity.vertices))return false
-        changed={...operation,params:{vertices:entity.vertices,handles:entity.handles}}
+        changed={...operation,params:{vertices:entity.vertices,handles:entity.handles,weights:entity.weights}}
       }
       else if(entity.type==='circle'){
         if(typeof entity.radius!=='number'||!point(entity.center)) return false
@@ -697,12 +737,22 @@ export const useEditorStore = defineStore('editor', {
       })
       return id
     },
-    addConic(input: unknown) {
+    addConic(input: unknown, replaceCircle?:string) {
       const curve = ConicSchema.safeParse(input)
       if (!curve.success) return null
       const id = `conic-${crypto.randomUUID()}`
       const operation = { ...createOperation('conic', [], id, 'conic'), params: curve.data }
-      return this.addStroke(id, { type: 'conic', role: 'result', curve: curve.data }, operation)
+      let base=this.project
+      if(replaceCircle){
+        const source=base.scene.entities[replaceCircle]
+        if(source?.type!=='circle'||!this.canDeleteEntity(replaceCircle)||base.operations.some(op=>
+          op.inputs.includes(replaceCircle)||(op.outputs.length!==1&&op.outputs.some(out=>out.id===replaceCircle))
+        ))return null
+        const entities={...base.scene.entities}
+        delete entities[replaceCircle]
+        base={...base,scene:{entities},operations:base.operations.filter(op=>!op.outputs.some(out=>out.id===replaceCircle))}
+      }
+      return this.addStroke(id, { type: 'conic', role: 'result', curve: curve.data }, operation,base)
     },
     moveDihedralPoint(id: string, coords: SpatialCoordinates) {
       const point = this.project.scene.entities[id]

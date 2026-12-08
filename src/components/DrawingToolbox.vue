@@ -24,20 +24,26 @@ const icons: Partial<Record<Tool,string>> = {
   'perpendicular-line':'M2 12h20M12 2v20m0-14h4v4',
   'closed-curve':'M4 12C3 5 16 3 19 9s-1 12-6 11-8-3-9-8Z',
   polygon:'m12 3 9 6-3 11H6L3 9z',
+  polyline:'M3 19 9 6q7-5 12 4l-3 9ZM9 6h.01', isocircle:'M4 17C0 13 14 2 19 6s-7 15-15 11Zm3-5 10 1',
   fill:'m4 12 7-7 8 8-7 7Zm2 2h11m3 2c-2 3-2 4 0 4s2-1 0-4',
   'd-point':'M3 12h18M12 4v16m-2-15h4m-4 14h4', 'd-plane':'M4 19 9 5l11 11Z',
 }
-const edit:Tool[]=['select','erase','move','label']
-const planar:Tool[]=['point','midpoint','segment','angle-segment','line','ray','circle','arc','intersect','parallel-segment','parallel-line','perpendicular-segment','perpendicular-line','polygon','closed-curve','fill','conic']
-const space:Tool[]=['d-point','d-plane']
+type ToolGroup = { label: string; tools: Tool[] }
+const editing: ToolGroup = { label: 'Edición', tools: ['select','move','erase','label'] }
+const planar: ToolGroup[] = [
+  { label: 'Puntos', tools: ['point','midpoint','intersect'] },
+  { label: 'Líneas', tools: ['segment','angle-segment','line','ray','parallel-segment','perpendicular-segment','parallel-line','perpendicular-line'] },
+  { label: 'Figuras', tools: ['circle','isocircle','arc','conic','closed-curve','polygon','polyline','fill'] },
+]
+const space: ToolGroup = { label: 'Diédrico', tools: ['d-point','d-plane'] }
 const names:Partial<Record<Tool,string>>={arc:'Arco de compás',intersect:'Intersección de circunferencias','d-plane':'Plano por tres puntos'}
 const localizable:Tool[]=['select','point','midpoint','segment','line','ray','circle']
 const label=(tool:Tool)=>localizable.includes(tool)?t(`app.${tool}`):(names[tool]??shortcuts[tool][1])
 </script>
 <template>
   <FloatingTools data-drawing-toolbox>
-    <template v-for="group in [{label:'Edición',tools:edit},{label:'Geometría',tools:spatial?space:planar}]" :key="group.label">
-      <div v-if="group.tools!==edit" class="rail-separator"></div>
+    <template v-for="group in [editing, ...(spatial ? [space] : planar)]" :key="group.label">
+      <div v-if="group!==editing" class="rail-separator"></div>
       <div class="tool-group" role="group" :aria-label="group.label">
         <p>{{ group.label }}</p>
         <button v-for="tool in group.tools" :key="tool" type="button" class="tool-button" :class="{active:active===tool}"
@@ -48,6 +54,5 @@ const label=(tool:Tool)=>localizable.includes(tool)?t(`app.${tool}`):(names[tool
         </button>
       </div>
     </template>
-    <slot name="modifiers" />
   </FloatingTools>
 </template>

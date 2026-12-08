@@ -1,3 +1,4 @@
+import { bulgeFromGrip, edgeAt } from './polyline'
 import { circularArc } from './geometry'
 import { getCircleRadius, type Coordinates, type Entity, type Project } from './project'
 import { movePolygonVertex, polygonVertices } from './polygon'
@@ -35,6 +36,13 @@ export function curveGrips(project:Project,entity:Entity):CurveGrip[]{
     if(center&&arc)return [
       {id:'radius',label:'Ajustar radio del arco',at:polar(center,arc.angle+arc.sweep/2,arc.radius)},
       {id:'sweep',label:'Ajustar amplitud del arco',at:entity.arc?.direction==='before'?arc.start:arc.end},
+    ]
+  }
+  if(entity.type==='polyline'){
+    const {vertices,edges}=entity.polyline
+    return [
+      ...vertices.map((at,i)=>({id:'vertex-'+i,label:'Mover vértice '+(i+1),at})),
+      ...edges.map((edge,i)=>({id:'edge-'+i,label:'Ajustar flecha del tramo '+(i+1),at:edgeAt(vertices[i],vertices[(i+1)%vertices.length],edge.bulge,.5)})),
     ]
   }
   if(entity.type==='closed-curve'||entity.type==='polygon'){
@@ -81,6 +89,16 @@ export function adjustCurve(project:Project,entity:Entity,handle:string,at:Coord
       const raw=(bearing(center,at)-bearing(center,anchor))*180/Math.PI*sign
       const sweep=((raw%360)+360)%360*(side==='both'?2:1)
       return {...entity,arc:{...entity.arc,direction:side,degrees:Math.max(.01,Math.min(359.99,sweep))}}
+    }
+  }
+  if(entity.type==='polyline'){
+    const {vertices,edges}=entity.polyline
+    const index=Number(handle.split('-')[1])
+    if(handle.startsWith('vertex-')&&vertices[index])
+      return {...entity,polyline:{...entity.polyline,vertices:vertices.map((p,i)=>i===index?[...at]:p)}}
+    if(handle.startsWith('edge-')&&edges[index]){
+      const bulge=bulgeFromGrip(vertices[index],vertices[(index+1)%vertices.length],at)
+      return {...entity,polyline:{...entity.polyline,edges:edges.map((edge,i)=>i===index?{...edge,bulge}:edge)}}
     }
   }
   if(entity.type==='polygon'&&handle.startsWith('vertex-')){

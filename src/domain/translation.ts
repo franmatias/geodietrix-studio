@@ -7,7 +7,7 @@ import { transformPolygon } from './polygon'
 export function movablePoints(project: Project, id: string): string[] | null {
   const entity = project.scene.entities[id]
   if (!entity || entity.role === 'data' || entity.locked) return null
-  if (entity.type === 'label' || entity.type === 'closed-curve' || entity.type === 'polygon' || entity.type === 'conic' || entity.type === 'spiral') return []
+  if (entity.type === 'label' || entity.type === 'polyline' || entity.type === 'closed-curve' || entity.type === 'polygon' || entity.type === 'conic' || entity.type === 'spiral') return []
   if (entity.type === 'd-point' || entity.type === 'd-plane') return null
   if (entity.type === 'technical') {
     return entity.refs.every((point) => canMoveFreePoint(project, point)) ? [...new Set(entity.refs)] : null
@@ -34,13 +34,16 @@ export function translatedProject(project: Project, id: string, delta: Coordinat
   if (entity.type === 'label') {
     const at = shift(entity.at)
     changes.set(id, { entity: { ...entity, at }, params: { at } })
+  } else if (entity.type === 'polyline') {
+    const polyline={...entity.polyline,vertices:entity.polyline.vertices.map(shift)}
+    changes.set(id,{entity:{...entity,polyline},params:{polyline}})
   } else if (entity.type === 'polygon') {
     const polygon=transformPolygon(entity.polygon,shift,angle)
     changes.set(id,{entity:{...entity,polygon},params:{polygon}})
   } else if (entity.type === 'closed-curve') {
     const vertices = entity.vertices.map(shift)
     const handles = entity.handles?.map(handle => handle ? shift(handle) : null)
-    changes.set(id, { entity: { ...entity, vertices, handles }, params: { vertices, handles } })
+    changes.set(id, { entity: { ...entity, vertices, handles }, params: { vertices, handles, weights:entity.weights } })
   } else if (entity.type === 'conic') {
     const curve = { ...entity.curve, origin: shift(entity.curve.origin), angle:(entity.curve.angle??0)+angle }
     changes.set(id, { entity: { ...entity, curve }, params: curve })

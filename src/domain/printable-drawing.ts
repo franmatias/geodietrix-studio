@@ -1,9 +1,11 @@
+import { polylineGeometry } from './polyline'
+import { loosePart } from './polyline-project'
 import { getExerciseSolutionState, type Exercise } from './exercise'
 import { circularArc, clipStraightEntity, type GeometryBounds } from './geometry'
 import { polygonPath, polygonVertices } from './polygon'
 import { getCircleRadius, linearAnnotation, segmentLabelMaps, type Coordinates, type Entity, type Project } from './project'
 import { drawingBounds, initialCamera } from './viewport'
-import { conicPath, sampleConic } from './conic'
+import { conicPath, ellipsePath, sampleConic } from './conic'
 import { sampleSpiral } from './spiral'
 import { closedCurvePath, endpointHasLabel, type SegmentMarks } from './annotations'
 import { projectDihedralPoint, profileOrigin } from './dihedral'
@@ -111,10 +113,10 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
     const e=project.scene.entities[id]
     return e?.type==='point'&&e.available!==false?e.at:undefined
   }
-  function stroke(path:string,e:Entity,filled=false) {
+  function stroke(path:string,e:Entity,filled=false,fillOnly=false) {
     const style=e.style
     strokes.push({path,tone:e.role==='aux'?'guide':undefined,dash:style?.dash==='dashed'?'2 1.15':style?.dash==='dash-dot'?'4 1 .6 1':undefined,
-      fill:filled&&style?.fill?style.fillColor??'#e4e6e5':undefined,width:style?.widthMm??(style?.weight==='thick'?.5:undefined),
+      fill:filled&&style?.fill?style.fillColor??'#e4e6e5':undefined,width:fillOnly?0:style?.widthMm??(style?.weight==='thick'?.5:undefined),
       opacity:style?.opacity,color:style?.color,hatch:filled&&style?.fill?style.hatch:undefined})
   }
   function mark(at: Coordinates,text:string) {
@@ -134,6 +136,11 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
   if(profile) strokes.push(line([profileOrigin,-b.maxY],[profileOrigin,-b.minY],'axis'))
   for(const [id,e] of Object.entries(project.scene.entities)) {
     if(e.visible===false) continue
+    if(e.style?.widthProfile){
+      const part=loosePart(project,id)
+      if(part)for(const path of polylineGeometry({vertices:[part.a,part.b],edges:[part.edge],closed:false},p,true).widths)
+        strokes.push({path,fill:e.style.color??'#111',color:e.style.color,opacity:e.style.opacity,width:0})
+    }
     if(e.type==='point') {
       if(e.available!==false&&(e.label||e.showPoint||e.role==='data')) mark(p(e.at),managedLabels.has(id)?'':e.label)
     } else if(e.type==='label') {
@@ -156,11 +163,19 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
         strokes.push({...line(a,z,'guide'),dash:'4 1 .6 1'})
         if(e.label!=='') labels.push({at:[a[0]*.35+z[0]*.65,a[1]*.35+z[1]*.65-scale],text:(type==='elevation'?'v':type==='plan'?'h':'p')+(e.label??'α')})
       }
+    } else if(e.type==='polyline') {
+      const geometry=polylineGeometry(e.polyline,p,true)
+      if(!geometry.widths.length)stroke(geometry.path,e,e.polyline.closed)
+      else {
+        if(e.polyline.closed&&e.style?.fill)stroke(geometry.path,e,true,true)
+        if(geometry.bare)stroke(geometry.bare,e)
+      }
+      for(const path of geometry.widths)strokes.push({path,fill:e.style?.color??'#111',color:e.style?.color,opacity:e.style?.opacity,width:0})
     } else if(e.type==='polygon') {
       stroke(polygonPath(polygonVertices(e.polygon).map(p)),e,true)
     } else if(e.type==='conic'||e.type==='spiral'||e.type==='closed-curve') {
-      const path=e.type==='closed-curve'?closedCurvePath(e.vertices.map(p),e.handles?.map(handle=>handle?p(handle):null)):e.type==='conic'
-        ?conicPath(sampleConic(e.curve).map(branch=>branch.map(p)),e.curve.kind==='ellipse'):conicPath([sampleSpiral(e.curve).map(p)],false)
+      const path=e.type==='closed-curve'?closedCurvePath(e.vertices.map(p),e.handles?.map(handle=>handle?p(handle):null),e.weights):e.type==='conic'
+        ?e.curve.kind==='ellipse'?ellipsePath(e.curve,p,true):conicPath(sampleConic(e.curve).map(branch=>branch.map(p)),false):conicPath([sampleSpiral(e.curve).map(p)],false)
       stroke(path,e,e.type==='closed-curve'||(e.type==='conic'&&e.curve.kind==='ellipse'))
     } else if(e.type==='technical') {
       const drawing=resolveTechnical(e,project.scene.entities)
@@ -178,9 +193,10 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
     } else {
       const a=point(e.from),z=point(e.to)
       if(!a||!z) continue
+      const tapered=e.style?.widthProfile&&(e.style.widthProfile.startWidth||e.style.widthProfile.endWidth)
       if(e.type==='arc'){
         const center=point(e.center), arc=center&&circularArc(center,a,z,e.ccw,e.arc)
-        if(arc) {
+        if(arc&&!tapered) {
           const end=arc.angle+arc.sweep
           const terminal:Coordinates=[center[0]+arc.radius*Math.cos(end),center[1]+arc.radius*Math.sin(end)]
           stroke(`M${svg(p(arc.start))}A${arc.radius} ${arc.radius} 0 ${Number(Math.abs(arc.sweep)>Math.PI)} ${Number(arc.sweep<0)} ${svg(p(terminal))}`,e)
@@ -189,7 +205,7 @@ export function projectSheet(project: Project, commonBounds: GeometryBounds, pro
         const segment=e.type==='segment'?[a,z] as const:clipStraightEntity(a,z,b,e.type)
         if(!segment) continue
         const [u,v]=segment.map(p)
-        stroke(linePath(u,v),e)
+        if(!tapered)stroke(linePath(u,v),e)
         const annotation=annotations.get(id)
         if(annotation?.displayed){
           const [start,end]=annotation.ends.map(p)

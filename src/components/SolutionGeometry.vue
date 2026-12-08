@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { polylineGeometry } from '../domain/polyline'
+import { loosePart } from '../domain/polyline-project'
 import { computed, useId } from 'vue'
 import DraftingInstrument from './DraftingInstrument.vue'
 import type { Instrument } from '../domain/timeline'
@@ -6,7 +8,7 @@ import { circularArc, clipStraightEntity, type GeometryBounds } from '../domain/
 import { getCircleRadius, getPointEntities, linearAnnotation, segmentLabelMaps, type Coordinates, type Entity, type Project } from '../domain/project'
 import { polygonPath, polygonVertices } from '../domain/polygon'
 import { hatchIdFor, strokePaint } from '../domain/line-style'
-import { conicPath, sampleConic } from '../domain/conic'
+import { conicPath, ellipsePath, sampleConic } from '../domain/conic'
 import { sampleSpiral } from '../domain/spiral'
 import { closedCurvePath } from '../domain/annotations'
 import HatchDefinitions from './HatchDefinitions.vue'
@@ -30,6 +32,12 @@ const emphasis = (id: string, entity: Entity) => [
 const points = computed(() => getPointEntities(props.project).filter(([id, entity]) => (entity.label||entity.showPoint) && visible(id, entity)))
 const endLabels=computed(()=>segmentLabelMaps(props.project.scene.entities))
 
+function widthGeometry(id:string,entity:Entity){
+  if(entity.type==='polyline'&&entity.polyline.edges.some(edge=>edge.startWidth||edge.endWidth))return polylineGeometry(entity.polyline)
+  if(!entity.style?.widthProfile)return undefined
+  const part=loosePart(props.project,id)
+  return part&&(part.edge.startWidth||part.edge.endWidth) ? polylineGeometry({vertices:[part.a,part.b],edges:[part.edge],closed:false}) : undefined
+}
 function point(id: string): Coordinates | null {
   const entity = props.project.scene.entities[id]
   return entity?.type === 'point' && entity.available !== false ? entity.at : null
@@ -38,16 +46,20 @@ function point(id: string): Coordinates | null {
 type Stroke = { id: string; entity: Entity; start: Coordinates; end: Coordinates; radius: number; angle?: number; path?: string; sweep?: number }
 const strokes = computed(() => Object.entries(props.project.scene.entities).flatMap<Stroke>(([id, entity]) => {
   if (entity.type === 'point' || entity.type === 'd-point' || entity.type === 'd-plane' || entity.type === 'technical' || entity.type === 'label' || !visible(id, entity)) return []
+  if(entity.type==='polyline'){
+    const {path}=polylineGeometry(entity.polyline), start=entity.polyline.vertices[0]
+    return [{id,entity,start,end:entity.polyline.vertices.at(-1)!,radius:0,path}]
+  }
   if (entity.type === 'polygon') {
     const vertices=polygonVertices(entity.polygon)
     return [{id,entity,start:vertices[0],end:vertices[0],radius:0,path:polygonPath(vertices)}]
   }
   if (entity.type === 'closed-curve') {
-    return [{ id, entity, start: entity.vertices[0], end: entity.vertices[0], radius: 0, path: closedCurvePath(entity.vertices,entity.handles) }]
+    return [{ id, entity, start: entity.vertices[0], end: entity.vertices[0], radius: 0, path: closedCurvePath(entity.vertices,entity.handles,entity.weights) }]
   }
   if (entity.type === 'conic') {
     const branches = sampleConic(entity.curve)
-    return [{ id, entity, start: branches[0][0], end: branches[0].at(-1)!, radius: 0, path: conicPath(branches, entity.curve.kind === 'ellipse') }]
+    return [{ id, entity, start: branches[0][0], end: branches[0].at(-1)!, radius: 0, path: entity.curve.kind==='ellipse'?ellipsePath(entity.curve):conicPath(branches,false) }]
   }
   if (entity.type === 'spiral') {
     const points = sampleSpiral(entity.curve)
@@ -81,8 +93,9 @@ const annotations = computed(() => new Map(strokes.value.flatMap(({ entity, id }
   return annotation ? [[id, annotation] as const] : []
 })))
 const labelledPoints = computed(() => new Set([...annotations.value.values()].flatMap(annotation => annotation.managedIds)))
+const strokeWidths=computed(()=>new Map(strokes.value.map(stroke=>[stroke.id,widthGeometry(stroke.id,stroke.entity)])))
 const activeStroke = computed(() => props.instruments && (props.progress ?? 1) < 1
-  ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'spiral' && entity.type !== 'closed-curve' && entity.type!=='polygon' && props.animatedIds?.includes(id)) : undefined)
+  ? strokes.value.find(({ id, entity }) => entity.type !== 'conic' && entity.type !== 'spiral' && entity.type !== 'closed-curve' && entity.type!=='polygon' && entity.type!=='polyline' && props.animatedIds?.includes(id)) : undefined)
 const activePoint = computed(() => props.instruments && (props.progress ?? 1) < 1
   ? points.value.find(([id]) => props.animatedIds?.includes(id))?.[1] : undefined)
 const animated = (id: string) => props.animatedIds?.includes(id) && (props.progress ?? 1) < 1
@@ -112,7 +125,7 @@ function renderedPaint(stroke: Stroke) {
   const tracing = animated(stroke.id)
   return {
     ...style,
-    fill: !tracing && (stroke.entity.type === 'circle' || stroke.entity.type === 'closed-curve' || stroke.entity.type==='polygon' ||
+    fill: !tracing && (stroke.entity.type === 'circle' || stroke.entity.type === 'closed-curve' || stroke.entity.type==='polygon' || (stroke.entity.type==='polyline'&&stroke.entity.polyline.closed) ||
       (stroke.entity.type === 'conic' && stroke.entity.curve.kind === 'ellipse')) ? style?.fill : undefined,
     strokeDasharray: tracing && patternedStroke.value?.id !== stroke.id ? '100 100' : style?.strokeDasharray,
   }
@@ -147,20 +160,24 @@ const guide = computed<Instrument>(() => {
     </defs>
     <g v-for="stroke in strokes" :key="stroke.id" :class="emphasis(stroke.id, stroke.entity)"
       :mask="usesMask(stroke.id) ? `url(#${maskId})` : undefined">
-      <path v-if="stroke.path" :d="stroke.path" :pathLength="pathLength(stroke)"
+      <path v-if="stroke.path" :d="stroke.path" :stroke-opacity="strokeWidths.get(stroke.id)?0:undefined" :pathLength="pathLength(stroke)"
         :style="renderedPaint(stroke)" :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)" />
       <circle
         v-else-if="stroke.radius"
         :cx="stroke.start[0]" :cy="stroke.start[1]" :r="stroke.radius"
         :transform="`rotate(${(stroke.angle ?? 0) * 180 / Math.PI} ${stroke.start[0]} ${stroke.start[1]})`"
-        :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
+        :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)" :stroke-opacity="strokeWidths.get(stroke.id)?0:undefined"
         :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
       />
       <line
-        v-else :x1="stroke.start[0]" :y1="stroke.start[1]" :x2="stroke.end[0]" :y2="stroke.end[1]"
+        v-else :stroke-opacity="strokeWidths.get(stroke.id)?0:undefined" :x1="stroke.start[0]" :y1="stroke.start[1]" :x2="stroke.end[0]" :y2="stroke.end[1]"
         :pathLength="pathLength(stroke)" :style="renderedPaint(stroke)"
         :stroke-dashoffset="usesMask(stroke.id) ? undefined : dashOffset(stroke.id)"
       />
+      <path v-if="strokeWidths.get(stroke.id)?.bare" :d="strokeWidths.get(stroke.id)?.bare" :style="{...renderedPaint(stroke),fill:'none'}" />
+      <path v-for="(width,i) in strokeWidths.get(stroke.id)?.widths" :key="i" :d="width"
+        :fill="stroke.entity.style?.color ?? ('var(--line-tone-'+(stroke.entity.style?.tone??stroke.entity.role)+')')"
+        :opacity="stroke.entity.style?.opacity" />
       <SegmentDimension v-if="annotations.get(stroke.id)?.displayed" :ends="annotations.get(stroke.id)!.ends"
         :marks="annotations.get(stroke.id)!.marks" :labels="annotations.get(stroke.id)!.labels" :scale="scale"
         :color="stroke.entity.style?.color" />

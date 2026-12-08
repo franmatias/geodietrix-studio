@@ -1,3 +1,4 @@
+import { samplePolyline } from './polyline'
 import { circularArc, type GeometryBounds } from './geometry'
 import { polygonVertices } from './polygon'
 import { sampleClosedCurve } from './annotations'
@@ -62,10 +63,12 @@ export function drawingBounds(project: Project, showProfile = false, ids?: reado
       if (entity.available !== false) include(entity.at)
     } else if (entity.type === 'label') {
       include(entity.at)
+    } else if (entity.type === 'polyline') {
+      samplePolyline(entity.polyline).forEach(include)
     } else if (entity.type === 'polygon') {
       polygonVertices(entity.polygon).forEach(include)
     } else if (entity.type === 'closed-curve') {
-      sampleClosedCurve(entity.vertices,entity.handles).forEach(include)
+      sampleClosedCurve(entity.vertices,entity.handles,entity.weights).forEach(include)
     } else if (entity.type === 'd-point') {
       const { elevation, plan, profile } = projectDihedralPoint(entity.coords)
       include(elevation)

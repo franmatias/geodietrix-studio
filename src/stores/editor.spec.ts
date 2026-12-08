@@ -119,6 +119,34 @@ describe('editor store', () => {
     expect(geometry.end[1]).toBeCloseTo(Math.sqrt(18))
   })
 
+  it('graba pesos NURBS y conserva arcos y grosores al explotar y volver a unir',()=>{
+    const editor=useEditorStore()
+    const spline=editor.addClosedCurve([[0,0],[20,0],[10,12]])!
+    const curve=editor.project.scene.entities[spline]
+    if(curve.type!=='closed-curve')throw new Error('Falta la curva cerrada')
+    expect(editor.editGeometry(spline,{...curve,weights:[1,3,1]})).toBe(true)
+    const shape={vertices:[[0,0],[20,0],[10,12]],edges:[
+      {bulge:0,startWidth:0,endWidth:3},{bulge:.4,startWidth:3,endWidth:2},{bulge:0,startWidth:2,endWidth:0},
+    ],closed:true}
+    const id=editor.addPolyline(shape)!
+    const recorded=recordExercise(editor.project,{},'Curvas CAD','Traza el contorno.',{})
+    const scene=getExerciseSolutionState(recorded,recorded.solutions[0].steps.length).scene.entities
+    expect(scene[spline]).toMatchObject({weights:[1,3,1]})
+    expect(scene[id]).toMatchObject({polyline:shape})
+    expect(editor.explodePolyline(id)).toBe(true)
+    const seed=editor.selectedId!
+    expect(editor.project.scene.entities[seed]).toMatchObject({type:'segment',style:{widthProfile:{startWidth:0,endWidth:3}}})
+    const joined=editor.joinPolyline(seed)!
+    expect(joined).toBeTruthy()
+    const item=editor.project.scene.entities[joined]
+    if(item.type!=='polyline')throw new Error('Falta la polilínea unida')
+    expect(item.polyline.closed).toBe(true)
+    expect(item.polyline.edges[1].bulge).toBeCloseTo(.4)
+    expect(item.polyline.edges.map(edge=>edge.endWidth)).toEqual([3,2,0])
+    editor.undo()
+    expect(editor.project.scene.entities[seed]).toBeDefined()
+  })
+
   it('guarda y reproduce un polígono tras editar un vértice',()=>{
     const editor=useEditorStore()
     const id=editor.addPolygon({kind:'free',vertices:[[0,0],[10,0],[0,8]]})!

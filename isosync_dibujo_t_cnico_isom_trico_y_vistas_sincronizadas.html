@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IsoSync — Dibujo Técnico Isométrico, Biblioteca 3D y Vistas Sincronizadas</title>
+  <style>
+    /* =========================================================================
+       CSS 100% AUTOCONTENIDO — CERO DEPENDENCIAS EXTERNAS
+       Bloqueo estricto al viewport y prevención total de bucles de ResizeObserver
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-iso: #fafcff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --axis-x: #ef4444;
+      --axis-y: #10b981;
+      --axis-z: #3b82f6;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== BARRA SUPERIOR ==================== */
+    .topbar {
+      flex: 0 0 auto;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .badge-eu {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preset-box select {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .v-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Botones genéricos */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .btn-dark {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: var(--radius-sm);
+    }
+
+    .kbd-chip {
+      display: inline-block;
+      padding: 1px 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      color: var(--amber-text);
+    }
+
+    /* ==================== SUB-BARRA DE PLANO, COTA Y MODIFICADORES ==================== */
+    .subbar {
+      flex: 0 0 auto;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .subbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subbar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 2px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .plane-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .plane-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-x { background: var(--axis-x); }
+    .dot-y { background: var(--axis-y); }
+    .dot-z { background: var(--axis-z); }
+    .dot-dark { background: var(--accent); }
+
+    .layer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px 8px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .layer-step-btn {
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .layer-step-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .layer-val {
+      min-width: 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #e2e8f0;
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .mod-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ==================== WORKSPACE PRINCIPAL (CSS GRID BLOQUEADO) ==================== */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* ==================== PANEL IZQUIERDO: BIBLIOTECA ==================== */
+    .sidebar {
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .lib-tabs {
+      flex: 0 0 auto;
+      padding: 6px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .lib-tab-btn {
+      padding: 6px 8px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .lib-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      min-width: 0;
+    }
+
+    .tool-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tool-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tool-btn-row {
+      flex-direction: row;
+      padding: 8px 6px;
+      gap: 5px;
+    }
+
+    .tool-btn-row svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .sidebar-section {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .color-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+      padding: 0;
+    }
+
+    .color-btn:hover { transform: scale(1.12); }
+    .color-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #cbd5e1;
+    }
+
+    /* ==================== PANEL CENTRAL: ISOMÉTRICA ==================== */
+    .panel-header {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .angle-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .cam-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cam-slider-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px 7px;
+    }
+
+    /* WRAPPER DE CANVAS BLINDADO CONTRA BUCLES DE RESIZEOBSERVER */
+    .canvas-wrapper {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      background: #ffffff;
+      cursor: crosshair;
+    }
+
+    .canvas-wrapper.iso-bg {
+      background: var(--bg-iso);
+    }
+
+    .canvas-wrapper canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .iso-hint {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .iso-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ==================== PANEL DERECHO: CUADRÍCULA 2x2 ==================== */
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .view-axes-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .c-x { color: var(--axis-x); }
+    .c-y { color: var(--axis-y); }
+    .c-z { color: var(--axis-z); }
+    .c-amber { color: #d97706; }
+
+    /* Inspector */
+    .inspector-header {
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom: none;
+    }
+
+    .inspector-header .panel-title {
+      color: #ffffff;
+    }
+
+    .sync-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #34d399;
+    }
+
+    .inspector-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .coord-card {
+      border-radius: var(--radius-md);
+      padding: 5px 4px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .coord-card.cx { background: #fef2f2; border-color: #fee2e2; }
+    .coord-card.cy { background: #ecfdf5; border-color: #d1fae5; }
+    .coord-card.cz { background: #eff6ff; border-color: #dbeafe; }
+
+    .coord-axis { font-size: 9px; font-weight: 700; }
+    .coord-val { font-size: 14px; font-weight: 700; color: var(--text-main); }
+
+    .inspector-info {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .inspector-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .edge-badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Responsivo para pantallas estrechas sin romper el bloqueo */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 170px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+      .sidebar {
+        grid-row: 1 / span 2;
+      }
+      .views-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .brand-sub { display: none; }
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 110px minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+      .sidebar { grid-row: auto; }
+      .tool-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .views-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+            <path d="M12 12L20 7.5M12 12L4 7.5M12 12V21"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">IsoSync</h1>
+            <span class="badge-eu">Sistema Europeo</span>
+          </div>
+          <p class="brand-sub">Perspectiva Isométrica Orbital ↔ Vistas Ortogonales (6×6×6)</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="preset-box">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <label for="preset-select">Pieza:</label>
+          <select id="preset-select">
+            <option value="mechanical">Pieza Mecánica (Hex + Tubo + Cuñas)</option>
+            <option value="bridge">Arco / Puente (Cubos + Arcos)</option>
+            <option value="lighthouse">Torre / Faro (Cilindro + Cono + Cúpula)</option>
+            <option value="pavilion">Pabellón Geométrico (Pirámide + Esfera)</option>
+            <option value="l_shape">Pieza en L (Básica)</option>
+            <option value="empty">Lienzo vacío</option>
+          </select>
+        </div>
+
+        <span class="v-sep"></span>
+
+        <button id="btn-undo" class="btn" title="Deshacer (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+          </svg>
+          <span>Deshacer</span>
+        </button>
+
+        <button id="btn-redo" class="btn" title="Rehacer (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>
+          </svg>
+          <span>Rehacer</span>
+        </button>
+
+        <button id="btn-clear" class="btn btn-danger" title="Limpiar todo el espacio 3D">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== SUB-BARRA DE PLANO, COTA Y MODIFICADORES ==================== -->
+    <section class="subbar">
+      <div class="subbar-group">
+        <span class="subbar-label">Plano:</span>
+        <div class="segmented">
+          <button data-plane="XY" class="plane-btn active">
+            <span class="dot dot-z"></span>
+            <span>XY (Z)</span>
+          </button>
+          <button data-plane="XZ" class="plane-btn">
+            <span class="dot dot-y"></span>
+            <span>XZ (Y)</span>
+          </button>
+          <button data-plane="YZ" class="plane-btn">
+            <span class="dot dot-x"></span>
+            <span>YZ (X)</span>
+          </button>
+        </div>
+
+        <div class="layer-box">
+          <span id="layer-axis-label" class="font-mono-tech c-z" style="font-size:12px;font-weight:700;">Z=</span>
+          <button id="btn-layer-dec" class="layer-step-btn" title="Bajar cota">−</button>
+          <input id="layer-slider" type="range" min="0" max="5" step="1" value="0" style="width:76px;" />
+          <button id="btn-layer-inc" class="layer-step-btn" title="Subir cota">+</button>
+          <span id="layer-value" class="layer-val font-mono-tech">0</span>
+        </div>
+
+        <button id="btn-rotate-shape" class="btn btn-amber btn-sm" title="Rotar orientación / eje de la figura activa (Tecla R)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+          <span id="shape-rot-label">Rotar (0°)</span>
+          <kbd class="kbd-chip">R</kbd>
+        </button>
+      </div>
+
+      <div class="subbar-group">
+        <button data-mod="xray" class="btn btn-sm mod-btn active" title="Aristas ocultas">Ocultas</button>
+        <button data-mod="grid" class="btn btn-sm mod-btn active" title="Mostrar malla 3D">Malla</button>
+        <button data-mod="activePlane" class="btn btn-sm mod-btn active" title="Mostrar plano de trabajo activo">Plano</button>
+        <button data-mod="axes" class="btn btn-sm mod-btn active" title="Mostrar ejes RGB y flecha de Alzado">Ejes</button>
+      </div>
+    </section>
+
+    <!-- ==================== ÁREA PRINCIPAL ==================== -->
+    <main class="workspace">
+      <!-- PANEL IZQUIERDO: BIBLIOTECA CON SCROLL INTERNO CONTROLADO -->
+      <aside class="panel sidebar">
+        <div class="lib-tabs">
+          <button data-libtab="solids" class="lib-tab-btn active">Sólidos 3D</button>
+          <button data-libtab="draw2d" class="lib-tab-btn">Trazado 2D</button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- Tab 1: 12 Sólidos 3D -->
+          <div id="lib-solids" class="tool-grid">
+            <button data-tool="cube" class="tool-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/>
+                <path d="M12 12L20 7.5M12 12L4 7.5M12 12V21"/>
+              </svg>
+              <span>Cubo</span>
+            </button>
+
+            <button data-tool="slab" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M12 9L20 13L12 17L4 13L12 9Z"/>
+                <path d="M4 13V16.5L12 20.5L20 16.5V13"/>
+                <path d="M12 17V20.5"/>
+              </svg>
+              <span>Losa ½</span>
+            </button>
+
+            <button data-tool="wedge" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M4 17L20 17L12 6L4 17Z"/>
+                <path d="M12 6L17 4L20 17"/>
+              </svg>
+              <span>Cuña</span>
+            </button>
+
+            <button data-tool="corner" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M12 4L20 17L4 17L12 4Z"/>
+                <path d="M12 4L12 13L20 17M12 13L4 17" stroke-dasharray="2 2"/>
+              </svg>
+              <span>Esquina</span>
+            </button>
+
+            <button data-tool="pyramid" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M12 3L20 16L12 20L4 16L12 3Z"/>
+                <path d="M12 3V20"/>
+              </svg>
+              <span>Pirámide</span>
+            </button>
+
+            <button data-tool="cylinder" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <ellipse cx="12" cy="6.5" rx="7" ry="3"/>
+                <path d="M5 6.5V17.5C5 19.2 8.1 20.5 12 20.5C15.9 20.5 19 19.2 19 17.5V6.5"/>
+              </svg>
+              <span>Cilindro</span>
+            </button>
+
+            <button data-tool="cone" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M12 3L19 17.5C19 19.2 15.9 20.5 12 20.5C8.1 20.5 5 19.2 5 17.5L12 3Z"/>
+                <ellipse cx="12" cy="17.5" rx="7" ry="2.8" stroke-dasharray="2 2"/>
+              </svg>
+              <span>Cono</span>
+            </button>
+
+            <button data-tool="sphere" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="8"/>
+                <ellipse cx="12" cy="12" rx="8" ry="3" stroke-dasharray="2 2"/>
+                <ellipse cx="12" cy="12" rx="3" ry="8" stroke-dasharray="2 2"/>
+              </svg>
+              <span>Esfera</span>
+            </button>
+
+            <button data-tool="hemisphere" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M4 15A8 8 0 0 1 20 15"/>
+                <ellipse cx="12" cy="15" rx="8" ry="3"/>
+              </svg>
+              <span>Cúpula</span>
+            </button>
+
+            <button data-tool="quarter_cyl" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <path d="M5 19H19A14 14 0 0 0 5 5V19Z"/>
+                <path d="M5 5L9 3A14 14 0 0 1 21 15L19 19" stroke-width="1.4"/>
+              </svg>
+              <span>Arco ¼</span>
+            </button>
+
+            <button data-tool="hex_prism" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <polygon points="12,3 19,6 19,9 12,12 5,9 5,6"/>
+                <path d="M5 9V17L12 20L19 17V9M12 12V20"/>
+              </svg>
+              <span>Hexágono</span>
+            </button>
+
+            <button data-tool="tube" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <ellipse cx="12" cy="6.5" rx="7" ry="3"/>
+                <ellipse cx="12" cy="6.5" rx="3.2" ry="1.3"/>
+                <path d="M5 6.5V17.5C5 19.2 8.1 20.5 12 20.5C15.9 20.5 19 19.2 19 17.5V6.5"/>
+                <path d="M8.8 7.5V18M15.2 7.5V18" stroke-dasharray="2 2" stroke-width="1.2"/>
+              </svg>
+              <span>Tubo</span>
+            </button>
+          </div>
+
+          <!-- Tab 2: 5 Herramientas 2D -->
+          <div id="lib-draw2d" class="tool-grid hidden">
+            <button data-tool="edge" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="5" y1="19" x2="19" y2="5"/>
+                <circle cx="5" cy="19" r="2" fill="currentColor"/>
+                <circle cx="19" cy="5" r="2" fill="currentColor"/>
+              </svg>
+              <span>Arista 3D</span>
+            </button>
+
+            <button data-tool="circle2d" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="7.5"/>
+              </svg>
+              <span>Círculo 2D</span>
+            </button>
+
+            <button data-tool="tri2d" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                <polygon points="5,19 19,19 5,5"/>
+              </svg>
+              <span>Triáng. 2D</span>
+            </button>
+
+            <button data-tool="arc2d" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 19A14 14 0 0 1 19 5"/>
+                <circle cx="5" cy="19" r="1.5" fill="currentColor"/>
+              </svg>
+              <span>Arco 90°</span>
+            </button>
+
+            <button data-tool="axis2d" class="tool-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 2 1 2">
+                <line x1="4" y1="12" x2="20" y2="12"/>
+              </svg>
+              <span>Eje Sim.</span>
+            </button>
+          </div>
+
+          <!-- Selector de Color de Sólido -->
+          <div class="sidebar-section">
+            <div class="section-title">Color de sólido</div>
+            <div class="color-palette">
+              <button data-color="sky" title="Azul CAD" class="color-btn active" style="background:#7dd3fc;"></button>
+              <button data-color="amber" title="Ámbar" class="color-btn" style="background:#fcd34d;"></button>
+              <button data-color="emerald" title="Esmeralda" class="color-btn" style="background:#6ee7b7;"></button>
+              <button data-color="rose" title="Coral" class="color-btn" style="background:#fda4af;"></button>
+              <button data-color="violet" title="Violeta" class="color-btn" style="background:#c4b5fd;"></button>
+              <button data-color="slate" title="Acero" class="color-btn" style="background:#cbd5e1;"></button>
+            </div>
+          </div>
+
+          <!-- Herramientas de Edición y Cámara -->
+          <div class="sidebar-section">
+            <div class="tool-grid">
+              <button data-tool="eraser" class="tool-btn tool-btn-row" title="Borrador">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
+                  <path d="M22 21H7"/><path d="m5 11 9 9"/>
+                </svg>
+                <span>Borrar</span>
+              </button>
+              <button data-tool="orbit" class="tool-btn tool-btn-row" title="Orbitar cámara 3D">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06"/>
+                  <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
+                </svg>
+                <span>Orbitar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTRO: VISTA ISOMÉTRICA 3D -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot dot-dark"></span>
+            <span>Vista Isométrica 3D</span>
+            <span id="cam-angle-badge" class="angle-badge">45° · 35.3°</span>
+          </div>
+
+          <div class="cam-controls">
+            <button id="btn-cam-left" class="btn btn-sm" title="Girar cámara -90°">↺ -90°</button>
+            <button id="btn-cam-right" class="btn btn-sm" title="Girar cámara +90°">+90° ↻</button>
+            <div class="cam-slider-box">
+              <input id="cam-yaw-slider" type="range" min="0" max="360" step="1" value="45" style="width:72px;" title="Ángulo azimutal (0°–360°)" />
+            </div>
+            <button id="btn-cam-reset" class="btn btn-sm btn-dark" title="Restablecer a Isométrica estándar (45° / 35.26°)">Iso 45°</button>
+          </div>
+        </div>
+
+        <div id="iso-container" class="canvas-wrapper iso-bg">
+          <canvas id="iso-canvas"></canvas>
+          <div class="iso-hint">Clic izq: colocar · Clic der + arrastrar: orbitar · R: rotar · Rueda: cota</div>
+          <div class="iso-legend">
+            <span class="c-x">● X</span>
+            <span class="c-y">● Y</span>
+            <span class="c-z">● Z</span>
+            <span style="color:#cbd5e1;">|</span>
+            <span class="c-amber">▲ Alzado</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- DERECHA: VISTAS DEL SISTEMA EUROPEO + INSPECTOR -->
+      <section class="views-grid">
+        <!-- 1. ALZADO -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title"><span class="dot dot-y"></span>Alzado</h3>
+            <span class="view-axes-label"><span class="c-x">X</span> · <span class="c-z">Z</span></span>
+          </div>
+          <div id="alzado-container" class="canvas-wrapper">
+            <canvas id="alzado-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. PERFIL IZQUIERDO -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title"><span class="dot dot-x"></span>Perfil Izq.</h3>
+            <span class="view-axes-label"><span class="c-y">Y</span> · <span class="c-z">Z</span></span>
+          </div>
+          <div id="perfil-container" class="canvas-wrapper">
+            <canvas id="perfil-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. PLANTA -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title"><span class="dot dot-z"></span>Planta</h3>
+            <span class="view-axes-label"><span class="c-x">X</span> · <span class="c-y">Y</span></span>
+          </div>
+          <div id="planta-container" class="canvas-wrapper">
+            <canvas id="planta-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. INSPECTOR 3D -->
+        <div class="panel">
+          <div class="panel-header inspector-header">
+            <h3 class="panel-title">Inspector 3D</h3>
+            <span class="sync-status">● Sincronizado</span>
+          </div>
+          <div class="inspector-body">
+            <div>
+              <div class="section-title">Cursor 3D</div>
+              <div class="coord-grid">
+                <div class="coord-card cx">
+                  <div class="coord-axis c-x">X</div>
+                  <div id="coord-x" class="coord-val">—</div>
+                </div>
+                <div class="coord-card cy">
+                  <div class="coord-axis c-y">Y</div>
+                  <div id="coord-y" class="coord-val">—</div>
+                </div>
+                <div class="coord-card cz">
+                  <div class="coord-axis c-z">Z</div>
+                  <div id="coord-z" class="coord-val">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="inspector-info" class="inspector-info"></div>
+
+            <div class="inspector-footer">
+              <span>Sólidos: <strong id="count-solids" class="font-mono-tech">0</strong></span>
+              <span>2D/Aristas: <strong id="count-2d" class="font-mono-tech">0</strong></span>
+              <span id="edge-badge" class="edge-badge hidden">Trazando</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTES, PALETA DE COLORES Y ESTADO GLOBAL (6x6x6)
+      // =========================================================================
+      const GRID_SIZE = 6;
+      const ISO_PITCH = Math.atan(1 / Math.SQRT2); // 35.2643897°
+      const COLORS = {
+        x: '#ef4444',
+        y: '#10b981',
+        z: '#3b82f6',
+        stroke: '#0f172a',
+        hidden: '#94a3b8'
+      };
+
+      const SOLID_PALETTE = {
+        sky:     { rgb: [186, 230, 253], light: '#e0f2fe', mid: '#7dd3fc', dark: '#38bdf8' },
+        amber:   { rgb: [253, 230, 138], light: '#fef3c7', mid: '#fcd34d', dark: '#f59e0b' },
+        emerald: { rgb: [167, 243, 208], light: '#d1fae5', mid: '#6ee7b7', dark: '#10b981' },
+        rose:    { rgb: [254, 205, 211], light: '#ffe4e6', mid: '#fda4af', dark: '#f43f5e' },
+        violet:  { rgb: [221, 214, 254], light: '#ede9fe', mid: '#c4b5fd', dark: '#8b5cf6' },
+        slate:   { rgb: [203, 213, 225], light: '#f1f5f9', mid: '#cbd5e1', dark: '#94a3b8' }
+      };
+
+      const TOOL_LABELS = {
+        cube: 'Cubo',
+        slab: 'Losa ½',
+        wedge: 'Cuña',
+        corner: 'Esquina',
+        pyramid: 'Pirámide',
+        cylinder: 'Cilindro',
+        cone: 'Cono',
+        sphere: 'Esfera',
+        hemisphere: 'Cúpula',
+        quarter_cyl: 'Arco ¼',
+        hex_prism: 'Prisma Hex.',
+        tube: 'Tubo Hueco',
+        edge: 'Arista 3D',
+        circle2d: 'Círculo 2D',
+        tri2d: 'Triángulo 2D',
+        arc2d: 'Arco 90° 2D',
+        axis2d: 'Eje de Simetría',
+        eraser: 'Borrador',
+        orbit: 'Orbitar'
+      };
+
+      const AXIAL_TOOLS = new Set(['cylinder', 'cone', 'hex_prism', 'tube']);
+      const VERTEX_TOOLS = new Set(['edge', 'axis2d']);
+
+      const state = {
+        solids: new Map(),    // "x,y,z" -> { type, rot, axis, color }
+        shapes2d: [],         // { type: 'circle2d'|'tri2d'|'arc2d', x, y, z, plane, rot }
+        edges: [],            // { x1, y1, z1, x2, y2, z2, style: 'solid'|'axis' }
+        history: [],
+        redoStack: [],
+
+        tool: 'cube',
+        solidColor: 'sky',
+        shapeRot: 0,
+        axisOverride: null,
+        activePlane: 'XY',
+        layer: 0,
+
+        modifiers: {
+          xray: true,
+          grid: true,
+          activePlane: true,
+          axes: true
+        },
+
+        camera: {
+          yaw: Math.PI / 4,
+          pitch: ISO_PITCH,
+          targetYaw: Math.PI / 4,
+          targetPitch: ISO_PITCH,
+          animating: false
+        },
+
+        hover: null,
+        edgeStart: null,
+        orbitDrag: null
+      };
+
+      // =========================================================================
+      // 2. UTILIDADES DE MODELO E HISTORIAL
+      // =========================================================================
+      const keyOf = (x, y, z) => `${x},${y},${z}`;
+      const parseKey = (k) => k.split(',').map(Number);
+      const inCellBounds = (x, y, z) =>
+        x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE && z >= 0 && z < GRID_SIZE;
+      const inVertexBounds = (x, y, z) =>
+        x >= 0 && x <= GRID_SIZE && y >= 0 && y <= GRID_SIZE && z >= 0 && z <= GRID_SIZE;
+
+      function getActiveAxis() {
+        if (state.axisOverride) return state.axisOverride;
+        if (state.activePlane === 'XY') return 'Z';
+        if (state.activePlane === 'XZ') return 'Y';
+        return 'X';
+      }
+
+      function snapshot() {
+        return {
+          solids: Array.from(state.solids.entries()).map(([k, v]) => [k, { ...v }]),
+          shapes2d: state.shapes2d.map(s => ({ ...s })),
+          edges: state.edges.map(e => ({ ...e }))
+        };
+      }
+
+      function restore(snap) {
+        state.solids = new Map(snap.solids.map(([k, v]) => [k, { ...v }]));
+        state.shapes2d = snap.shapes2d.map(s => ({ ...s }));
+        state.edges = snap.edges.map(e => ({ ...e }));
+        state.edgeStart = null;
+        updateHistoryButtons();
+        updateInspector();
+        renderAll();
+      }
+
+      function pushHistory() {
+        state.history.push(snapshot());
+        if (state.history.length > 60) state.history.shift();
+        state.redoStack = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (!state.history.length) return;
+        state.redoStack.push(snapshot());
+        restore(state.history.pop());
+      }
+
+      function redo() {
+        if (!state.redoStack.length) return;
+        state.history.push(snapshot());
+        restore(state.redoStack.pop());
+      }
+
+      function setSolid(x, y, z, solidData) {
+        if (!inCellBounds(x, y, z)) return;
+        pushHistory();
+        state.solids.set(keyOf(x, y, z), { color: state.solidColor, ...solidData });
+        updateInspector();
+        renderAll();
+      }
+
+      function removeAtCell(x, y, z) {
+        const k = keyOf(x, y, z);
+        const hasSolid = state.solids.has(k);
+        const idx2d = state.shapes2d.findIndex(s => s.x === x && s.y === y && s.z === z);
+        if (!hasSolid && idx2d === -1) return false;
+        pushHistory();
+        if (hasSolid) state.solids.delete(k);
+        else if (idx2d !== -1) state.shapes2d.splice(idx2d, 1);
+        updateInspector();
+        renderAll();
+        return true;
+      }
+
+      function addShape2D(type, x, y, z) {
+        if (!inCellBounds(x, y, z)) return;
+        const plane = state.activePlane;
+        const existsIdx = state.shapes2d.findIndex(
+          s => s.x === x && s.y === y && s.z === z && s.plane === plane
+        );
+        pushHistory();
+        if (existsIdx !== -1) state.shapes2d.splice(existsIdx, 1);
+        state.shapes2d.push({ type, x, y, z, plane, rot: state.shapeRot });
+        updateInspector();
+        renderAll();
+      }
+
+      function addEdge(p1, p2, style = 'solid') {
+        if (p1.x === p2.x && p1.y === p2.y && p1.z === p2.z) return;
+        pushHistory();
+        state.edges.push({ x1: p1.x, y1: p1.y, z1: p1.z, x2: p2.x, y2: p2.y, z2: p2.z, style });
+        updateInspector();
+        renderAll();
+      }
+
+      // =========================================================================
+      // 3. BIBLIOTECA DE PIEZAS PREDEFINIDAS (PRESETS)
+      // =========================================================================
+      const PRESETS = {
+        mechanical: () => {
+          const solids = [];
+          for (let x = 0; x < 4; x++) {
+            for (let y = 1; y < 4; y++) {
+              solids.push([keyOf(x, y, 0), { type: 'cube', color: 'slate' }]);
+            }
+          }
+          solids.push([keyOf(0, 1, 1), { type: 'wedge', rot: 0, color: 'amber' }]);
+          solids.push([keyOf(0, 3, 1), { type: 'wedge', rot: 0, color: 'amber' }]);
+          solids.push([keyOf(1, 2, 1), { type: 'hex_prism', axis: 'Z', color: 'sky' }]);
+          solids.push([keyOf(3, 2, 1), { type: 'tube', axis: 'Y', color: 'emerald' }]);
+          return { solids, shapes2d: [], edges: [] };
+        },
+        bridge: () => {
+          const solids = [];
+          for (let y = 1; y <= 2; y++) {
+            solids.push([keyOf(0, y, 0), { type: 'cube', color: 'slate' }]);
+            solids.push([keyOf(0, y, 1), { type: 'cube', color: 'slate' }]);
+            solids.push([keyOf(4, y, 0), { type: 'cube', color: 'slate' }]);
+            solids.push([keyOf(4, y, 1), { type: 'cube', color: 'slate' }]);
+            solids.push([keyOf(1, y, 1), { type: 'quarter_cyl', rot: 0, color: 'amber' }]);
+            solids.push([keyOf(3, y, 1), { type: 'quarter_cyl', rot: 2, color: 'amber' }]);
+            for (let x = 0; x <= 4; x++) {
+              solids.push([keyOf(x, y, 2), { type: 'slab', rot: 0, color: 'sky' }]);
+            }
+          }
+          return { solids, shapes2d: [], edges: [] };
+        },
+        lighthouse: () => {
+          const solids = [];
+          for (let x = 2; x <= 3; x++) {
+            for (let y = 2; y <= 3; y++) {
+              solids.push([keyOf(x, y, 0), { type: 'cube', color: 'slate' }]);
+            }
+          }
+          solids.push([keyOf(2, 2, 1), { type: 'cylinder', axis: 'Z', color: 'sky' }]);
+          solids.push([keyOf(2, 2, 2), { type: 'cylinder', axis: 'Z', color: 'rose' }]);
+          solids.push([keyOf(2, 2, 3), { type: 'cylinder', axis: 'Z', color: 'sky' }]);
+          solids.push([keyOf(2, 2, 4), { type: 'hemisphere', rot: 0, color: 'amber' }]);
+          solids.push([keyOf(3, 3, 1), { type: 'cone', axis: 'Z', rot: 0, color: 'emerald' }]);
+          return { solids, shapes2d: [], edges: [] };
+        },
+        pavilion: () => {
+          const solids = [];
+          for (let x = 1; x <= 4; x++) {
+            for (let y = 1; y <= 4; y++) {
+              solids.push([keyOf(x, y, 0), { type: 'slab', rot: 0, color: 'slate' }]);
+            }
+          }
+          solids.push([keyOf(1, 1, 1), { type: 'pyramid', rot: 0, color: 'amber' }]);
+          solids.push([keyOf(4, 1, 1), { type: 'pyramid', rot: 0, color: 'amber' }]);
+          solids.push([keyOf(1, 4, 1), { type: 'corner', rot: 0, color: 'emerald' }]);
+          solids.push([keyOf(4, 4, 1), { type: 'corner', rot: 1, color: 'emerald' }]);
+          solids.push([keyOf(2, 2, 1), { type: 'sphere', color: 'violet' }]);
+          solids.push([keyOf(3, 3, 1), { type: 'quarter_cyl', rot: 0, color: 'sky' }]);
+          return { solids, shapes2d: [], edges: [] };
+        },
+        l_shape: () => {
+          const solids = [];
+          for (let x = 0; x < 4; x++) {
+            for (let y = 1; y < 3; y++) {
+              solids.push([keyOf(x, y, 0), { type: 'cube', color: 'sky' }]);
+            }
+          }
+          for (let z = 1; z < 3; z++) {
+            for (let y = 1; y < 3; y++) {
+              solids.push([keyOf(0, y, z), { type: 'cube', color: 'sky' }]);
+            }
+          }
+          return { solids, shapes2d: [], edges: [] };
+        },
+        empty: () => ({ solids: [], shapes2d: [], edges: [] })
+      };
+
+      function loadPreset(name, save = true) {
+        if (save) pushHistory();
+        const data = PRESETS[name] ? PRESETS[name]() : PRESETS.empty();
+        state.solids = new Map(data.solids);
+        state.shapes2d = data.shapes2d;
+        state.edges = data.edges;
+        state.edgeStart = null;
+        updateInspector();
+        renderAll();
+      }
+
+      // =========================================================================
+      // 4. CONFIGURACIÓN DE CANVAS Y REDIMENSIONADO SIN BUCLES
+      // =========================================================================
+      const canvases = {
+        iso: document.getElementById('iso-canvas'),
+        alzado: document.getElementById('alzado-canvas'),
+        perfil: document.getElementById('perfil-canvas'),
+        planta: document.getElementById('planta-canvas')
+      };
+      const ctxs = {
+        iso: canvases.iso.getContext('2d'),
+        alzado: canvases.alzado.getContext('2d'),
+        perfil: canvases.perfil.getContext('2d'),
+        planta: canvases.planta.getContext('2d')
+      };
+      const dims = {
+        iso: { w: 0, h: 0, dpr: 1, cx: 300, cy: 250, scale: 42 },
+        alzado: { w: 0, h: 0, dpr: 1, cell: 30, ox: 30, oy: 30 },
+        perfil: { w: 0, h: 0, dpr: 1, cell: 30, ox: 30, oy: 30 },
+        planta: { w: 0, h: 0, dpr: 1, cell: 30, ox: 30, oy: 30 }
+      };
+
+      // Solo actualiza el buffer interno si clientWidth/clientHeight o DPR cambian realmente.
+      // Jamás toca canvas.style.width / canvas.style.height.
+      function resizeCanvas(key) {
+        const canvas = canvases[key];
+        const wrapper = canvas.parentElement;
+        if (!wrapper) return false;
+
+        const w = Math.max(80, Math.min(4096, Math.floor(wrapper.clientWidth)));
+        const h = Math.max(80, Math.min(4096, Math.floor(wrapper.clientHeight)));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        const prev = dims[key];
+        if (prev.w === w && prev.h === h && prev.dpr === dpr) {
+          return false;
+        }
+
+        const targetW = Math.floor(w * dpr);
+        const targetH = Math.floor(h * dpr);
+        if (canvas.width !== targetW) canvas.width = targetW;
+        if (canvas.height !== targetH) canvas.height = targetH;
+        ctxs[key].setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (key === 'iso') {
+          const scale = Math.max(18, Math.min(w, h) / (GRID_SIZE * 1.85));
+          dims.iso = { w, h, dpr, cx: w / 2, cy: h / 2 + 10, scale };
+        } else {
+          const pad = 24;
+          const avail = Math.min(w - pad * 2, h - pad * 2);
+          const cell = Math.max(12, Math.floor(avail / GRID_SIZE));
+          const board = cell * GRID_SIZE;
+          dims[key] = {
+            w, h, dpr, cell,
+            ox: Math.floor((w - board) / 2),
+            oy: Math.floor((h - board) / 2)
+          };
+        }
+        return true;
+      }
+
+      let resizeRafId = null;
+      function scheduleResizeAll() {
+        if (resizeRafId !== null) return;
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = null;
+          let changed = false;
+          if (resizeCanvas('iso')) changed = true;
+          if (resizeCanvas('alzado')) changed = true;
+          if (resizeCanvas('perfil')) changed = true;
+          if (resizeCanvas('planta')) changed = true;
+          if (changed) renderAll();
+        });
+      }
+
+      // =========================================================================
+      // 5. CÁMARA ORTOGRÁFICA 3D ORBITAL Y PROYECCIÓN INVERSA
+      // =========================================================================
+      function getCameraBasis() {
+        const { yaw, pitch } = state.camera;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        return {
+          right: [cy, -sy, 0],
+          down: [sp * sy, sp * cy, -cp],
+          view: [cp * sy, cp * cy, sp]
+        };
+      }
+
+      function project3D(x, y, z) {
+        const { cx, cy, scale } = dims.iso;
+        const { right, down, view } = getCameraBasis();
+        const dx = x - GRID_SIZE / 2;
+        const dy = y - GRID_SIZE / 2;
+        const dz = z - GRID_SIZE / 2;
+        return {
+          sx: cx + (right[0] * dx + right[1] * dy + right[2] * dz) * scale,
+          sy: cy + (down[0] * dx + down[1] * dy + down[2] * dz) * scale,
+          depth: view[0] * dx + view[1] * dy + view[2] * dz
+        };
+      }
+
+      function unprojectOnPlane(sx, sy, plane, layer) {
+        const { cx, cy, scale } = dims.iso;
+        const { right, down } = getCameraBasis();
+        const ux = (sx - cx) / scale;
+        const uy = (sy - cy) / scale;
+        const half = GRID_SIZE / 2;
+
+        let a1, b1, c1, a2, b2, c2;
+        if (plane === 'XY') {
+          const dz = layer - half;
+          a1 = right[0]; b1 = right[1]; c1 = ux - right[2] * dz;
+          a2 = down[0];  b2 = down[1];  c2 = uy - down[2] * dz;
+          const det = a1 * b2 - a2 * b1;
+          if (Math.abs(det) < 1e-4) return null;
+          return { x: (c1 * b2 - c2 * b1) / det + half, y: (a1 * c2 - a2 * c1) / det + half, z: layer };
+        } else if (plane === 'XZ') {
+          const dy = layer - half;
+          a1 = right[0]; b1 = right[2]; c1 = ux - right[1] * dy;
+          a2 = down[0];  b2 = down[2];  c2 = uy - down[1] * dy;
+          const det = a1 * b2 - a2 * b1;
+          if (Math.abs(det) < 1e-4) return null;
+          return { x: (c1 * b2 - c2 * b1) / det + half, y: layer, z: (a1 * c2 - a2 * c1) / det + half };
+        } else {
+          const dx = layer - half;
+          a1 = right[1]; b1 = right[2]; c1 = ux - right[0] * dx;
+          a2 = down[1];  b2 = down[2];  c2 = uy - down[0] * dx;
+          const det = a1 * b2 - a2 * b1;
+          if (Math.abs(det) < 1e-4) return null;
+          return { x: layer, y: (c1 * b2 - c2 * b1) / det + half, z: (a1 * c2 - a2 * c1) / det + half };
+        }
+      }
+
+      function animateCameraTo(targetYaw, targetPitch = state.camera.pitch) {
+        state.camera.targetYaw = targetYaw;
+        state.camera.targetPitch = targetPitch;
+        if (state.camera.animating) return;
+        state.camera.animating = true;
+
+        function step() {
+          const dy = state.camera.targetYaw - state.camera.yaw;
+          const dp = state.camera.targetPitch - state.camera.pitch;
+          if (Math.abs(dy) < 0.002 && Math.abs(dp) < 0.002) {
+            state.camera.yaw = state.camera.targetYaw;
+            state.camera.pitch = state.camera.targetPitch;
+            state.camera.animating = false;
+            syncCameraUI();
+            renderIso();
+            return;
+          }
+          state.camera.yaw += dy * 0.22;
+          state.camera.pitch += dp * 0.22;
+          syncCameraUI();
+          renderIso();
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function syncCameraUI() {
+        let degYaw = Math.round((state.camera.yaw * 180 / Math.PI) % 360);
+        if (degYaw < 0) degYaw += 360;
+        const degPitch = (state.camera.pitch * 180 / Math.PI).toFixed(1);
+        document.getElementById('cam-yaw-slider').value = degYaw;
+        document.getElementById('cam-angle-badge').textContent = `${degYaw}° · ${degPitch}°`;
+      }
+
+      // =========================================================================
+      // 6. GEOMETRÍA 3D DE LOS 12 SÓLIDOS
+      // =========================================================================
+      function shadeColor(normal, baseRGB = [186, 230, 253]) {
+        const light = [0.45, 0.25, 0.85];
+        const len = Math.hypot(light[0], light[1], light[2]);
+        const dot = (normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]) / len;
+        const factor = 0.60 + 0.40 * ((dot + 1) / 2);
+        const r = Math.min(255, Math.round(baseRGB[0] * factor));
+        const g = Math.min(255, Math.round(baseRGB[1] * factor));
+        const b = Math.min(255, Math.round(baseRGB[2] * factor));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function rotateXYPoint([lx, ly, lz], rot) {
+        if (rot === 1) return [1 - ly, lx, lz];
+        if (rot === 2) return [1 - lx, 1 - ly, lz];
+        if (rot === 3) return [ly, 1 - lx, lz];
+        return [lx, ly, lz];
+      }
+
+      function rotateXYNormal([nx, ny, nz], rot) {
+        if (rot === 1) return [-ny, nx, nz];
+        if (rot === 2) return [-nx, -ny, nz];
+        if (rot === 3) return [ny, -nx, nz];
+        return [nx, ny, nz];
+      }
+
+      function getBoxFaces(x, y, z, z0 = 0, z1 = 1) {
+        return [
+          { n: [0, 0, 1],  pts: [[x, y, z+z1], [x+1, y, z+z1], [x+1, y+1, z+z1], [x, y+1, z+z1]] },
+          { n: [0, 0, -1], pts: [[x, y, z+z0], [x, y+1, z+z0], [x+1, y+1, z+z0], [x+1, y, z+z0]] },
+          { n: [1, 0, 0],  pts: [[x+1, y, z+z0], [x+1, y+1, z+z0], [x+1, y+1, z+z1], [x+1, y, z+z1]] },
+          { n: [-1, 0, 0], pts: [[x, y, z+z0], [x, y, z+z1], [x, y+1, z+z1], [x, y+1, z+z0]] },
+          { n: [0, 1, 0],  pts: [[x, y+1, z+z0], [x, y+1, z+z1], [x+1, y+1, z+z1], [x+1, y+1, z+z0]] },
+          { n: [0, -1, 0], pts: [[x, y, z+z0], [x+1, y, z+z0], [x+1, y, z+z1], [x, y, z+z1]] }
+        ];
+      }
+
+      function getWedgeFaces(x, y, z, rot = 0) {
+        const raw = [
+          { n: [0, 0, -1], pts: [[0,0,0], [0,1,0], [1,1,0], [1,0,0]] },
+          { n: [-1, 0, 0], pts: [[0,0,0], [0,0,1], [0,1,1], [0,1,0]] },
+          { n: [Math.SQRT1_2, 0, Math.SQRT1_2], pts: [[0,0,1], [1,0,0], [1,1,0], [0,1,1]] },
+          { n: [0, 1, 0], pts: [[0,1,0], [0,1,1], [1,1,0]] },
+          { n: [0, -1, 0], pts: [[0,0,0], [1,0,0], [0,0,1]] }
+        ];
+        return raw.map(f => ({
+          n: rotateXYNormal(f.n, rot),
+          pts: f.pts.map(p => {
+            const rp = rotateXYPoint(p, rot);
+            return [x + rp[0], y + rp[1], z + rp[2]];
+          })
+        }));
+      }
+
+      function getCornerFaces(x, y, z, rot = 0) {
+        const s3 = 1 / Math.sqrt(3);
+        const raw = [
+          { n: [0, 0, -1], pts: [[0,0,0], [0,1,0], [1,0,0]] },
+          { n: [-1, 0, 0], pts: [[0,0,0], [0,0,1], [0,1,0]] },
+          { n: [0, -1, 0], pts: [[0,0,0], [1,0,0], [0,0,1]] },
+          { n: [s3, s3, s3], pts: [[1,0,0], [0,1,0], [0,0,1]] }
+        ];
+        return raw.map(f => ({
+          n: rotateXYNormal(f.n, rot),
+          pts: f.pts.map(p => {
+            const rp = rotateXYPoint(p, rot);
+            return [x + rp[0], y + rp[1], z + rp[2]];
+          })
+        }));
+      }
+
+      function getPyramidFaces(x, y, z, rot = 0) {
+        const inv = rot % 2 === 1;
+        const bZ = inv ? 1 : 0;
+        const aZ = inv ? 0 : 1;
+        const nz = inv ? -0.447 : 0.447;
+        const ns = 0.894;
+        const base = [[0,0,bZ], [1,0,bZ], [1,1,bZ], [0,1,bZ]];
+        const apex = [0.5, 0.5, aZ];
+        const raw = [
+          { n: [0, 0, inv ? 1 : -1], pts: inv ? base : [...base].reverse() },
+          { n: [0, -ns, nz], pts: inv ? [base[0], apex, base[1]] : [base[0], base[1], apex] },
+          { n: [ns, 0, nz],  pts: inv ? [base[1], apex, base[2]] : [base[1], base[2], apex] },
+          { n: [0, ns, nz],  pts: inv ? [base[2], apex, base[3]] : [base[2], base[3], apex] },
+          { n: [-ns, 0, nz], pts: inv ? [base[3], apex, base[0]] : [base[3], base[0], apex] }
+        ];
+        return raw.map(f => ({
+          n: f.n,
+          pts: f.pts.map(p => [x + p[0], y + p[1], z + p[2]])
+        }));
+      }
+
+      function getQuarterCylFaces(x, y, z, rot = 0) {
+        const segs = 10;
+        const raw = [];
+        raw.push({ n: [0, 0, -1], pts: [[0,0,0], [0,1,0], [1,1,0], [1,0,0]] });
+        raw.push({ n: [-1, 0, 0], pts: [[0,0,0], [0,0,1], [0,1,1], [0,1,0]] });
+        const side0 = [[0,0,0]], side1 = [[0,1,0]];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * (Math.PI / 2);
+          const cx = Math.cos(a), cz = Math.sin(a);
+          side0.push([cx, 0, cz]);
+          side1.unshift([cx, 1, cz]);
+        }
+        raw.push({ n: [0, -1, 0], pts: side0 });
+        raw.push({ n: [0, 1, 0],  pts: side1 });
+
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * (Math.PI / 2);
+          const a1 = ((i + 1) / segs) * (Math.PI / 2);
+          const am = (a0 + a1) / 2;
+          raw.push({
+            n: [Math.cos(am), 0, Math.sin(am)],
+            pts: [
+              [Math.cos(a0), 0, Math.sin(a0)],
+              [Math.cos(a0), 1, Math.sin(a0)],
+              [Math.cos(a1), 1, Math.sin(a1)],
+              [Math.cos(a1), 0, Math.sin(a1)]
+            ],
+            softEdge: true
+          });
+        }
+        return raw.map(f => ({
+          n: rotateXYNormal(f.n, rot),
+          softEdge: f.softEdge,
+          pts: f.pts.map(p => {
+            const rp = rotateXYPoint(p, rot);
+            return [x + rp[0], y + rp[1], z + rp[2]];
+          })
+        }));
+      }
+
+      function getHexPrismFaces(x, y, z, axis = 'Z') {
+        const r = 0.48;
+        const ring0 = [], ring1 = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const c = Math.cos(a) * r, s = Math.sin(a) * r;
+          if (axis === 'Z') {
+            ring0.push([x + 0.5 + c, y + 0.5 + s, z]);
+            ring1.push([x + 0.5 + c, y + 0.5 + s, z + 1]);
+          } else if (axis === 'Y') {
+            ring0.push([x + 0.5 + c, y, z + 0.5 + s]);
+            ring1.push([x + 0.5 + c, y + 1, z + 0.5 + s]);
+          } else {
+            ring0.push([x, y + 0.5 + c, z + 0.5 + s]);
+            ring1.push([x + 1, y + 0.5 + c, z + 0.5 + s]);
+          }
+        }
+        const faces = [];
+        const nAxis = axis === 'Z' ? [0,0,1] : axis === 'Y' ? [0,1,0] : [1,0,0];
+        faces.push({ n: nAxis, pts: ring1 });
+        faces.push({ n: [-nAxis[0], -nAxis[1], -nAxis[2]], pts: [...ring0].reverse() });
+        for (let i = 0; i < 6; i++) {
+          const next = (i + 1) % 6;
+          const am = ((i + 0.5) / 6) * Math.PI * 2;
+          const n = axis === 'Z' ? [Math.cos(am), Math.sin(am), 0]
+                  : axis === 'Y' ? [Math.cos(am), 0, Math.sin(am)]
+                  : [0, Math.cos(am), Math.sin(am)];
+          faces.push({ n, pts: [ring0[i], ring0[next], ring1[next], ring1[i]] });
+        }
+        return faces;
+      }
+
+      function drawPolyhedron(ctx, faces, baseRGB, opts = {}) {
+        const { view } = getCameraBasis();
+        ctx.save();
+        if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+
+        const projectedFaces = faces.map(f => {
+          const dot = f.n[0] * view[0] + f.n[1] * view[1] + f.n[2] * view[2];
+          const spts = f.pts.map(p => project3D(p[0], p[1], p[2]));
+          const avgDepth = spts.reduce((s, p) => s + p.depth, 0) / spts.length;
+          return { ...f, dot, spts, avgDepth };
+        });
+
+        projectedFaces.sort((a, b) => a.avgDepth - b.avgDepth);
+
+        for (const f of projectedFaces) {
+          if (f.dot <= 0.001 && !opts.xray) continue;
+          ctx.beginPath();
+          ctx.moveTo(f.spts[0].sx, f.spts[0].sy);
+          for (let i = 1; i < f.spts.length; i++) ctx.lineTo(f.spts[i].sx, f.spts[i].sy);
+          ctx.closePath();
+
+          if (f.dot > 0.001) {
+            ctx.fillStyle = opts.fillOverride || shadeColor(f.n, baseRGB);
+            ctx.strokeStyle = opts.strokeOverride || (f.softEdge ? 'rgba(15,23,42,0.18)' : COLORS.stroke);
+            ctx.lineWidth = opts.lineWidth || (f.softEdge ? 0.6 : 1.2);
+            ctx.lineJoin = 'round';
+            ctx.setLineDash(opts.dashed ? [4, 3] : []);
+            ctx.fill();
+            ctx.stroke();
+          } else if (opts.xray && !f.softEdge) {
+            ctx.strokeStyle = COLORS.hidden;
+            ctx.lineWidth = 0.85;
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawCylinderOrTube3D(ctx, x, y, z, axis = 'Z', pal, opts = {}, isTube = false) {
+        const steps = 28;
+        const r = 0.48;
+        const rIn = 0.25;
+        const cx = x + 0.5, cy = y + 0.5, cz = z + 0.5;
+        const { view } = getCameraBasis();
+
+        const makeRing = (tOffset, rad) => {
+          const arr = [];
+          for (let i = 0; i < steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const ca = Math.cos(a) * rad, sa = Math.sin(a) * rad;
+            let px = cx, py = cy, pz = cz;
+            if (axis === 'Z') { px = cx + ca; py = cy + sa; pz = z + tOffset; }
+            else if (axis === 'Y') { px = cx + ca; py = y + tOffset; pz = cz + sa; }
+            else { px = x + tOffset; py = cy + ca; pz = cz + sa; }
+            arr.push(project3D(px, py, pz));
+          }
+          return arr;
+        };
+
+        const ring0 = makeRing(0, r);
+        const ring1 = makeRing(1, r);
+        const nAxis = axis === 'Z' ? [0, 0, 1] : axis === 'Y' ? [0, 1, 0] : [1, 0, 0];
+        const dot = nAxis[0] * view[0] + nAxis[1] * view[1] + nAxis[2] * view[2];
+        const frontRing = dot >= 0 ? ring1 : ring0;
+        const backRing = dot >= 0 ? ring0 : ring1;
+
+        const pC0 = project3D(axis === 'X' ? x : cx, axis === 'Y' ? y : cy, axis === 'Z' ? z : cz);
+        const pC1 = project3D(axis === 'X' ? x + 1 : cx, axis === 'Y' ? y + 1 : cy, axis === 'Z' ? z + 1 : cz);
+        const ax = pC1.sx - pC0.sx, ay = pC1.sy - pC0.sy;
+        const alen = Math.hypot(ax, ay) || 1;
+        const perpX = -ay / alen, perpY = ax / alen;
+
+        let minIdx = 0, maxIdx = 0, minProj = Infinity, maxProj = -Infinity;
+        for (let i = 0; i < steps; i++) {
+          const val = (backRing[i].sx - pC0.sx) * perpX + (backRing[i].sy - pC0.sy) * perpY;
+          if (val < minProj) { minProj = val; minIdx = i; }
+          if (val > maxProj) { maxProj = val; maxIdx = i; }
+        }
+
+        ctx.save();
+        if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+        if (opts.dashed) ctx.setLineDash([4, 3]);
+
+        const grad = ctx.createLinearGradient(
+          frontRing[minIdx].sx, frontRing[minIdx].sy,
+          frontRing[maxIdx].sx, frontRing[maxIdx].sy
+        );
+        if (opts.fillOverride) {
+          grad.addColorStop(0, opts.fillOverride);
+          grad.addColorStop(1, opts.fillOverride);
+        } else {
+          grad.addColorStop(0, pal.mid);
+          grad.addColorStop(0.35, pal.light);
+          grad.addColorStop(1, pal.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(backRing[0].sx, backRing[0].sy);
+        for (let i = 1; i < steps; i++) ctx.lineTo(backRing[i].sx, backRing[i].sy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(backRing[minIdx].sx, backRing[minIdx].sy);
+        ctx.lineTo(frontRing[minIdx].sx, frontRing[minIdx].sy);
+        ctx.lineTo(frontRing[maxIdx].sx, frontRing[maxIdx].sy);
+        ctx.lineTo(backRing[maxIdx].sx, backRing[maxIdx].sy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = opts.strokeOverride || COLORS.stroke;
+        ctx.lineWidth = opts.lineWidth || 1.25;
+        ctx.beginPath();
+        ctx.moveTo(backRing[minIdx].sx, backRing[minIdx].sy);
+        ctx.lineTo(frontRing[minIdx].sx, frontRing[minIdx].sy);
+        ctx.moveTo(backRing[maxIdx].sx, backRing[maxIdx].sy);
+        ctx.lineTo(frontRing[maxIdx].sx, frontRing[maxIdx].sy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(backRing[0].sx, backRing[0].sy);
+        for (let i = 1; i < steps; i++) ctx.lineTo(backRing[i].sx, backRing[i].sy);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = opts.fillOverride || shadeColor(dot >= 0 ? nAxis : [-nAxis[0], -nAxis[1], -nAxis[2]], pal.rgb);
+        ctx.beginPath();
+        ctx.moveTo(frontRing[0].sx, frontRing[0].sy);
+        for (let i = 1; i < steps; i++) ctx.lineTo(frontRing[i].sx, frontRing[i].sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (isTube) {
+          const innerFront = makeRing(dot >= 0 ? 1 : 0, rIn);
+          ctx.fillStyle = opts.fillOverride || '#475569';
+          ctx.beginPath();
+          ctx.moveTo(innerFront[0].sx, innerFront[0].sy);
+          for (let i = 1; i < steps; i++) ctx.lineTo(innerFront[i].sx, innerFront[i].sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCone3D(ctx, x, y, z, axis = 'Z', rot = 0, pal, opts = {}) {
+        const steps = 28;
+        const r = 0.48;
+        const inv = rot % 2 === 1;
+        const cx = x + 0.5, cy = y + 0.5, cz = z + 0.5;
+        const bT = inv ? 1 : 0;
+        const aT = inv ? 0 : 1;
+
+        const baseRing = [];
+        for (let i = 0; i < steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const ca = Math.cos(a) * r, sa = Math.sin(a) * r;
+          if (axis === 'Z') baseRing.push(project3D(cx + ca, cy + sa, z + bT));
+          else if (axis === 'Y') baseRing.push(project3D(cx + ca, y + bT, cz + sa));
+          else baseRing.push(project3D(x + bT, cy + ca, cz + sa));
+        }
+
+        const apex = project3D(
+          axis === 'X' ? x + aT : cx,
+          axis === 'Y' ? y + aT : cy,
+          axis === 'Z' ? z + aT : cz
+        );
+        const baseCenter = project3D(
+          axis === 'X' ? x + bT : cx,
+          axis === 'Y' ? y + bT : cy,
+          axis === 'Z' ? z + bT : cz
+        );
+
+        const ax = apex.sx - baseCenter.sx, ay = apex.sy - baseCenter.sy;
+        const alen = Math.hypot(ax, ay) || 1;
+        const perpX = -ay / alen, perpY = ax / alen;
+
+        let minIdx = 0, maxIdx = 0, minProj = Infinity, maxProj = -Infinity;
+        for (let i = 0; i < steps; i++) {
+          const val = (baseRing[i].sx - baseCenter.sx) * perpX + (baseRing[i].sy - baseCenter.sy) * perpY;
+          if (val < minProj) { minProj = val; minIdx = i; }
+          if (val > maxProj) { maxProj = val; maxIdx = i; }
+        }
+
+        ctx.save();
+        if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+        if (opts.dashed) ctx.setLineDash([4, 3]);
+
+        const grad = ctx.createLinearGradient(
+          baseRing[minIdx].sx, baseRing[minIdx].sy,
+          baseRing[maxIdx].sx, baseRing[maxIdx].sy
+        );
+        if (opts.fillOverride) {
+          grad.addColorStop(0, opts.fillOverride);
+          grad.addColorStop(1, opts.fillOverride);
+        } else {
+          grad.addColorStop(0, pal.mid);
+          grad.addColorStop(0.4, pal.light);
+          grad.addColorStop(1, pal.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(baseRing[0].sx, baseRing[0].sy);
+        for (let i = 1; i < steps; i++) ctx.lineTo(baseRing[i].sx, baseRing[i].sy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(baseRing[minIdx].sx, baseRing[minIdx].sy);
+        ctx.lineTo(apex.sx, apex.sy);
+        ctx.lineTo(baseRing[maxIdx].sx, baseRing[maxIdx].sy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = opts.strokeOverride || COLORS.stroke;
+        ctx.lineWidth = opts.lineWidth || 1.25;
+        ctx.beginPath();
+        ctx.moveTo(baseRing[minIdx].sx, baseRing[minIdx].sy);
+        ctx.lineTo(apex.sx, apex.sy);
+        ctx.lineTo(baseRing[maxIdx].sx, baseRing[maxIdx].sy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(baseRing[0].sx, baseRing[0].sy);
+        for (let i = 1; i < steps; i++) ctx.lineTo(baseRing[i].sx, baseRing[i].sy);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSphere3D(ctx, x, y, z, pal, opts = {}) {
+        const c = project3D(x + 0.5, y + 0.5, z + 0.5);
+        const rad = 0.48 * dims.iso.scale;
+        ctx.save();
+        if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+        if (opts.dashed) ctx.setLineDash([4, 3]);
+
+        const grad = ctx.createRadialGradient(
+          c.sx - rad * 0.32, c.sy - rad * 0.32, rad * 0.1,
+          c.sx, c.sy, rad
+        );
+        if (opts.fillOverride) {
+          grad.addColorStop(0, opts.fillOverride);
+          grad.addColorStop(1, opts.fillOverride);
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, pal.light);
+          grad.addColorStop(0.75, pal.mid);
+          grad.addColorStop(1, pal.dark);
+        }
+
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = opts.strokeOverride || COLORS.stroke;
+        ctx.lineWidth = opts.lineWidth || 1.25;
+        ctx.beginPath();
+        ctx.arc(c.sx, c.sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          const p = project3D(x + 0.5 + Math.cos(a) * 0.48, y + 0.5 + Math.sin(a) * 0.48, z + 0.5);
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function getHemisphereFaces(x, y, z, rot = 0) {
+        const inv = rot % 2 === 1;
+        const r = 0.48;
+        const cx = x + 0.5, cy = y + 0.5, bz = inv ? z + 1 : z;
+        const sign = inv ? -1 : 1;
+        const latSteps = 5, lonSteps = 12;
+        const faces = [];
+
+        const basePts = [];
+        for (let j = 0; j < lonSteps; j++) {
+          const lon = (j / lonSteps) * Math.PI * 2;
+          basePts.push([cx + Math.cos(lon) * r, cy + Math.sin(lon) * r, bz]);
+        }
+        faces.push({ n: [0, 0, -sign], pts: inv ? basePts : [...basePts].reverse() });
+
+        for (let i = 0; i < latSteps; i++) {
+          const phi0 = (i / latSteps) * (Math.PI / 2);
+          const phi1 = ((i + 1) / latSteps) * (Math.PI / 2);
+          const phiM = (phi0 + phi1) / 2;
+          for (let j = 0; j < lonSteps; j++) {
+            const t0 = (j / lonSteps) * Math.PI * 2;
+            const t1 = ((j + 1) / lonSteps) * Math.PI * 2;
+            const tM = (t0 + t1) / 2;
+            const pt = (phi, t) => [
+              cx + Math.cos(phi) * Math.cos(t) * r,
+              cy + Math.cos(phi) * Math.sin(t) * r,
+              bz + sign * Math.sin(phi) * r
+            ];
+            const n = [Math.cos(phiM) * Math.cos(tM), Math.cos(phiM) * Math.sin(tM), sign * Math.sin(phiM)];
+            faces.push({
+              n,
+              softEdge: true,
+              pts: [pt(phi0, t0), pt(phi0, t1), pt(phi1, t1), pt(phi1, t0)]
+            });
+          }
+        }
+        return faces;
+      }
+
+      function drawSolid3D(ctx, x, y, z, data, opts = {}) {
+        const pal = SOLID_PALETTE[data.color] || SOLID_PALETTE.sky;
+        const rot = data.rot || 0;
+        const axis = data.axis || 'Z';
+
+        switch (data.type) {
+          case 'cube':
+            drawPolyhedron(ctx, getBoxFaces(x, y, z, 0, 1), pal.rgb, opts);
+            break;
+          case 'slab':
+            drawPolyhedron(ctx, getBoxFaces(x, y, z, rot % 2 === 0 ? 0 : 0.5, rot % 2 === 0 ? 0.5 : 1), pal.rgb, opts);
+            break;
+          case 'wedge':
+            drawPolyhedron(ctx, getWedgeFaces(x, y, z, rot), pal.rgb, opts);
+            break;
+          case 'corner':
+            drawPolyhedron(ctx, getCornerFaces(x, y, z, rot), pal.rgb, opts);
+            break;
+          case 'pyramid':
+            drawPolyhedron(ctx, getPyramidFaces(x, y, z, rot), pal.rgb, opts);
+            break;
+          case 'quarter_cyl':
+            drawPolyhedron(ctx, getQuarterCylFaces(x, y, z, rot), pal.rgb, opts);
+            break;
+          case 'hex_prism':
+            drawPolyhedron(ctx, getHexPrismFaces(x, y, z, axis), pal.rgb, opts);
+            break;
+          case 'hemisphere':
+            drawPolyhedron(ctx, getHemisphereFaces(x, y, z, rot), pal.rgb, opts);
+            break;
+          case 'cylinder':
+            drawCylinderOrTube3D(ctx, x, y, z, axis, pal, opts, false);
+            break;
+          case 'tube':
+            drawCylinderOrTube3D(ctx, x, y, z, axis, pal, opts, true);
+            break;
+          case 'cone':
+            drawCone3D(ctx, x, y, z, axis, rot, pal, opts);
+            break;
+          case 'sphere':
+            drawSphere3D(ctx, x, y, z, pal, opts);
+            break;
+        }
+      }
+
+      function drawShape2DIn3D(ctx, s, opts = {}) {
+        const { type, x, y, z, plane, rot = 0 } = s;
+        ctx.save();
+        if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+        ctx.strokeStyle = opts.strokeOverride || '#2563eb';
+        ctx.fillStyle = opts.fillOverride || 'rgba(59, 130, 246, 0.14)';
+        ctx.lineWidth = opts.lineWidth || 2;
+        if (opts.dashed) ctx.setLineDash([4, 3]);
+
+        const mapUV = (u, v) => {
+          if (plane === 'XY') return project3D(x + u, y + v, z);
+          if (plane === 'XZ') return project3D(x + u, y, z + v);
+          return project3D(x, y + u, z + v);
+        };
+        const rot2D = ([u, v]) => {
+          if (rot === 1) return [1 - v, u];
+          if (rot === 2) return [1 - u, 1 - v];
+          if (rot === 3) return [v, 1 - u];
+          return [u, v];
+        };
+
+        if (type === 'circle2d') {
+          ctx.beginPath();
+          for (let i = 0; i <= 28; i++) {
+            const a = (i / 28) * Math.PI * 2;
+            const p = mapUV(0.5 + Math.cos(a) * 0.45, 0.5 + Math.sin(a) * 0.45);
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (type === 'tri2d') {
+          const pts = [[0,0], [1,0], [0,1]].map(rot2D).map(([u, v]) => mapUV(u, v));
+          ctx.beginPath();
+          ctx.moveTo(pts[0].sx, pts[0].sy);
+          ctx.lineTo(pts[1].sx, pts[1].sy);
+          ctx.lineTo(pts[2].sx, pts[2].sy);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (type === 'arc2d') {
+          ctx.beginPath();
+          for (let i = 0; i <= 16; i++) {
+            const a = (i / 16) * (Math.PI / 2);
+            const [u, v] = rot2D([Math.cos(a), Math.sin(a)]);
+            const p = mapUV(u, v);
+            if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 7. RENDERIZADO DEL CANVAS ISOMÉTRICO PRINCIPAL
+      // =========================================================================
+      function drawIsoGridAndAxes(ctx) {
+        if (state.modifiers.grid) {
+          ctx.save();
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= GRID_SIZE; i++) {
+            let a = project3D(i, 0, 0), b = project3D(i, GRID_SIZE, 0);
+            ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+            a = project3D(0, i, 0); b = project3D(GRID_SIZE, i, 0);
+            ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (state.modifiers.axes) {
+          const o = project3D(0, 0, 0);
+          const drawAxis = (x, y, z, color, label) => {
+            const p = project3D(x, y, z);
+            ctx.save();
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(label, p.sx + (p.sx - o.sx) * 0.08, p.sy + (p.sy - o.sy) * 0.08);
+            ctx.restore();
+          };
+          drawAxis(GRID_SIZE + 0.5, 0, 0, COLORS.x, 'X');
+          drawAxis(0, GRID_SIZE + 0.5, 0, COLORS.y, 'Y');
+          drawAxis(0, 0, GRID_SIZE + 0.5, COLORS.z, 'Z');
+
+          const fStart = project3D(GRID_SIZE / 2, GRID_SIZE + 1.15, 0);
+          const fEnd = project3D(GRID_SIZE / 2, GRID_SIZE + 0.25, 0);
+          const fL = project3D(GRID_SIZE / 2 - 0.3, GRID_SIZE + 0.58, 0);
+          const fR = project3D(GRID_SIZE / 2 + 0.3, GRID_SIZE + 0.58, 0);
+          ctx.save();
+          ctx.strokeStyle = '#d97706'; ctx.fillStyle = '#d97706'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(fStart.sx, fStart.sy); ctx.lineTo(fEnd.sx, fEnd.sy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fEnd.sx, fEnd.sy); ctx.lineTo(fL.sx, fL.sy); ctx.lineTo(fR.sx, fR.sy); ctx.closePath(); ctx.fill();
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ALZADO', fStart.sx, fStart.sy + 12);
+          ctx.restore();
+        }
+      }
+
+      function drawActivePlane3D(ctx) {
+        if (!state.modifiers.activePlane) return;
+        const L = state.layer;
+        const plane = state.activePlane;
+        let color = COLORS.z, fill = 'rgba(59, 130, 246, 0.07)', corners = [];
+
+        if (plane === 'XY') {
+          corners = [[0,0,L], [GRID_SIZE,0,L], [GRID_SIZE,GRID_SIZE,L], [0,GRID_SIZE,L]];
+        } else if (plane === 'XZ') {
+          color = COLORS.y; fill = 'rgba(16, 185, 129, 0.07)';
+          corners = [[0,L,0], [GRID_SIZE,L,0], [GRID_SIZE,L,GRID_SIZE], [0,L,GRID_SIZE]];
+        } else {
+          color = COLORS.x; fill = 'rgba(239, 68, 68, 0.07)';
+          corners = [[L,0,0], [L,GRID_SIZE,0], [L,GRID_SIZE,GRID_SIZE], [L,0,GRID_SIZE]];
+        }
+
+        const sc = corners.map(c => project3D(c[0], c[1], c[2]));
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.moveTo(sc[0].sx, sc[0].sy);
+        for (let i = 1; i < 4; i++) ctx.lineTo(sc[i].sx, sc[i].sy);
+        ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
+        for (let i = 1; i < GRID_SIZE; i++) {
+          let a, b, c, d;
+          if (plane === 'XY') {
+            a = project3D(i, 0, L); b = project3D(i, GRID_SIZE, L);
+            c = project3D(0, i, L); d = project3D(GRID_SIZE, i, L);
+          } else if (plane === 'XZ') {
+            a = project3D(i, L, 0); b = project3D(i, L, GRID_SIZE);
+            c = project3D(0, L, i); d = project3D(GRID_SIZE, L, i);
+          } else {
+            a = project3D(L, i, 0); b = project3D(L, i, GRID_SIZE);
+            c = project3D(L, 0, i); d = project3D(L, GRID_SIZE, i);
+          }
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+        }
+        ctx.globalAlpha = 0.8; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(sc[0].sx, sc[0].sy);
+        for (let i = 1; i < 4; i++) ctx.lineTo(sc[i].sx, sc[i].sy);
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderIso() {
+        const ctx = ctxs.iso;
+        if (!dims.iso.w || !dims.iso.h) return;
+        ctx.clearRect(0, 0, dims.iso.w, dims.iso.h);
+        drawIsoGridAndAxes(ctx);
+        drawActivePlane3D(ctx);
+
+        const { view } = getCameraBasis();
+        const sortedSolids = Array.from(state.solids.entries()).map(([k, data]) => {
+          const [x, y, z] = parseKey(k);
+          const depth = (x + 0.5) * view[0] + (y + 0.5) * view[1] + (z + 0.5) * view[2];
+          return { x, y, z, data, depth };
+        }).sort((a, b) => a.depth - b.depth);
+
+        for (const item of sortedSolids) {
+          const { x, y, z, data } = item;
+          const isEraserHover =
+            state.tool === 'eraser' &&
+            state.hover && state.hover.type === 'cell' &&
+            state.hover.x === x && state.hover.y === y && state.hover.z === z;
+
+          const opts = isEraserHover
+            ? { fillOverride: 'rgba(239, 68, 68, 0.35)', strokeOverride: '#dc2626', lineWidth: 2 }
+            : { xray: state.modifiers.xray };
+
+          drawSolid3D(ctx, x, y, z, data, opts);
+        }
+
+        for (const s of state.shapes2d) drawShape2DIn3D(ctx, s);
+
+        for (const e of state.edges) {
+          const p1 = project3D(e.x1, e.y1, e.z1);
+          const p2 = project3D(e.x2, e.y2, e.z2);
+          ctx.save();
+          if (e.style === 'axis') {
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([8, 3, 2, 3]);
+          } else {
+            ctx.strokeStyle = COLORS.stroke;
+            ctx.lineWidth = 2.2;
+          }
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          ctx.restore();
+        }
+
+        if (VERTEX_TOOLS.has(state.tool) && state.edgeStart) {
+          const p1 = project3D(state.edgeStart.x, state.edgeStart.y, state.edgeStart.z);
+          ctx.save();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(p1.sx, p1.sy, 5, 0, Math.PI * 2); ctx.fill();
+          if (state.hover && state.hover.type === 'vertex') {
+            const p2 = project3D(state.hover.x, state.hover.y, state.hover.z);
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (state.hover && state.tool !== 'orbit' && state.tool !== 'eraser') {
+          const { type, x, y, z } = state.hover;
+          const ghostOpts = { alpha: 0.45, fillOverride: '#60a5fa', strokeOverride: '#2563eb', lineWidth: 1.5, dashed: true };
+
+          if (type === 'cell' && inCellBounds(x, y, z)) {
+            if (state.tool === 'circle2d' || state.tool === 'tri2d' || state.tool === 'arc2d') {
+              drawShape2DIn3D(ctx, { type: state.tool, x, y, z, plane: state.activePlane, rot: state.shapeRot }, ghostOpts);
+            } else {
+              drawSolid3D(ctx, x, y, z, {
+                type: state.tool,
+                rot: state.shapeRot,
+                axis: getActiveAxis(),
+                color: state.solidColor
+              }, ghostOpts);
+            }
+          } else if (type === 'vertex' && inVertexBounds(x, y, z)) {
+            const p = project3D(x, y, z);
+            ctx.save();
+            ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // =========================================================================
+      // 8. RENDERIZADO DE VISTAS ORTOGONALES (SISTEMA EUROPEO)
+      // =========================================================================
+      const VIEW_CONFIG = {
+        alzado: {
+          uLabel: 'X', vLabel: 'Z', uColor: COLORS.x, vColor: COLORS.z, flipV: true,
+          getCoord: (u, v, d) => ({ x: u, y: d, z: v }),
+          depthOrder: [5, 4, 3, 2, 1, 0],
+          project: (x, y, z) => ({ u: x, v: z }),
+          viewAxis: 'Y'
+        },
+        perfil: {
+          uLabel: 'Y', vLabel: 'Z', uColor: COLORS.y, vColor: COLORS.z, flipV: true,
+          getCoord: (u, v, d) => ({ x: d, y: u, z: v }),
+          depthOrder: [0, 1, 2, 3, 4, 5],
+          project: (x, y, z) => ({ u: y, v: z }),
+          viewAxis: 'X'
+        },
+        planta: {
+          uLabel: 'X', vLabel: 'Y', uColor: COLORS.x, vColor: COLORS.y, flipV: false,
+          getCoord: (u, v, d) => ({ x: u, y: v, z: d }),
+          depthOrder: [5, 4, 3, 2, 1, 0],
+          project: (x, y, z) => ({ u: x, v: y }),
+          viewAxis: 'Z'
+        }
+      };
+
+      function orthoToScreen(viewKey, u, v) {
+        const { ox, oy, cell } = dims[viewKey];
+        const cfg = VIEW_CONFIG[viewKey];
+        return {
+          sx: ox + u * cell,
+          sy: cfg.flipV ? oy + (GRID_SIZE - v) * cell : oy + v * cell
+        };
+      }
+
+      function drawSymmetryCross(ctx, cx, cy, r) {
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash([3, 2, 1, 2]);
+        ctx.beginPath();
+        ctx.moveTo(cx - r - 3, cy); ctx.lineTo(cx + r + 3, cy);
+        ctx.moveTo(cx, cy - r - 3); ctx.lineTo(cx, cy + r + 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCenterAxis(ctx, x0, y0, cell, vertical) {
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash([4, 2, 1, 2]);
+        ctx.beginPath();
+        if (vertical) {
+          ctx.moveTo(x0 + cell / 2, y0 - 2); ctx.lineTo(x0 + cell / 2, y0 + cell + 2);
+        } else {
+          ctx.moveTo(x0 - 2, y0 + cell / 2); ctx.lineTo(x0 + cell + 2, y0 + cell / 2);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSolidOrtho(ctx, viewKey, u, v, solid, depthIdx) {
+        const { cell } = dims[viewKey];
+        const cfg = VIEW_CONFIG[viewKey];
+        const tl = orthoToScreen(viewKey, u, cfg.flipV ? v + 1 : v);
+        const x0 = tl.sx, y0 = tl.sy;
+        const cx = x0 + cell / 2, cy = y0 + cell / 2;
+        const pal = SOLID_PALETTE[solid.color] || SOLID_PALETTE.sky;
+        const rot = solid.rot || 0;
+        const axis = solid.axis || 'Z';
+
+        ctx.save();
+        const dimFactor = 1 - depthIdx * 0.04;
+        const rC = Math.round(pal.rgb[0] * dimFactor);
+        const gC = Math.round(pal.rgb[1] * dimFactor);
+        const bC = Math.round(pal.rgb[2] * dimFactor);
+        ctx.fillStyle = `rgb(${rC},${gC},${bC})`;
+        ctx.strokeStyle = COLORS.stroke;
+        ctx.lineWidth = 1.5;
+
+        const isAxisVertical =
+          (viewKey === 'alzado' && axis === 'Z') ||
+          (viewKey === 'perfil' && axis === 'Z') ||
+          (viewKey === 'planta' && axis === 'Y');
+
+        switch (solid.type) {
+          case 'cube':
+            ctx.fillRect(x0, y0, cell, cell);
+            ctx.strokeRect(x0, y0, cell, cell);
+            break;
+
+          case 'slab':
+            if (viewKey === 'planta') {
+              ctx.fillRect(x0, y0, cell, cell);
+              ctx.strokeRect(x0, y0, cell, cell);
+            } else {
+              const sy = rot % 2 === 0 ? y0 + cell / 2 : y0;
+              ctx.fillRect(x0, sy, cell, cell / 2);
+              ctx.strokeRect(x0, sy, cell, cell / 2);
+            }
+            break;
+
+          case 'wedge': {
+            let tri = null;
+            if (viewKey === 'alzado') {
+              if (rot === 0) tri = [[x0, y0], [x0, y0 + cell], [x0 + cell, y0 + cell]];
+              else if (rot === 2) tri = [[x0 + cell, y0], [x0 + cell, y0 + cell], [x0, y0 + cell]];
+            } else if (viewKey === 'perfil') {
+              if (rot === 1) tri = [[x0, y0], [x0, y0 + cell], [x0 + cell, y0 + cell]];
+              else if (rot === 3) tri = [[x0 + cell, y0], [x0 + cell, y0 + cell], [x0, y0 + cell]];
+            }
+            if (tri) {
+              ctx.beginPath();
+              ctx.moveTo(tri[0][0], tri[0][1]); ctx.lineTo(tri[1][0], tri[1][1]); ctx.lineTo(tri[2][0], tri[2][1]);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+              ctx.fillRect(x0, y0, cell, cell); ctx.strokeRect(x0, y0, cell, cell);
+            }
+            break;
+          }
+
+          case 'corner': {
+            let pts;
+            if (viewKey === 'planta') {
+              const c = [[0,0], [1,0], [0,1]].map(([a,b]) => {
+                if (rot === 1) return [1-b, a];
+                if (rot === 2) return [1-a, 1-b];
+                if (rot === 3) return [b, 1-a];
+                return [a, b];
+              });
+              pts = c.map(([a,b]) => [x0 + a * cell, y0 + b * cell]);
+            } else if (viewKey === 'alzado') {
+              pts = (rot === 0 || rot === 3)
+                ? [[x0, y0], [x0, y0 + cell], [x0 + cell, y0 + cell]]
+                : [[x0 + cell, y0], [x0 + cell, y0 + cell], [x0, y0 + cell]];
+            } else {
+              pts = (rot === 0 || rot === 1)
+                ? [[x0, y0], [x0, y0 + cell], [x0 + cell, y0 + cell]]
+                : [[x0 + cell, y0], [x0 + cell, y0 + cell], [x0, y0 + cell]];
+            }
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+          }
+
+          case 'pyramid':
+            if (viewKey === 'planta') {
+              ctx.fillRect(x0, y0, cell, cell);
+              ctx.strokeRect(x0, y0, cell, cell);
+              ctx.beginPath();
+              ctx.moveTo(x0, y0); ctx.lineTo(x0 + cell, y0 + cell);
+              ctx.moveTo(x0 + cell, y0); ctx.lineTo(x0, y0 + cell);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              if (rot % 2 === 0) {
+                ctx.moveTo(cx, y0); ctx.lineTo(x0 + cell, y0 + cell); ctx.lineTo(x0, y0 + cell);
+              } else {
+                ctx.moveTo(cx, y0 + cell); ctx.lineTo(x0 + cell, y0); ctx.lineTo(x0, y0);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            break;
+
+          case 'cylinder':
+            if (axis === cfg.viewAxis) {
+              ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            } else {
+              ctx.fillRect(x0, y0, cell, cell); ctx.strokeRect(x0, y0, cell, cell);
+              drawCenterAxis(ctx, x0, y0, cell, isAxisVertical);
+            }
+            break;
+
+          case 'tube':
+            if (axis === cfg.viewAxis) {
+              ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(cx, cy, cell * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            } else {
+              ctx.fillRect(x0, y0, cell, cell); ctx.strokeRect(x0, y0, cell, cell);
+              ctx.save();
+              ctx.strokeStyle = COLORS.hidden;
+              ctx.lineWidth = 1.1;
+              ctx.setLineDash([3, 3]);
+              const off = cell * 0.24;
+              ctx.beginPath();
+              if (isAxisVertical) {
+                ctx.moveTo(cx - off, y0); ctx.lineTo(cx - off, y0 + cell);
+                ctx.moveTo(cx + off, y0); ctx.lineTo(cx + off, y0 + cell);
+              } else {
+                ctx.moveTo(x0, cy - off); ctx.lineTo(x0 + cell, cy - off);
+                ctx.moveTo(x0, cy + off); ctx.lineTo(x0 + cell, cy + off);
+              }
+              ctx.stroke();
+              ctx.restore();
+              drawCenterAxis(ctx, x0, y0, cell, isAxisVertical);
+            }
+            break;
+
+          case 'cone':
+            if (axis === cfg.viewAxis) {
+              ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            } else {
+              const inv = rot % 2 === 1;
+              ctx.beginPath();
+              if (isAxisVertical) {
+                if (!inv) { ctx.moveTo(cx, y0); ctx.lineTo(x0 + cell, y0 + cell); ctx.lineTo(x0, y0 + cell); }
+                else { ctx.moveTo(cx, y0 + cell); ctx.lineTo(x0 + cell, y0); ctx.lineTo(x0, y0); }
+              } else {
+                if (!inv) { ctx.moveTo(x0 + cell, cy); ctx.lineTo(x0, y0); ctx.lineTo(x0, y0 + cell); }
+                else { ctx.moveTo(x0, cy); ctx.lineTo(x0 + cell, y0); ctx.lineTo(x0 + cell, y0 + cell); }
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              drawCenterAxis(ctx, x0, y0, cell, isAxisVertical);
+            }
+            break;
+
+          case 'sphere':
+            ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            break;
+
+          case 'hemisphere':
+            if (viewKey === 'planta') {
+              ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            } else {
+              ctx.beginPath();
+              if (rot % 2 === 0) {
+                ctx.arc(cx, y0 + cell, cell * 0.46, Math.PI, 0, false);
+              } else {
+                ctx.arc(cx, y0, cell * 0.46, 0, Math.PI, false);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            break;
+
+          case 'quarter_cyl': {
+            let drewArc = false;
+            if (viewKey === 'alzado' && (rot === 0 || rot === 2)) {
+              ctx.beginPath();
+              if (rot === 0) {
+                ctx.moveTo(x0, y0 + cell); ctx.arc(x0, y0 + cell, cell, -Math.PI / 2, 0, false);
+              } else {
+                ctx.moveTo(x0 + cell, y0 + cell); ctx.arc(x0 + cell, y0 + cell, cell, Math.PI, -Math.PI / 2, false);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              drewArc = true;
+            } else if (viewKey === 'perfil' && (rot === 1 || rot === 3)) {
+              ctx.beginPath();
+              if (rot === 1) {
+                ctx.moveTo(x0, y0 + cell); ctx.arc(x0, y0 + cell, cell, -Math.PI / 2, 0, false);
+              } else {
+                ctx.moveTo(x0 + cell, y0 + cell); ctx.arc(x0 + cell, y0 + cell, cell, Math.PI, -Math.PI / 2, false);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              drewArc = true;
+            }
+            if (!drewArc) {
+              ctx.fillRect(x0, y0, cell, cell); ctx.strokeRect(x0, y0, cell, cell);
+            }
+            break;
+          }
+
+          case 'hex_prism':
+            if (axis === cfg.viewAxis) {
+              ctx.beginPath();
+              for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const px = cx + Math.cos(a) * cell * 0.46;
+                const py = cy + Math.sin(a) * cell * 0.46;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+              drawSymmetryCross(ctx, cx, cy, cell * 0.46);
+            } else {
+              ctx.fillRect(x0, y0, cell, cell); ctx.strokeRect(x0, y0, cell, cell);
+              ctx.beginPath();
+              if (isAxisVertical) {
+                ctx.moveTo(x0 + cell * 0.25, y0); ctx.lineTo(x0 + cell * 0.25, y0 + cell);
+                ctx.moveTo(x0 + cell * 0.75, y0); ctx.lineTo(x0 + cell * 0.75, y0 + cell);
+              } else {
+                ctx.moveTo(x0, y0 + cell * 0.25); ctx.lineTo(x0 + cell, y0 + cell * 0.25);
+                ctx.moveTo(x0, y0 + cell * 0.75); ctx.lineTo(x0 + cell, y0 + cell * 0.75);
+              }
+              ctx.stroke();
+            }
+            break;
+        }
+        ctx.restore();
+      }
+
+      function renderOrthoView(viewKey) {
+        const ctx = ctxs[viewKey];
+        const { w, h, ox, oy, cell } = dims[viewKey];
+        if (!w || !h) return;
+        const cfg = VIEW_CONFIG[viewKey];
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID_SIZE; i++) {
+          const x = ox + i * cell, y = oy + i * cell;
+          ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + GRID_SIZE * cell); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox, y); ctx.lineTo(ox + GRID_SIZE * cell, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        for (let idx = cfg.depthOrder.length - 1; idx >= 0; idx--) {
+          const d = cfg.depthOrder[idx];
+          for (let u = 0; u < GRID_SIZE; u++) {
+            for (let v = 0; v < GRID_SIZE; v++) {
+              const c = cfg.getCoord(u, v, d);
+              const solid = state.solids.get(keyOf(c.x, c.y, c.z));
+              if (solid) drawSolidOrtho(ctx, viewKey, u, v, solid, idx);
+            }
+          }
+        }
+
+        for (const s of state.shapes2d) {
+          const proj = cfg.project(s.x, s.y, s.z);
+          const tl = orthoToScreen(viewKey, proj.u, cfg.flipV ? proj.v + 1 : proj.v);
+          const parallel =
+            (viewKey === 'planta' && s.plane === 'XY') ||
+            (viewKey === 'alzado' && s.plane === 'XZ') ||
+            (viewKey === 'perfil' && s.plane === 'YZ');
+
+          ctx.save();
+          ctx.strokeStyle = '#2563eb';
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+          ctx.lineWidth = 1.8;
+
+          if (parallel) {
+            const rot2D = ([a, b]) => {
+              if (s.rot === 1) return [1 - b, a];
+              if (s.rot === 2) return [1 - a, 1 - b];
+              if (s.rot === 3) return [b, 1 - a];
+              return [a, b];
+            };
+            if (s.type === 'circle2d') {
+              ctx.beginPath(); ctx.arc(tl.sx + cell / 2, tl.sy + cell / 2, cell * 0.44, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+            } else if (s.type === 'tri2d') {
+              const pts = [[0,0], [1,0], [0,1]].map(rot2D).map(([a, b]) => orthoToScreen(viewKey, proj.u + a, proj.v + b));
+              ctx.beginPath(); ctx.moveTo(pts[0].sx, pts[0].sy); ctx.lineTo(pts[1].sx, pts[1].sy); ctx.lineTo(pts[2].sx, pts[2].sy);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (s.type === 'arc2d') {
+              ctx.beginPath();
+              for (let i = 0; i <= 16; i++) {
+                const ang = (i / 16) * (Math.PI / 2);
+                const [a, b] = rot2D([Math.cos(ang), Math.sin(ang)]);
+                const pt = orthoToScreen(viewKey, proj.u + a, proj.v + b);
+                if (i === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+              }
+              ctx.stroke();
+            }
+          } else {
+            const p = orthoToScreen(viewKey, proj.u, proj.v);
+            ctx.beginPath();
+            if ((viewKey === 'alzado' && s.plane === 'XY') || (viewKey === 'perfil' && s.plane === 'XY') || (viewKey === 'planta' && s.plane === 'XZ')) {
+              ctx.moveTo(p.sx, p.sy); ctx.lineTo(p.sx + cell, p.sy);
+            } else {
+              ctx.moveTo(p.sx, p.sy); ctx.lineTo(p.sx, cfg.flipV ? p.sy - cell : p.sy + cell);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        for (const e of state.edges) {
+          const a = cfg.project(e.x1, e.y1, e.z1);
+          const b = cfg.project(e.x2, e.y2, e.z2);
+          const p1 = orthoToScreen(viewKey, a.u, a.v);
+          const p2 = orthoToScreen(viewKey, b.u, b.v);
+          ctx.save();
+          if (e.style === 'axis') {
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 2, 1.5, 2]);
+          } else {
+            ctx.strokeStyle = COLORS.stroke; ctx.lineWidth = 2;
+          }
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+          ctx.restore();
+        }
+
+        if (state.modifiers.activePlane) {
+          ctx.save();
+          ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+          if (state.activePlane === 'XY' && (viewKey === 'alzado' || viewKey === 'perfil')) {
+            const p = orthoToScreen(viewKey, 0, state.layer);
+            ctx.strokeStyle = COLORS.z;
+            ctx.beginPath(); ctx.moveTo(ox, p.sy); ctx.lineTo(ox + GRID_SIZE * cell, p.sy); ctx.stroke();
+          } else if (state.activePlane === 'XZ' && viewKey === 'planta') {
+            const p = orthoToScreen(viewKey, 0, state.layer);
+            ctx.strokeStyle = COLORS.y;
+            ctx.beginPath(); ctx.moveTo(ox, p.sy); ctx.lineTo(ox + GRID_SIZE * cell, p.sy); ctx.stroke();
+          } else if (state.activePlane === 'XZ' && viewKey === 'perfil') {
+            const p = orthoToScreen(viewKey, state.layer, 0);
+            ctx.strokeStyle = COLORS.y;
+            ctx.beginPath(); ctx.moveTo(p.sx, oy); ctx.lineTo(p.sx, oy + GRID_SIZE * cell); ctx.stroke();
+          } else if (state.activePlane === 'YZ' && (viewKey === 'alzado' || viewKey === 'planta')) {
+            const p = orthoToScreen(viewKey, state.layer, 0);
+            ctx.strokeStyle = COLORS.x;
+            ctx.beginPath(); ctx.moveTo(p.sx, oy); ctx.lineTo(p.sx, oy + GRID_SIZE * cell); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (state.hover) {
+          const { type, x, y, z } = state.hover;
+          const proj = cfg.project(x, y, z);
+          ctx.save();
+          if (type === 'cell' && inCellBounds(x, y, z)) {
+            const tl = orthoToScreen(viewKey, proj.u, cfg.flipV ? proj.v + 1 : proj.v);
+            ctx.fillStyle = state.tool === 'eraser' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(59, 130, 246, 0.24)';
+            ctx.strokeStyle = state.tool === 'eraser' ? '#dc2626' : '#2563eb';
+            ctx.lineWidth = 2;
+            ctx.fillRect(tl.sx + 1, tl.sy + 1, cell - 2, cell - 2);
+            ctx.strokeRect(tl.sx + 1, tl.sy + 1, cell - 2, cell - 2);
+          } else if (type === 'vertex' && inVertexBounds(x, y, z)) {
+            const p = orthoToScreen(viewKey, proj.u, proj.v);
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.font = 'bold 11px monospace';
+        ctx.fillStyle = cfg.uColor; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText(cfg.uLabel + ' →', ox + GRID_SIZE * cell, oy + GRID_SIZE * cell + 5);
+        ctx.fillStyle = cfg.vColor; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(cfg.flipV ? '↑ ' + cfg.vLabel : '↓ ' + cfg.vLabel, ox - 20, oy + (cfg.flipV ? 12 : GRID_SIZE * cell));
+        ctx.restore();
+      }
+
+      function renderAll() {
+        renderIso();
+        renderOrthoView('alzado');
+        renderOrthoView('perfil');
+        renderOrthoView('planta');
+      }
+
+      // =========================================================================
+      // 9. INTERACCIÓN (ISOMÉTRICA ORBITAL <-> VISTAS ORTOGONALES)
+      // =========================================================================
+      function getMousePos(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        return { mx: evt.clientX - rect.left, my: evt.clientY - rect.top };
+      }
+
+      function applyToolAtCell(x, y, z) {
+        if (!inCellBounds(x, y, z)) return;
+        if (state.tool === 'eraser') {
+          removeAtCell(x, y, z);
+        } else if (state.tool === 'circle2d' || state.tool === 'tri2d' || state.tool === 'arc2d') {
+          addShape2D(state.tool, x, y, z);
+        } else {
+          setSolid(x, y, z, {
+            type: state.tool,
+            rot: state.shapeRot,
+            axis: getActiveAxis(),
+            color: state.solidColor
+          });
+        }
+      }
+
+      canvases.iso.addEventListener('contextmenu', e => e.preventDefault());
+
+      canvases.iso.addEventListener('mousedown', (evt) => {
+        if (evt.button === 2 || state.tool === 'orbit' || evt.shiftKey) {
+          state.camera.animating = false;
+          state.orbitDrag = {
+            startX: evt.clientX, startY: evt.clientY,
+            startYaw: state.camera.yaw, startPitch: state.camera.pitch
+          };
+          canvases.iso.parentElement.style.cursor = 'grabbing';
+          return;
+        }
+
+        if (VERTEX_TOOLS.has(state.tool)) {
+          if (state.hover && state.hover.type === 'vertex') {
+            if (!state.edgeStart) state.edgeStart = { ...state.hover };
+            else {
+              addEdge(state.edgeStart, state.hover, state.tool === 'axis2d' ? 'axis' : 'solid');
+              state.edgeStart = null;
+            }
+            updateInspector();
+            renderAll();
+          }
+        } else if (state.hover && state.hover.type === 'cell') {
+          applyToolAtCell(state.hover.x, state.hover.y, state.hover.z);
+        }
+      });
+
+      window.addEventListener('mousemove', (evt) => {
+        if (state.orbitDrag) {
+          const dx = evt.clientX - state.orbitDrag.startX;
+          const dy = evt.clientY - state.orbitDrag.startY;
+          state.camera.yaw = state.orbitDrag.startYaw - dx * 0.008;
+          state.camera.pitch = Math.max(0.08, Math.min(Math.PI / 2 - 0.05, state.orbitDrag.startPitch + dy * 0.007));
+          syncCameraUI();
+          renderIso();
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.orbitDrag) {
+          state.orbitDrag = null;
+          canvases.iso.parentElement.style.cursor = state.tool === 'orbit' ? 'grab' : 'crosshair';
+        }
+      });
+
+      canvases.iso.addEventListener('mousemove', (evt) => {
+        if (state.orbitDrag || state.tool === 'orbit') return;
+        const { mx, my } = getMousePos(canvases.iso, evt);
+        const p = unprojectOnPlane(mx, my, state.activePlane, state.layer);
+        if (!p) {
+          state.hover = null;
+        } else if (VERTEX_TOOLS.has(state.tool)) {
+          const vx = Math.round(p.x), vy = Math.round(p.y), vz = Math.round(p.z);
+          state.hover = inVertexBounds(vx, vy, vz) ? { type: 'vertex', x: vx, y: vy, z: vz, source: 'iso' } : null;
+        } else {
+          const bx = Math.floor(p.x), by = Math.floor(p.y), bz = Math.floor(p.z);
+          state.hover = inCellBounds(bx, by, bz) ? { type: 'cell', x: bx, y: by, z: bz, source: 'iso' } : null;
+        }
+        updateInspectorCoords();
+        renderAll();
+      });
+
+      canvases.iso.addEventListener('mouseleave', () => {
+        state.hover = null;
+        updateInspectorCoords();
+        renderAll();
+      });
+
+      canvases.iso.addEventListener('wheel', (evt) => {
+        evt.preventDefault();
+        setLayer(state.layer + (evt.deltaY < 0 ? 1 : -1));
+      }, { passive: false });
+
+      function screenToOrthoGrid(viewKey, mx, my, isVertex) {
+        const { ox, oy, cell } = dims[viewKey];
+        const cfg = VIEW_CONFIG[viewKey];
+        const rawU = (mx - ox) / cell;
+        const rawV = cfg.flipV ? GRID_SIZE - (my - oy) / cell : (my - oy) / cell;
+        const u = isVertex ? Math.round(rawU) : Math.floor(rawU);
+        const v = isVertex ? Math.round(rawV) : Math.floor(rawV);
+        const max = isVertex ? GRID_SIZE : GRID_SIZE - 1;
+        if (u < 0 || u > max || v < 0 || v > max) return null;
+        return cfg.getCoord(u, v, state.layer);
+      }
+
+      ['alzado', 'perfil', 'planta'].forEach(viewKey => {
+        const canvas = canvases[viewKey];
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        canvas.addEventListener('mousemove', (evt) => {
+          const { mx, my } = getMousePos(canvas, evt);
+          const isVertex = VERTEX_TOOLS.has(state.tool);
+          const c = screenToOrthoGrid(viewKey, mx, my, isVertex);
+          state.hover = c ? { type: isVertex ? 'vertex' : 'cell', x: c.x, y: c.y, z: c.z, source: viewKey } : null;
+          updateInspectorCoords();
+          renderAll();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          state.hover = null;
+          updateInspectorCoords();
+          renderAll();
+        });
+
+        canvas.addEventListener('mousedown', (evt) => {
+          const { mx, my } = getMousePos(canvas, evt);
+          const isVertex = VERTEX_TOOLS.has(state.tool);
+          const c = screenToOrthoGrid(viewKey, mx, my, isVertex);
+          if (!c) return;
+          if (evt.button === 2) {
+            removeAtCell(c.x, c.y, c.z);
+          } else if (isVertex) {
+            if (!state.edgeStart) state.edgeStart = { ...c };
+            else { addEdge(state.edgeStart, c, state.tool === 'axis2d' ? 'axis' : 'solid'); state.edgeStart = null; }
+            updateInspector();
+            renderAll();
+          } else {
+            applyToolAtCell(c.x, c.y, c.z);
+          }
+        });
+
+        canvas.addEventListener('wheel', (evt) => {
+          evt.preventDefault();
+          setLayer(state.layer + (evt.deltaY < 0 ? 1 : -1));
+        }, { passive: false });
+      });
+
+      // =========================================================================
+      // 10. CONTROLES DE UI Y EVENTOS
+      // =========================================================================
+      function rotateActiveShape() {
+        if (AXIAL_TOOLS.has(state.tool)) {
+          const order = ['Z', 'Y', 'X'];
+          const cur = getActiveAxis();
+          state.axisOverride = order[(order.indexOf(cur) + 1) % 3];
+          if (state.tool === 'cone') state.shapeRot = (state.shapeRot + 1) % 2;
+        } else {
+          state.shapeRot = (state.shapeRot + 1) % 4;
+        }
+        updateRotateButtonLabel();
+        updateInspector();
+        renderAll();
+      }
+
+      function updateRotateButtonLabel() {
+        const lbl = document.getElementById('shape-rot-label');
+        if (AXIAL_TOOLS.has(state.tool)) {
+          lbl.textContent = `Eje ${getActiveAxis()}`;
+        } else if (state.tool === 'slab' || state.tool === 'pyramid' || state.tool === 'hemisphere') {
+          lbl.textContent = state.shapeRot % 2 === 0 ? 'Normal (+Z)' : 'Invert. (-Z)';
+        } else {
+          lbl.textContent = `Rotar (${state.shapeRot * 90}°)`;
+        }
+      }
+
+      function setTool(tool) {
+        state.tool = tool;
+        state.edgeStart = null;
+        canvases.iso.parentElement.style.cursor = tool === 'orbit' ? 'grab' : 'crosshair';
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tool === tool);
+        });
+        updateRotateButtonLabel();
+        updateInspector();
+        renderAll();
+      }
+
+      function setSolidColor(colorKey) {
+        state.solidColor = colorKey;
+        document.querySelectorAll('.color-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.color === colorKey);
+        });
+        renderAll();
+      }
+
+      function setPlane(plane) {
+        state.activePlane = plane;
+        state.axisOverride = null;
+        state.edgeStart = null;
+        document.querySelectorAll('.plane-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.plane === plane);
+        });
+        const lbl = document.getElementById('layer-axis-label');
+        if (plane === 'XY') { lbl.textContent = 'Z='; lbl.className = 'font-mono-tech c-z'; }
+        else if (plane === 'XZ') { lbl.textContent = 'Y='; lbl.className = 'font-mono-tech c-y'; }
+        else { lbl.textContent = 'X='; lbl.className = 'font-mono-tech c-x'; }
+        updateRotateButtonLabel();
+        updateInspector();
+        renderAll();
+      }
+
+      function setLayer(val) {
+        const clamped = Math.max(0, Math.min(GRID_SIZE - 1, Number(val)));
+        state.layer = clamped;
+        document.getElementById('layer-slider').value = clamped;
+        document.getElementById('layer-value').textContent = clamped;
+        updateInspector();
+        renderAll();
+      }
+
+      function updateModifiersUI() {
+        document.querySelectorAll('.mod-btn').forEach(btn => {
+          btn.classList.toggle('active', Boolean(state.modifiers[btn.dataset.mod]));
+        });
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btn-undo').disabled = state.history.length === 0;
+        document.getElementById('btn-redo').disabled = state.redoStack.length === 0;
+      }
+
+      function updateInspectorCoords() {
+        document.getElementById('coord-x').textContent = state.hover ? state.hover.x : '—';
+        document.getElementById('coord-y').textContent = state.hover ? state.hover.y : '—';
+        document.getElementById('coord-z').textContent = state.hover ? state.hover.z : '—';
+      }
+
+      function updateInspector() {
+        document.getElementById('count-solids').textContent = state.solids.size;
+        document.getElementById('count-2d').textContent = state.shapes2d.length + state.edges.length;
+        document.getElementById('edge-badge').classList.toggle('hidden', !state.edgeStart);
+
+        const info = document.getElementById('inspector-info');
+        const L = state.layer;
+        const planeText = state.activePlane === 'XY' ? `Plano XY (Z=${L})`
+          : state.activePlane === 'XZ' ? `Plano XZ (Y=${L})`
+          : `Plano YZ (X=${L})`;
+        info.innerHTML = `<strong>${planeText}</strong> · Activo: <strong style="color:#0f172a;">${TOOL_LABELS[state.tool] || state.tool}</strong>. Pulsa <kbd class="kbd-chip">R</kbd> para rotar/orientar.`;
+      }
+
+      document.querySelectorAll('.lib-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.libtab;
+          document.querySelectorAll('.lib-tab-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.libtab === tab);
+          });
+          document.getElementById('lib-solids').classList.toggle('hidden', tab !== 'solids');
+          document.getElementById('lib-draw2d').classList.toggle('hidden', tab !== 'draw2d');
+        });
+      });
+
+      document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+      document.querySelectorAll('.color-btn').forEach(b => b.addEventListener('click', () => setSolidColor(b.dataset.color)));
+      document.querySelectorAll('.plane-btn').forEach(b => b.addEventListener('click', () => setPlane(b.dataset.plane)));
+      document.querySelectorAll('.mod-btn').forEach(b => b.addEventListener('click', () => {
+        state.modifiers[b.dataset.mod] = !state.modifiers[b.dataset.mod];
+        updateModifiersUI();
+        renderAll();
+      }));
+
+      document.getElementById('btn-rotate-shape').addEventListener('click', rotateActiveShape);
+      document.getElementById('layer-slider').addEventListener('input', e => setLayer(e.target.value));
+      document.getElementById('btn-layer-dec').addEventListener('click', () => setLayer(state.layer - 1));
+      document.getElementById('btn-layer-inc').addEventListener('click', () => setLayer(state.layer + 1));
+
+      document.getElementById('btn-cam-left').addEventListener('click', () => animateCameraTo(state.camera.targetYaw - Math.PI / 2));
+      document.getElementById('btn-cam-right').addEventListener('click', () => animateCameraTo(state.camera.targetYaw + Math.PI / 2));
+      document.getElementById('btn-cam-reset').addEventListener('click', () => animateCameraTo(Math.PI / 4, ISO_PITCH));
+      document.getElementById('cam-yaw-slider').addEventListener('input', (e) => {
+        state.camera.animating = false;
+        state.camera.yaw = (Number(e.target.value) * Math.PI) / 180;
+        state.camera.targetYaw = state.camera.yaw;
+        syncCameraUI();
+        renderIso();
+      });
+
+      document.getElementById('preset-select').addEventListener('change', e => loadPreset(e.target.value, true));
+      document.getElementById('btn-undo').addEventListener('click', undo);
+      document.getElementById('btn-redo').addEventListener('click', redo);
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        document.getElementById('preset-select').value = 'empty';
+        loadPreset('empty', true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); }
+        else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+        else if (k === 'r') { e.preventDefault(); rotateActiveShape(); }
+        else if (k === 'escape' && state.edgeStart) { state.edgeStart = null; updateInspector(); renderAll(); }
+      });
+
+      // =========================================================================
+      // 11. INICIALIZACIÓN
+      // =========================================================================
+      function init() {
+        window.addEventListener('resize', scheduleResizeAll);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(scheduleResizeAll);
+          ['iso-container', 'alzado-container', 'perfil-container', 'planta-container'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) ro.observe(el);
+          });
+        }
+
+        setTool('cube');
+        setSolidColor('sky');
+        setPlane('XY');
+        setLayer(0);
+        updateModifiersUI();
+        syncCameraUI();
+        loadPreset('mechanical', false);
+        updateHistoryButtons();
+
+        // Dimensionado inicial garantizado tras el primer frame
+        scheduleResizeAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

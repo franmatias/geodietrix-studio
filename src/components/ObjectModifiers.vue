@@ -112,16 +112,19 @@ function save(){
 </script>
 <template>
   <section v-if="selected" class="object-modifiers" aria-label="Propiedades de la selección">
-    <div class="coordinate-form">
-      <ModifierAction icon="move" label="Mover selección" :disabled="!writable" @click="emit('move')" />
-      <ModifierAction icon="erase" label="Borrar selección" :disabled="!writable" @click="editor.selectedId && emit('erase',editor.selectedId)" />
-    </div>
+    <LabelModeSelector v-if="isLinear&&writable" v-model="linearLabels" />
+    <LabelModeSelector v-for="reference in labelReferences" :key="reference.id" :model-value="reference.mode"
+      :caption="reference.caption" :label="reference.caption ? `Tipo de etiquetado · ${reference.caption}` : undefined"
+      @update:model-value="editor.setReferenceLabels([reference.id], $event)" />
+    <SegmentProperties v-if="selected.type==='segment'&&editor.selectedId" :marks="selected.marks" :locked="!writable"
+      @apply="(end,mark)=>editor.setSegmentMarks(editor.selectedId!,end,mark)" />
     <form v-if="canEdit" @submit.prevent="save">
       <fieldset class="coordinate-form" :disabled="!writable">
         <legend class="sr-only">Propiedades de la selección</legend>
         <label v-if="['point','d-point','label'].includes(selected.type)">Etiqueta
           <input v-model="draft.label" maxlength="120" :required="selected.type==='label'" />
         </label>
+        <label v-if="selected.type==='conic'">Tipo <select v-model="draft.kind"><option value="ellipse">Elipse</option><option value="parabola">Parábola</option><option value="hyperbola">Hipérbola</option></select></label>
         <template v-if="['point','d-point','label','conic'].includes(selected.type) && (selected.type!=='point'||(editor.selectedId&&editor.canMoveFreePoint(editor.selectedId)))">
           <label>X <input v-model.number="draft.x" type="number" step="any" required /></label>
           <label>Y <input v-model.number="draft.y" type="number" step="any" required /></label>
@@ -146,14 +149,13 @@ function save(){
           <label v-if="selected.type!=='arc'||!draft.degrees">Punto final <select v-model="draft.to" required><option v-for="[id,p] in points" :key="id" :value="id">{{ p.label||p.at.join(', ') }}</option></select></label>
         </template>
         <template v-if="selected.type==='conic'">
-          <label>Tipo <select v-model="draft.kind"><option value="ellipse">Elipse</option><option value="parabola">Parábola</option><option value="hyperbola">Hipérbola</option></select></label>
           <label>Giro (°) <input v-model.number="draft.angle" type="number" step="any" required /></label>
           <template v-if="draft.kind==='parabola'"><label>Vértice–foco <input v-model.number="draft.p" type="number" min=".001" step="any" required /></label></template>
           <template v-else>
             <label>Semieje A <input v-model.number="draft.a" type="number" min=".001" step="any" required /></label>
             <label>Semieje B <input v-model.number="draft.b" type="number" min=".001" step="any" required /></label>
           </template>
-          <label v-if="draft.kind!=='ellipse'">Extensión <input v-model.number="draft.extent" type="number" min=".001" :max="draft.kind==='hyperbola'?4:undefined" step="any" required /></label>
+          <label v-if="draft.kind!=='ellipse'">{{ draft.kind==='parabola' ? 'Semiancho' : 'Intervalo t' }} <input v-model.number="draft.extent" type="number" min=".001" :max="draft.kind==='hyperbola'?4:undefined" step="any" required /></label>
         </template>
         <label v-if="selected.type==='polygon'&&selected.polygon.kind==='regular'">Lados
           <input v-model.number="draft.sides" type="number" min="3" :max="polygonSideLimit" step="1" required />
@@ -161,12 +163,10 @@ function save(){
         <ModifierAction submit icon="apply" label="Aplicar propiedades" />
       </fieldset>
     </form>
-    <LabelModeSelector v-if="isLinear&&writable" v-model="linearLabels" />
-    <LabelModeSelector v-for="reference in labelReferences" :key="reference.id" :model-value="reference.mode"
-      :caption="reference.caption" :label="reference.caption ? `Tipo de etiquetado · ${reference.caption}` : undefined"
-      @update:model-value="editor.setReferenceLabels([reference.id], $event)" />
-    <SegmentProperties v-if="selected.type==='segment'&&editor.selectedId" :marks="selected.marks" :locked="!writable"
-      @apply="(end,mark)=>editor.setSegmentMarks(editor.selectedId!,end,mark)" />
+    <div class="coordinate-form">
+      <ModifierAction v-if="editor.tool!=='move'" icon="move" label="Mover selección" :disabled="!writable" @click="emit('move')" />
+      <ModifierAction icon="erase" label="Borrar selección" :disabled="!writable" @click="editor.selectedId && emit('erase',editor.selectedId)" />
+    </div>
     <p v-if="message" role="status">{{ message }}</p>
   </section>
 </template>

@@ -101,6 +101,7 @@ export function constrainCurvePoint(origin: Coordinates, target: Coordinates, fi
   return [origin[0] + radius * Math.cos(angle), origin[1] + radius * Math.sin(angle)]
 }
 export const SplineHandlesSchema = z.array(CoordinateSchema.nullable()).max(500)
+export const NurbsWeightsSchema = z.array(z.number().min(.05).max(20)).min(3).max(500)
 type SplineHandles = readonly (Coordinates | null)[]
 
 export function splineHandle(vertices: Coordinates[], index: number, handles?: SplineHandles): Coordinates {
@@ -116,15 +117,46 @@ function splineSegment(vertices: Coordinates[], index: number, handles?: SplineH
   return [p,outgoing,[2*q[0]-opposite[0],2*q[1]-opposite[1]],q] as const
 }
 
-export function closedCurvePath(vertices: Coordinates[], handles?: SplineHandles) {
+// Cubic rational B-spline in Bézier form. Each interior knot is repeated three
+// times; adjoining spans share an endpoint and match first derivatives at the seam.
+function nurbsSpan(vertices: Coordinates[], i:number, handles:SplineHandles|undefined, weights:readonly number[]) {
+  const count=vertices.length, prev=(i+count-1)%count, next=(i+1)%count, after=(i+2)%count
+  const p=vertices[i], q=vertices[next]
+  const interval=(a:Coordinates,b:Coordinates)=>Math.max(1e-8,Math.hypot(b[0]-a[0],b[1]-a[1]))
+  const step=interval(p,q)
+  const handle=(a:Coordinates,index:number,factor:number):Coordinates=>{
+    const tangent=splineHandle(vertices,index,handles)
+    return [a[0]+factor*(tangent[0]-a[0]),a[1]+factor*(tangent[1]-a[1])]
+  }
+  const w=weights[i]??1, v=weights[next]??1
+  const controls=[p,handle(p,i,2*step/(step+interval(vertices[prev],p))),handle(q,next,-2*step/(step+interval(q,vertices[after]))),q]
+  return {controls,weights:[w,w,v,v]}
+}
+
+export function closedCurvePath(vertices: Coordinates[], handles?: SplineHandles, weights?: readonly number[]) {
   const n = vertices.length
   if (n < 3) return ''
+  if(weights?.some(w=>w!==(weights[0]??1))) {
+    return 'M'+sampleClosedCurve(vertices,handles,weights).map(p=>p.join(' ')).join('L')+'Z'
+  }
+  if(weights) {
+    return 'M'+vertices[0].join(' ')+vertices.map((_,i)=>'C'+nurbsSpan(vertices,i,handles,weights).controls.slice(1).flat().join(' ')).join('')+'Z'
+  }
   const path = vertices.map((_, i) => `C${splineSegment(vertices,i,handles).slice(1).flat().join(' ')}`)
   return `M${vertices[0][0]} ${vertices[0][1]}${path.join('')}Z`
 }
 
-export function sampleClosedCurve(vertices: Coordinates[], handles?: SplineHandles) {
+export function sampleClosedCurve(vertices: Coordinates[], handles?: SplineHandles, weights?: readonly number[]) {
   return vertices.flatMap((_, i) => {
+    if(weights){
+      const span=nurbsSpan(vertices,i,handles,weights)
+      return Array.from({length:32},(_,j):Coordinates=>{
+        const t=j/32,s=1-t, basis=[s**3,3*s*s*t,3*s*t*t,t**3].map((b,k)=>b*span.weights[k])
+        const denominator=basis.reduce((sum,b)=>sum+b,0)
+        const axis=(i:0|1)=>span.controls.reduce((sum,p,k)=>sum+basis[k]*p[i],0)/denominator
+        return [axis(0),axis(1)]
+      })
+    }
     const [p,c1,c2,q] = splineSegment(vertices,i,handles)
     return Array.from({ length: 16 }, (_, j): Coordinates => {
       const t = j / 16, s = 1 - t

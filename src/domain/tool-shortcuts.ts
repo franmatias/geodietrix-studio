@@ -8,6 +8,7 @@ export const shortcuts = {
   arc: ['a', 'Arco'], intersect: ['i', 'Intersección'], conic: ['o', 'Cónica'],
   'parallel-segment': ['q', 'Segmento paralelo'], 'perpendicular-segment': ['w', 'Segmento perpendicular'],
   'parallel-line': ['e', 'Recta paralela'], 'perpendicular-line': ['y', 'Recta perpendicular'],
+  polyline:['4','Polilínea'], isocircle:['2','Isocírculo'],
   'closed-curve': ['k', 'Curva cerrada'], polygon:['x','Polígono plano'], fill: ['f', 'Relleno'],
   'd-point': ['d', 'Punto diédrico'], 'd-plane': ['j', 'Plano por tres puntos'],
   pan: ['h', 'Desplazar vista'], measure: ['u', 'Regla para medir'],

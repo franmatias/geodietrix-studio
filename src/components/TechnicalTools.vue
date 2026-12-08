@@ -15,6 +15,19 @@ const panel=ref<HTMLDetailsElement>()
 const captureIndex=ref<number|null>(null)
 const editor=useEditorStore()
 const modes=computed(()=> (Object.keys(technicalTools) as TechnicalMode[]).filter(key=>!!toolSpec(key).spatial===props.spatial))
+const families: { label:string; tools:TechnicalMode[] }[] = [
+  { label:'Trazados y proporciones', tools:['bisector','angleBisector','divide','golden','regular','length','equal','angle','copyAngle','rectify','rectifyArc'] },
+  { label:'Transformaciones', tools:['translate','rotate','reflect','central','scale','similarity','affinity'] },
+  { label:'Tangencias y enlaces', tools:['tangent','commonTangents','fillet','lineCircleFillet','circleFillet'] },
+  { label:'Curvas técnicas', tools:['oval','ellipseIsometric','ovoid','spiral','cycloid','involute'] },
+  { label:'Acotación', tools:['dimLinear','dimAngle','dimRadius','dimDiameter'] },
+  { label:'Puntos con restricciones', tools:['coincidentPoint','equalPoint','fixedAnglePoint','symmetricPoint','tangentPoint'] },
+  { label:'Rectas, planos y operaciones', tools:['dLine','dParallel','dPerpendicular','dIntersection','dPlaneIntersection','dPointDistance','dLength','dFold','dRotate','dChange','dPolygon'] },
+  { label:'Sólidos', tools:['dBox','dPrism','dPolyPrism','dPyramid','dCylinder','dCone','dSphere','dPlatonic','dConvexHull'] },
+  { label:'Secciones y desarrollos', tools:['dSection','solidSection','dUnfold','solidUnfold'] },
+  { label:'Perspectivas', tools:['iso','dimetric','trimetric','cabinet','military','perspective','solidPerspective'] },
+]
+const visibleFamilies=computed(()=>families.filter(group=>modes.value.includes(group.tools[0])))
 const mode=ref<TechnicalMode>('bisector')
 const spec=computed(()=>toolSpec(mode.value))
 const values=ref<number[]>([])
@@ -100,7 +113,12 @@ function bindPoint() {
   <details ref="panel" class="technical-tools" @toggle="open = ($event.currentTarget as HTMLDetailsElement).open">
     <summary>{{ spatial ? 'Construcciones diédricas y perspectivas' : 'Construcciones y cotas' }}</summary>
     <form v-if="open" class="coordinate-form" @submit.prevent="create">
-      <label>Operación <select v-model="mode"><option v-for="key in modes" :key="key" :value="key">{{ technicalTools[key].label }}</option></select></label>
+      <label>Operación <select v-model="mode">
+        <optgroup v-for="group in visibleFamilies" :key="group.label" :label="group.label">
+          <option v-for="key in group.tools" :key="key" :value="key">{{ technicalTools[key].label }}</option>
+        </optgroup>
+      </select></label>
+      <LabelModeSelector v-if="spec.point && !editing" v-model="labelMode" />
       <button v-if="spatial && captureLabel" type="button" class="studio-button" @click="captureIndex=null">Cancelar selección de referencias</button>
       <label v-for="(reference,i) in referenceLabels" :key="`${mode}-ref-${i}`">{{ reference }}
         <select v-model="references[i]" required>
@@ -121,7 +139,6 @@ function bindPoint() {
         </select>
         <input v-else v-model.number="values[i]" type="number" step="any" min="-10000" max="10000" required>
       </label>
-      <LabelModeSelector v-if="spec.point && !editing" v-model="labelMode" />
       <button type="submit" class="studio-button" :disabled="spec.solid ? !solids.length : !points.length">{{ editing ? 'Aplicar cambios' : 'Construir' }}</button>
       <button v-if="spec.point && editor.selectedId && editor.canMoveFreePoint(editor.selectedId)" type="button" class="studio-button" @click="bindPoint">Restringir punto seleccionado</button>
       <button v-if="selection && !editing" type="button" class="studio-button" @click="load">Editar selección</button>

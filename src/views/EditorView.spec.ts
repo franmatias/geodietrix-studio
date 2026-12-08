@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { technicalTools, toolSpec, type TechnicalMode } from '../domain/technical-tools'
 import { createPinia } from 'pinia'
 import { createApp, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -98,6 +99,9 @@ describe('flujo del estudio', () => {
     formDetails.dispatchEvent(new Event('toggle'))
     const a=editor.addPoint([-12,0]), b=editor.addPoint([12,0])
     await nextTick()
+    const operationKeys=() => [...formDetails.querySelectorAll('optgroup option')].map(option=>(option as HTMLOptionElement).value).sort()
+    const expectedKeys=(spatial:boolean) => (Object.keys(technicalTools) as TechnicalMode[]).filter(key=>!!toolSpec(key).spatial===spatial).sort()
+    expect(operationKeys()).toEqual(expectedKeys(false))
     const form = formDetails.querySelector('form')!
     function choose(select: HTMLSelectElement,value:string) {
       select.value=value
@@ -117,6 +121,7 @@ describe('flujo del estudio', () => {
     const start=editor.addDihedralPoint([0,0,0]), end=editor.addDihedralPoint([20,15,12])
     const id=editor.addTechnical({mode:'dBox',values:[]},[start,end])
     await nextTick()
+    expect(operationKeys()).toEqual(expectedKeys(true))
     expect(editor.project.canvas.base).toBe('ground-line')
     expect(host.querySelectorAll(`.drawing-canvas [data-projection-id="${id}"] path`).length).toBeGreaterThan(0)
     expect(host.textContent).toContain('Abatir PH sobre PV')
@@ -200,7 +205,7 @@ describe('flujo del estudio', () => {
     expect(editor.project.operations.at(-1)?.type).toBe('create-point')
   })
 
-  it('muestra Aa en la caja de herramientas y separa el etiquetado de las puntas',async()=>{
+  it('muestra Aa una sola vez bajo el lienzo y separa el etiquetado de las puntas',async()=>{
     running=await openExercise('/editor')
     const {host,editor}=running
     editor.setTool('segment')
@@ -209,6 +214,8 @@ describe('flujo del estudio', () => {
     const toolbar=host.querySelector('.canvas-modifiers')!
     expect(canvas.compareDocumentPosition(toolbar)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const mode=toolbar.querySelector<HTMLSelectElement>('[aria-label="Tipo de etiquetado"]')!
+    expect(host.querySelectorAll('.floating-tools .label-mode-control, .canvas-modifiers .label-mode-control')).toHaveLength(1)
+    expect(toolbar.querySelector('.line-style-controls')!.compareDocumentPosition(mode)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(mode.value).toBe('upper')
     mode.value='number'
     mode.dispatchEvent(new Event('change'))

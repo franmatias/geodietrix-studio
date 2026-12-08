@@ -23,10 +23,27 @@ test('explora una sección del glosario con el deslizador y la animación', asyn
   await expect(result).toContainText('= 0 mm')
 })
 
+test('mantiene el orden de propiedades y distingue los instrumentos de medida', async ({page}) => {
+  await page.goto('./#/editor')
+  const panel=page.getByRole('region',{name:'Modificadores del dibujo'})
+  const readOrder=()=>panel.locator('[aria-label="Color de línea"],[aria-label="Tipo de etiquetado"],[aria-label="Punta inicial"],[aria-label="Punta final"]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')))
+  const order=['Color de línea','Tipo de etiquetado','Punta inicial','Punta final']
+  for(const name of ['Segmento','Segmento paralelo','Segmento perpendicular','Segmento de ángulo']){
+    await page.getByRole('button',{name,exact:true}).click()
+    expect(await readOrder()).toEqual(order)
+  }
+  await page.getByRole('button',{name:'Transportador',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Regla para medir'})).toHaveAttribute('aria-pressed','false')
+  await expect(panel.getByLabel('Radio del transportador (mm)')).toBeVisible()
+  await page.getByRole('button',{name:'Regla para medir'}).click()
+  await expect(panel.getByLabel('Longitud de la regla (mm)')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Transportador',exact:true})).toHaveAttribute('aria-pressed','false')
+})
+
 test('reutiliza una abertura bloqueada al cambiar entre compás y circunferencia', async ({page}) => {
   await page.goto('./#/editor')
   await page.getByRole('button',{name:'Arco de compás'}).click()
-  await page.getByLabel('Radio',{exact:true}).fill('18')
+  await page.getByLabel('Radio (mm)',{exact:true}).fill('18')
   await page.getByRole('button',{name:'Fijar abertura del compás'}).click()
   await page.getByRole('button',{name:'Circunferencia',exact:true}).click()
   await expect(page.getByRole('button',{name:'Liberar abertura de 18 mm'})).toBeVisible()
@@ -382,4 +399,79 @@ test('mide el trabajador de visibilidad con escenas de 500 y 2.000 piezas', asyn
   console.log(JSON.stringify(report))
   await info.attach('Rendimiento de visibilidad', { body: JSON.stringify(report, null, 2), contentType: 'application/json' })
   expect(report.map(sample => sample.results)).toEqual([500, 2000])
+})
+
+test('crea y edita una polilínea mixta mediante los controles del lienzo', async ({page})=>{
+  await page.goto('./#/editor')
+  await page.getByRole('button',{name:'Polilínea',exact:true}).click()
+  const canvas=page.locator('.drawing-canvas')
+  const modifiers=page.getByRole('region',{name:'Modificadores del dibujo'})
+  await canvas.scrollIntoViewIfNeeded()
+  const box=(await canvas.boundingBox())!
+  const x=box.x+box.width*.42,y=box.y+box.height*.52
+  await page.mouse.click(x,y)
+  await page.mouse.click(x+90,y)
+  await modifiers.getByRole('combobox',{name:'Tramo',exact:true}).selectOption('three-point')
+  await canvas.scrollIntoViewIfNeeded()
+  const box2=(await canvas.boundingBox())!,dy=box2.y-box.y
+  await page.mouse.click(x+125,y-25+dy)
+  await page.mouse.click(x+160,y-70+dy)
+  await modifiers.getByRole('button',{name:'Cerrar polilínea'}).click()
+  const path=canvas.locator('[data-path-id^="polyline-"]')
+  await expect(path).toHaveAttribute('d',/^M.*L.*A.*L.*Z$/)
+  await expect(canvas.locator('[data-curve-grip^="vertex-"]')).toHaveCount(3)
+  await modifiers.getByRole('combobox',{name:'Tramo',exact:true}).selectOption('0')
+  await modifiers.getByRole('button',{name:'Añadir vértice',exact:true}).click()
+  await expect(canvas.locator('[data-curve-grip^="vertex-"]')).toHaveCount(4)
+  await modifiers.getByRole('button',{name:'Explotar',exact:true}).click()
+  await expect(path).toHaveCount(0)
+  await expect(canvas.locator('.entity-segment')).toHaveCount(3)
+  await expect(canvas.locator('.entity-arc')).toHaveCount(1)
+  await modifiers.getByRole('button',{name:'Unir como polilínea'}).click()
+  await expect(path).toHaveCount(1)
+})
+
+test('proyecta una circunferencia existente en el plano elegido del isocírculo', async ({page})=>{
+  await page.goto('./#/editor')
+  await page.getByRole('button',{name:'Circunferencia',exact:true}).click()
+  const modifiers=page.getByRole('region',{name:'Modificadores del dibujo'})
+  await modifiers.getByLabel('Radio (mm)',{exact:true}).fill('18')
+  const canvas=page.locator('.drawing-canvas')
+  await canvas.scrollIntoViewIfNeeded()
+  const bounds=(await canvas.boundingBox())!
+  await page.mouse.click(bounds.x+bounds.width*.55,bounds.y+bounds.height*.5)
+  await page.getByRole('button',{name:'Isocírculo',exact:true}).click()
+  await modifiers.getByLabel('Plano isométrico').selectOption('xz')
+  await canvas.scrollIntoViewIfNeeded()
+  const circle=canvas.locator('.entity-circle')
+  const edge=await circle.evaluate((node:SVGCircleElement)=>{
+    const point=new DOMPoint(node.cx.baseVal.value+node.r.baseVal.value,node.cy.baseVal.value).matrixTransform(node.getScreenCTM()!)
+    return {x:point.x,y:point.y}
+  })
+  await page.mouse.move(edge.x,edge.y)
+  await page.mouse.click(edge.x,edge.y)
+  await expect(canvas.locator('[data-path-id^="conic-"]')).toHaveCount(1)
+  await expect(circle).toHaveCount(1)
+  expect(Number(await modifiers.getByLabel('Giro (°)',{exact:true}).inputValue())).toBeCloseTo(60)
+})
+
+test('edita el peso de una NURBS y conserva sus tiradores de vértice y tangente', async ({page})=>{
+  await page.goto('./#/editor')
+  await page.getByRole('button',{name:'Curva cerrada',exact:true}).click()
+  const canvas=page.locator('.drawing-canvas')
+  await canvas.scrollIntoViewIfNeeded()
+  const bounds=(await canvas.boundingBox())!
+  const x=bounds.x+bounds.width*.46,y=bounds.y+bounds.height*.55
+  await page.mouse.click(x,y)
+  await page.mouse.click(x+90,y+25)
+  await page.mouse.click(x+35,y-65)
+  await page.getByRole('button',{name:'Cerrar curva',exact:true}).click()
+  const path=canvas.locator('[data-path-id^="curve-"]')
+  await expect(path).toHaveAttribute('d',/^M.*C.*Z$/)
+  const weight=page.getByRole('spinbutton',{name:'Peso',exact:true})
+  await weight.fill('4')
+  await weight.press('Tab')
+  await expect(path).toHaveAttribute('d',/^M.*L.*Z$/)
+  await expect(canvas.locator('[data-curve-grip^="vertex-"]')).toHaveCount(3)
+  await expect(canvas.locator('[data-curve-grip^="tangent-"]')).toHaveCount(3)
 })

@@ -23,10 +23,14 @@ export function offsetEntity(entity: Entity, delta: SpatialCoordinates): { entit
       const polygon = transformPolygon(entity.polygon,shift)
       return { entity: { ...entity, polygon }, params: { polygon } }
     }
+    case 'polyline': {
+      const polyline={...entity.polyline,vertices:entity.polyline.vertices.map(shift)}
+      return {entity:{...entity,polyline},params:{polyline}}
+    }
     case 'closed-curve': {
       const vertices = entity.vertices.map(shift)
       const handles = entity.handles?.map(handle => handle ? shift(handle) : null)
-      return { entity: { ...entity, vertices, handles }, params: { vertices, handles } }
+      return { entity: { ...entity, vertices, handles }, params: { vertices, handles, weights:entity.weights } }
     }
     default: return { entity }
   }

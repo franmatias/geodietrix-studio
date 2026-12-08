@@ -1,3 +1,4 @@
+import { PolylineSchema } from './polyline'
 import { z } from 'zod'
 import { matchesTechnicalRefs, technicalReferenceType, TechnicalRecipeSchema, toolSpec } from './technical-tools'
 import { matchesPointRecipe, PointRecipeSchema } from './point-constraints'
@@ -8,7 +9,7 @@ import { ConicSchema } from './conic'
 import { SpiralSchema } from './spiral'
 import { PolygonSchema } from './polygon'
 import { GeometryCheckSchema } from './geometry-checks'
-import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, isDirectionMode, SplineHandlesSchema } from './annotations'
+import { ArcSettingsSchema, ClosedCurveSchema, CoordinateSchema, isDirectionMode, NurbsWeightsSchema, SplineHandlesSchema } from './annotations'
 
 const I18nTextSchema = z.record(z.string().min(2), z.string().min(1))
 const outputBase = z.object({ ...PresentationSchema.shape, id: z.string(), label: z.string().optional(), role: z.enum(['aux', 'solution', 'result']) })
@@ -39,8 +40,13 @@ const GeometryOperationSchema = z.discriminatedUnion('type', [
     outputs: z.tuple([outputBase.extend({ type: z.literal('label') })]),
   }).passthrough(),
   z.object({
+    id: z.string().min(1), type: z.literal('polyline'), inputs: z.tuple([]),
+    params: z.object({ polyline: PolylineSchema }),
+    outputs: z.tuple([outputBase.extend({ type: z.literal('polyline') })]),
+  }).passthrough(),
+  z.object({
     id: z.string().min(1), type: z.literal('closed-curve'), inputs: z.tuple([]),
-    params: z.object({ vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional() }),
+    params: z.object({ vertices: ClosedCurveSchema, handles: SplineHandlesSchema.optional(), weights: NurbsWeightsSchema.optional() }),
     outputs: z.tuple([outputBase.extend({ type: z.literal('closed-curve') })]),
   }).passthrough(),
   z.object({
@@ -430,6 +436,8 @@ export function getExerciseSolutionState(
         entities[output.id] = { ...presentation, type: 'label', role: output.role, ...operation.params }
       } else if (operation.type === 'polygon') {
         entities[output.id] = {...presentation,type:'polygon',role:output.role,polygon:operation.params.polygon}
+      } else if (operation.type === 'polyline') {
+        entities[output.id] = {...presentation,type:'polyline',role:output.role,polyline:operation.params.polyline}
       } else if (operation.type === 'closed-curve') {
         entities[output.id] = { ...presentation, type: 'closed-curve', role: output.role, ...operation.params }
       } else if (operation.type === 'd-plane') {

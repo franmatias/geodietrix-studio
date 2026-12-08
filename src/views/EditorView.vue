@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import PolylineProperties from '../components/PolylineProperties.vue'
+import { distance as polyDistance, polylineGeometry, samplePolyline } from '../domain/polyline'
+import { loosePart } from '../domain/polyline-project'
+import { usePolylineDraft } from '../domain/polyline-draft'
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import HatchDefinitions from '../components/HatchDefinitions.vue'
 import ObjectSnapMarker from '../components/ObjectSnapMarker.vue'
@@ -82,7 +86,7 @@ import DrawingViewTools from '../components/DrawingViewTools.vue'
 import RulerOverlay from '../components/RulerOverlay.vue'
 import OrthographicStatement from '../components/OrthographicStatement.vue'
 import { snapShortcut, toolKeys } from '../domain/tool-shortcuts'
-import { ConicSchema, conicPath, sampleConic } from '../domain/conic'
+import { ConicSchema, conicPath, ellipsePath, sampleConic, isocircle, type IsoPlane } from '../domain/conic'
 import { sampleSpiral } from '../domain/spiral'
 const DihedralViewer = defineAsyncComponent(() => import('../components/DihedralViewer.vue'))
 const ExerciseSharing = defineAsyncComponent(() => import('../components/ExerciseSharing.vue'))
@@ -324,9 +328,19 @@ const compassOpening = usePreference('compass-opening', 0,
 const lastCompassOpening = ref(0)
 const effectiveCompassRadius = computed(() => compassOpening.value || Math.max(0,Number(radiusOverride.value)||0))
 const isoCircle=ref(false)
+const isoPlane=ref<IsoPlane>('xy')
+const isoReduced=ref(false)
+const isoReplace=ref(false)
+const isoHover=ref<string|null>(null)
 const moveAxis=ref<'free'|'x'|'y'|'z'>('free')
 const moveValue=ref(10)
 const moveRotate=ref(false)
+const moveAxes=computed(() => moveRotate.value
+  ? (dihedral.value ? ['x','y','z'] as const : ['z'] as const)
+  : (dihedral.value ? ['free','x','y','z'] as const : ['free','x','y'] as const))
+watch(moveAxes, axes => {
+  if (!axes.some(axis => axis===moveAxis.value)) moveAxis.value=axes[0]
+})
 function transformSelection(){
   const id=editor.selectedId
   if(!id||moveAxis.value==='free')return
@@ -497,7 +511,7 @@ const conicPreview = computed(() => {
     ? (sizingEllipse.value && ellipseCursor.value ? ellipseAt(ellipseCursor.value) : null)
     : conicParameters.value
   if (!parsed?.success) return ''
-  return conicPath(sampleConic(parsed.data), parsed.data.kind === 'ellipse')
+  return parsed.data.kind==='ellipse' ? ellipsePath(parsed.data) : conicPath(sampleConic(parsed.data),false)
 })
 function submitConic(parsed = conicParameters.value) {
   const id = parsed.success ? editor.addConic(parsed.data) : null
@@ -599,6 +613,36 @@ const objectDelta = ref<Coordinates>([0, 0])
 const objectAngle = ref(0)
 const movedProject = computed(() => objectDrag.value ? translatedProject(editor.project, objectDrag.value.id, objectDelta.value,objectAngle.value) : null)
 const closedDraft = ref<Coordinates[]>([])
+const activeGrip=ref('')
+const nurbsVertex=ref(0)
+const polyDraft=usePolylineDraft(polyline=>{
+  const id=editor.addPolyline(polyline)
+  if(!id){toolMessage.value='Revisa que los vértices consecutivos sean distintos.';return false}
+  editor.setSelection(id)
+  editor.setTool('select')
+  return true
+},text=>{toolMessage.value=text})
+const {shape:polyShape,mode:polyMode,lock:polyLock,length:polyLength,degrees:polyDegrees,
+  middle:polyMiddle,active:polyActive,preview:polyPreview}=polyDraft
+const selectedEntity=computed(()=>editor.selectedId?editor.project.scene.entities[editor.selectedId]:undefined)
+const editableSpline=computed(()=>selectedEntity.value?.type==='closed-curve'&&editor.selectedId&&editor.canDeleteEntity(editor.selectedId)?selectedEntity.value:null)
+watch(()=>editor.selectedId,()=>{activeGrip.value='';nurbsVertex.value=0})
+function updateNurbs(event?:Event){
+  const id=editor.selectedId,entity=editableSpline.value
+  if(!id||!entity)return
+  const weights=entity.vertices.map((_,i)=>entity.weights?.[i]??1)
+  if(event){
+    const field=event.target as HTMLInputElement
+    if(!field.checkValidity()||!field.value){field.value=String(weights[nurbsVertex.value]);return}
+    weights[nurbsVertex.value]=field.valueAsNumber
+  }
+  const handles=entity.handles?.map((handle,index)=>!event&&entity.weights&&index===nurbsVertex.value?null:handle)
+  editor.editGeometry(id,{...entity,weights,handles})
+}
+function joinSelectedPolyline(){
+  if(editor.selectedId&&!editor.joinPolyline(editor.selectedId))
+    toolMessage.value='Selecciona un tramo de una cadena conectada sin bifurcaciones ni dependencias.'
+}
 const polygonDraft = ref<Coordinates[]>([])
 const polygonMode = ref<Polygon['kind']>('regular')
 const polygonSides = ref(5)
@@ -649,6 +693,8 @@ watch(() => editor.tool, () => {
   hudTarget.value = null
   hudPinned.value = null
   closedDraft.value = []
+  polyDraft.reset()
+  isoHover.value=null
   polygonDraft.value = []
   directionReference.value = null
   directionOrigin.value = null
@@ -791,7 +837,7 @@ function polarTarget(at: Coordinates, bypass: boolean, hover = false) {
   return target
 }
 function releasePolarShift(event:KeyboardEvent) {
-  if(event.key==='Shift')polarShift.value=false
+  if(event.key==='Shift'){polarShift.value=false;polyDraft.shift.value=false}
 }
 const viewBox = computed(() => frame.value.viewBox)
 const pointCount = computed(() => editor.points.length)
@@ -840,8 +886,12 @@ const styleSelection = computed(() => {
   return id && entity && isStroke(entity) && entity.role !== 'data' && !entity.locked ? { id, entity } : null
 })
 function fillable(entity: Entity | undefined) {
-  return entity?.type === 'circle' || entity?.type === 'polygon' || entity?.type === 'closed-curve' || (entity?.type === 'conic' && entity.curve.kind === 'ellipse')
+  return (entity?.type==='polyline'&&entity.polyline.closed) || entity?.type === 'circle' || entity?.type === 'polygon' || entity?.type === 'closed-curve' || (entity?.type === 'conic' && entity.curve.kind === 'ellipse')
 }
+const showLinePaint = computed(() => !dihedral.value && (
+  styleSelection.value || linearTool.value || ['circle','isocircle','arc','conic','polygon','polyline','closed-curve','fill'].includes(editor.tool)
+  || (editor.tool==='select' && !editor.selectedId)
+))
 const activeLinePaint = computed(() => styleSelection.value?.entity ?? editor.strokePaint)
 const previewPaint = computed(() => strokePaint(editor.strokePaint.style))
 function applyLinePaint(style: LineStyle | undefined, role: DrawingRole) {
@@ -1345,8 +1395,9 @@ function fillTarget(at: Coordinates, preferred?: string | null) {
   if (preferred && fillable(editor.project.scene.entities[preferred])) return preferred
   for (const [id, entity] of Object.entries(previewEntities.value).reverse()) {
     if (entity.visible === false || !editor.canDeleteEntity(id)) continue
+    if(entity.type==='polyline' && entity.polyline.closed && containsPoint(samplePolyline(entity.polyline),at))return id
     if (entity.type === 'polygon' && containsPoint(polygonVertices(entity.polygon), at)) return id
-    if (entity.type === 'closed-curve' && containsPoint(sampleClosedCurve(entity.vertices,entity.handles), at)) return id
+    if (entity.type === 'closed-curve' && containsPoint(sampleClosedCurve(entity.vertices,entity.handles,entity.weights), at)) return id
     if (entity.type === 'circle') {
       const center = circleCenter(entity)
       const radius = circleRadius(entity)
@@ -1414,11 +1465,36 @@ function trackArc(at: Coordinates) {
 }
 function createSizedCircle(center:DrawingAnchor,radius:number,through?:string){
   const id = isoCircle.value&&isometricGrid.value&&radius>0
-    ? editor.addConic({kind:'ellipse',origin:center.at,a:radius,b:radius/Math.sqrt(3),angle:Math.PI/6})
+    ? editor.addConic(isocircle(center.at,radius,isoPlane.value,isoReduced.value))
     : editor.drawCircle(center,radius,labelMode.value,through)
   if (id) lastCompassOpening.value = radius
   return id
 }
+function isoSource(at:Coordinates, pathId?:string|null){
+  function read(id:string){
+    const entity=editor.project.scene.entities[id]
+    if(entity?.type!=='circle'||entity.visible===false)return null
+    const center=pointPosition(entity.center),radius=getCircleRadius(editor.project,entity)
+    return center&&radius?{id,center,radius}:null
+  }
+  const direct=pathId&&read(pathId)
+  if(direct)return direct
+  return editor.circles.map(([id])=>read(id)).filter(item=>item&&Math.abs(polyDistance(item.center,at)-item.radius)<10*unitPerPixel.value)
+    .sort((a,b)=>Math.abs(polyDistance(a!.center,at)-a!.radius)-Math.abs(polyDistance(b!.center,at)-b!.radius))[0]??null
+}
+function convertIsocircle(at:Coordinates,pathId?:string|null){
+  const source=isoSource(at,pathId)
+  if(!source){toolMessage.value='Haz clic en el contorno de una circunferencia.';return}
+  const id=editor.addConic(isocircle(source.center,source.radius,isoPlane.value,isoReduced.value),isoReplace.value?source.id:undefined)
+  if(id){editor.setSelection(id);editor.setTool('select')}
+  else toolMessage.value='La circunferencia está protegida o tiene construcciones dependientes. Desactiva Reemplazar para crear una copia.'
+}
+const isoPreview=computed(()=>{
+  const id=isoHover.value
+  if(!id||editor.tool!=='isocircle')return ''
+  const source=isoSource(rawPointer.value,id)
+  return source?ellipsePath(isocircle(source.center,source.radius,isoPlane.value,isoReduced.value)):''
+})
 watch(() => editor.tool, cancelIntersection)
 function cancelIntersection() {
   intersectionInput.value = null
@@ -1530,6 +1606,7 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     return
   }
   const pathId = target.closest?.('[data-path-id]')?.getAttribute('data-path-id')
+  if(editor.tool==='isocircle'){convertIsocircle(raw,pathId);return}
   if (editor.tool === 'label') {
     labelDraft.value=drawingTarget(raw,event).world
     if(labelText.value.trim()) submitInlineLabel()
@@ -1646,6 +1723,7 @@ function onPointerDown(event: PointerEvent, confirmedTap = false) {
     placeDirectedStroke(raw, world, existing?.[0], editor.tool)
     return
   }
+  if(editor.tool==='polyline'){polyDraft.addPoint(world,event.shiftKey,9*unitPerPixel.value);return}
   if(editor.tool==='polygon'){pointer.value=world;placePolygon(world,raw);return}
   if (editor.tool === 'closed-curve') {
     const points = closedDraft.value
@@ -1741,6 +1819,8 @@ function onPointerMove(event: PointerEvent) {
   if(event.altKey) activeSnap.value=null
   pointer.value = panStart.value || ['select','pan','intersect','measurement-hud'].includes(editor.tool)
     ? world : drawingTarget(world, event, true).world
+  if(editor.tool==='polyline')polyDraft.track(pointer.value,event.shiftKey)
+  if(editor.tool==='isocircle')isoHover.value=isoSource(world)?.id??null
   if(exactLinearEnd.value&&!event.altKey)pointer.value=sizedEndpoint(exactLinearEnd.value,pointer.value)
   if(activeSnap.value && Math.hypot(activeSnap.value.at[0]-pointer.value[0],activeSnap.value.at[1]-pointer.value[1])>1e-8) activeSnap.value=null
   if (editor.tool === 'arc') trackArc(pointer.value)
@@ -1869,6 +1949,7 @@ function centerSolutionView() {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if(event.key==='Shift'&&editor.tool==='polyline')polyDraft.shift.value=true
   if (event.key === 'Escape') clearGuides()
   const target = event.target
   const isEditingText =
@@ -1899,13 +1980,25 @@ function onKeydown(event: KeyboardEvent) {
     settings.keyboard.value === 'on' && (creating.value || layout.value.mode !== 'solution')) {
     const key = event.key.toLowerCase()
     const tool = toolKeys.get(key)
-    if (key === snapShortcut || (tool && (dihedral.value ? tool!=='polygon'&&tool!=='angle-segment' : (tool !== 'd-point' && tool !== 'd-plane')))) {
+    if (key === snapShortcut || (tool && (dihedral.value ? !['polygon','polyline','isocircle','angle-segment'].includes(tool) : (tool !== 'd-point' && tool !== 'd-plane')))) {
       event.preventDefault()
       if (!event.repeat) {
         if (key === snapShortcut) editor.toggleSnap()
         else if (tool) chooseTool(tool)
       }
       return
+    }
+  }
+  if(!isEditingText&&editor.tool==='polyline'&&polyActive.value){
+    if(event.key==='Enter'){
+      event.preventDefault()
+      if(event.shiftKey)polyDraft.finish(true)
+      else if(polyLength.value!==''||polyDegrees.value!=='')polyDraft.addPoint(polyDraft.cursor.value??polyShape.value.vertices.at(-1)!)
+      else polyDraft.finish(false)
+      return
+    }
+    if(event.key==='Backspace'||((event.ctrlKey||event.metaKey)&&!event.shiftKey&&event.key.toLowerCase()==='z')){
+      event.preventDefault();polyDraft.undo();return
     }
   }
   if(!isEditingText&&event.key==='Enter'&&editor.tool==='polygon'&&polygonMode.value==='free'){
@@ -1972,6 +2065,8 @@ function commitShape(id:string,entity:Entity){
 function startShape(event:PointerEvent,grip:CurveGrip){
   const id=editor.selectedId
   if(!id||event.button!==0)return
+  activeGrip.value=grip.id
+  if(editableSpline.value&&/^(vertex|tangent)-/.test(grip.id))nurbsVertex.value=Number(grip.id.split('-')[1])
   shapeDrag.value={id,pointer:event.pointerId,key:grip.id,draft:null}
   canvas.value?.setPointerCapture?.(event.pointerId)
 }
@@ -2027,13 +2122,18 @@ const arcPaths = computed(() => Object.entries(previewEntities.value).flatMap(([
 }))
 const curvePaths = computed(() => Object.entries(previewEntities.value).flatMap(([id, entity]) => {
   if (entity.visible === false) return []
-  if (entity.type === 'polygon') return [{id,style:entity.style,path:polygonPath(polygonVertices(entity.polygon)),closed:true}]
-  if (entity.type === 'closed-curve') return [{ id, style: entity.style, path: closedCurvePath(entity.vertices,entity.handles), closed: true }]
+  if(entity.type==='polyline'){
+    const {path,widths,bare}=polylineGeometry(entity.polyline)
+    const closed=entity.polyline.closed
+    return [{id,path,widths,bare,style:closed?entity.style:{...entity.style,fill:false},closed}]
+  }
+  if (entity.type === 'polygon') return [{id,style:entity.style,widths:[],bare:'',path:polygonPath(polygonVertices(entity.polygon)),closed:true}]
+  if (entity.type === 'closed-curve') return [{ id, style: entity.style, widths:[],bare:'',path: closedCurvePath(entity.vertices,entity.handles,entity.weights), closed: true }]
   if (entity.type === 'conic') {
     const closed = entity.curve.kind === 'ellipse'
-    return [{ id, style: entity.style && !closed ? { ...entity.style, fill: false } : entity.style, path: conicPath(sampleConic(entity.curve), closed), closed }]
+    return [{ id, widths:[],bare:'',style: entity.style && !closed ? { ...entity.style, fill: false } : entity.style, path: entity.curve.kind==='ellipse'?ellipsePath(entity.curve):conicPath(sampleConic(entity.curve),false), closed }]
   }
-  if (entity.type === 'spiral') return [{ id, style: entity.style && { ...entity.style, fill: false }, path: conicPath([sampleSpiral(entity.curve)], false), closed: false }]
+  if (entity.type === 'spiral') return [{ id, widths:[],bare:'',style: entity.style && { ...entity.style, fill: false }, path: conicPath([sampleSpiral(entity.curve)], false), closed: false }]
   return []
 }))
 const markedPoints = computed(() => new Set(visibleSegments.value.flatMap(([, segment]) => [
@@ -2048,15 +2148,20 @@ const dimensions = computed(() => new Map(visibleLinear.value.flatMap(([id, enti
 const letteredPoints = computed(() => new Set([...dimensions.value.values()].flatMap(annotation => annotation.managedIds)))
 const orderedStrokes = computed(() => {
   const scene = previewEntities.value
+  function looseWidths(id:string) {
+    const part=loosePart({...editor.project,scene:{entities:scene}},id)
+    return part&&(part.edge.startWidth||part.edge.endWidth)
+      ? polylineGeometry({vertices:[part.a,part.b],edges:[part.edge],closed:false}).widths : []
+  }
   const curves = [
-    ...arcPaths.value.map(item=>({ ...item, arc:true, closed:false, style:item.style && { ...item.style,fill:false } })),
+    ...arcPaths.value.map(item=>({ ...item, widths:looseWidths(item.id),bare:'',arc:true, closed:false, style:item.style && { ...item.style,fill:false } })),
     ...curvePaths.value.map(item=>({ ...item, arc:false })),
   ].map(item=>({ ...item,kind:'path' as const }))
   const circles = visibleCircles.value.map(([id,item]) => ({
     id, kind:'circle' as const, style:item.style, center:circleCenter(item), radius:circleRadius(item),
   }))
   const lines = visibleLinear.value.map(([id,item]) => ({
-    id, kind:'line' as const, style:item.style, type:item.type, ends:linearEndpoints(item), dimension:dimensions.value.get(id),
+    id, kind:'line' as const, style:item.style, type:item.type, ends:linearEndpoints(item), dimension:dimensions.value.get(id),widths:item.style?.widthProfile?looseWidths(id):[],
   }))
   const constructions = Object.entries(scene).flatMap(([id,item]) =>
     item.type==='technical'&&item.visible!==false ? [{id,kind:'technical' as const}] : [])
@@ -2459,7 +2564,6 @@ onUnmounted(() => {
           <label v-if="isometricGrid" title="Limita segmentos, rectas y semirrectas a los ejes isométricos. Alt permite un trazo libre.">
             <input v-model="lockIsometric" type="checkbox" /> Direcciones isométricas
           </label>
-          <DrawingViewTools :tool="editor.tool" :snap="editor.snapToGrid" @tool="chooseTool" @snap="editor.toggleSnap" />
           <label v-if="!dihedral"><input type="checkbox" v-model="objectReferences" true-value="on" false-value="off" /> Referencia a objetos</label>
           <label v-if="!dihedral"><input type="checkbox" v-model="smartGuides" true-value="on" false-value="off" /> Guías inteligentes</label>
           <label v-if="!dihedral" title="Mantén el puntero sobre un punto notable para capturarlo sin hacer clic">Rastreo de objetos
@@ -2474,8 +2578,7 @@ onUnmounted(() => {
           </template>
           <button type="button" class="studio-button" :aria-pressed="minimap" @click="minimap = !minimap">Minimapa</button>
           <button type="button" class="studio-button" :aria-pressed="magnifier" @click="magnifier = !magnifier">Lupa</button>
-          <button type="button" class="studio-button" :aria-pressed="protractor && editor.tool === 'measure'"
-            @click="chooseTool('measure'); protractor = true">Transportador</button>
+          <DrawingViewTools :tool="editor.tool" :protractor="protractor" @protractor="chooseTool('measure'); protractor=true" :snap="editor.snapToGrid" @tool="chooseTool" @snap="editor.toggleSnap" />
         </CanvasOptions>
         <div class="drawing-body">
 
@@ -2515,21 +2618,31 @@ onUnmounted(() => {
                       <TechnicalGeometry v-if="item.kind === 'technical'" :only="item.id" :entities="previewEntities"
                         :scale="unitPerPixel" :selected="editor.selectedId" interactive />
                       <path v-else-if="item.kind === 'path'" :d="item.path" :data-path-id="item.id" :style="strokePaint(item.style,hatchIdFor(hatchPrefix,item.id))"
+                        :stroke-opacity="item.widths.length?0:undefined" :pointer-events="item.widths.length?'stroke':undefined"
                         :class="[item.arc ? 'entity-arc' : 'entity-conic', { selected: editor.selectedId === item.id, 'fillable-shape': item.closed }]" fill-rule="evenodd" />
                       <circle v-else-if="item.kind === 'circle'" :cx="item.center?.[0]" :cy="item.center?.[1]" :r="item.radius ?? 0"
                         :data-path-id="item.id" :class="['entity-circle', 'fillable-shape', { selected: editor.selectedId === item.id }]" :style="strokePaint(item.style,hatchIdFor(hatchPrefix,item.id))" />
                       <template v-else-if="item.ends">
                         <line :x1="item.ends[0][0]" :y1="item.ends[0][1]" :x2="item.ends[1][0]" :y2="item.ends[1][1]"
-                          :class="[`entity-${item.type}`,{selected:editor.selectedId===item.id}]" :style="strokePaint(item.style)" />
+                          :class="[`entity-${item.type}`,{selected:editor.selectedId===item.id}]" :style="strokePaint(item.style)" :stroke-opacity="item.widths.length?0:undefined" />
                         <SegmentDimension v-if="item.dimension?.displayed" :ends="item.dimension.ends" :marks="item.dimension.marks"
                           :scale="unitPerPixel" :color="item.dimension.color" :labels="item.dimension.labels" />
                       </template>
+                      <path v-if="item.kind==='path'&&item.bare&&item.widths.length" :d="item.bare"
+                        :class="['entity-conic',{selected:editor.selectedId===item.id}]" :style="{...strokePaint(item.style),fill:'none'}" pointer-events="none" />
+                      <path v-for="(width,i) in ('widths' in item ? item.widths : [])" :key="i" :d="width"
+                        :fill="previewEntities[item.id].style?.color ?? ('var(--line-tone-'+(previewEntities[item.id].style?.tone??previewEntities[item.id].role)+')')"
+                        :opacity="previewEntities[item.id].style?.opacity" :data-path-id="item.id" pointer-events="fill" />
                     </template>
+                    <path v-if="isoPreview" :d="isoPreview" class="arc-preview" pointer-events="none" />
+                    <path v-if="polyPreview" :d="polyPreview" class="arc-preview" :style="{...previewPaint,fill:'none'}" pointer-events="none" />
+                    <circle v-for="([x,y],i) in polyShape.vertices" :key="'poly-vertex-'+i" :cx="x" :cy="y" :r="(i===0?5:3)*unitPerPixel" class="draft-vertex" pointer-events="none" />
+                    <circle v-if="polyMiddle" :cx="polyMiddle[0]" :cy="polyMiddle[1]" :r="3*unitPerPixel" class="draft-vertex" pointer-events="none" />
                     <path v-if="conicPreview" :d="conicPreview" class="arc-preview" pointer-events="none" />
                     <circle v-if="editor.tool==='conic' && sizingEllipse" :cx="conic.x" :cy="conic.y" :r="5*unitPerPixel" class="draft-vertex" pointer-events="none" />
                     <path v-if="pendingPolygon" :d="pendingPolygon" class="arc-preview" :style="{...previewPaint,fill:'none'}" pointer-events="none" />
                     <circle v-for="([x,y],i) in polygonDraft" :key="`polygon-vertex-${i}`" :cx="x" :cy="y" :r="(i===0?5:3)*unitPerPixel" class="draft-vertex" />
-                    <path v-if="closedDraft.length > 1" :d="closedDraft.length > 2 ? closedCurvePath(closedDraft) : `M${closedDraft[0]}L${closedDraft[1]}`" class="arc-preview" />
+                    <path v-if="closedDraft.length > 1" :d="closedDraft.length > 2 ? closedCurvePath(closedDraft,undefined,closedDraft.map(()=>1)) : `M${closedDraft[0]}L${closedDraft[1]}`" class="arc-preview" />
                     <circle v-for="([x, y], i) in closedDraft" :key="i" :cx="x" :cy="y" :r="(i === 0 ? 5 : 3) * unitPerPixel" class="draft-vertex" />
                     <circle v-if="arcRadiusPreview>0" class="arc-radius-guide" :cx="arcDraft[0].at[0]" :cy="arcDraft[0].at[1]" :r="arcRadiusPreview" />
                     <circle v-if="arcDraft[0]" class="draft-vertex" :cx="arcDraft[0].at[0]" :cy="arcDraft[0].at[1]" :r="3*unitPerPixel" />
@@ -2692,9 +2805,7 @@ onUnmounted(() => {
                 Usa las flechas para mover el cursor un milímetro y Mayús con las flechas para moverlo diez. Pulsa Intro para dibujar.
               </span>
 
-              <DrawingToolbox :active="editor.tool" :spatial="dihedral" @choose="chooseTool">
-                <template #modifiers><LabelModeSelector v-if="usesLabelMode" v-model="labelMode" label="Etiquetado rápido de la herramienta" /></template>
-              </DrawingToolbox>
+              <DrawingToolbox :active="editor.tool" :spatial="dihedral" @choose="chooseTool" />
               <form v-if="labelDraft && editor.tool==='label'" class="canvas-label-editor coordinate-form"
                 :style="{left:`${Math.min(72,Math.max(3,(labelDraft[0]-visibleBounds.minX)/(visibleBounds.maxX-visibleBounds.minX)*100))}%`,
                   top:`${Math.min(90,Math.max(3,(visibleBounds.maxY-labelDraft[1])/(visibleBounds.maxY-visibleBounds.minY)*100))}%`}"
@@ -2753,7 +2864,15 @@ onUnmounted(() => {
                 :map="minimap" :lens="magnifier" :profile="showProfile" @center="center = $event" />
             </div>
             <section class="canvas-modifiers" aria-label="Modificadores del dibujo">
+              <LineStyleControls v-if="showLinePaint" :fill-tool="editor.tool==='fill'" :style="activeLinePaint.style" :role="activeLinePaint.role === 'data' ? 'solution' : activeLinePaint.role"
+                :target="styleSelection ? 'Trazo seleccionado' : 'Nuevos trazos'" :fillable="styleSelection ? fillable(styleSelection.entity) : ['circle','isocircle','closed-curve','polygon','polyline'].includes(editor.tool) || (editor.tool==='conic' && conic.kind==='ellipse')"
+                @apply="applyLinePaint" />
               <LabelModeSelector v-if="usesLabelMode" v-model="labelMode" />
+              <SegmentProperties v-if="segmentTool||['parallel-segment','perpendicular-segment'].includes(editor.tool)"
+                :marks="segmentMarks" :locked="false" @apply="(end,mark)=>{
+                  if(end!=='to') segmentMarks.from=mark
+                  if(end!=='from') segmentMarks.to=mark
+                }" />
               <div v-if="editor.tool==='measure'" class="coordinate-form" aria-label="Ajustes de medición">
                 <label v-if="protractor">Radio del transportador (mm) <input v-model.number="protractorRadius" type="number" min=".1" step="any" @change="setMeasurement" /></label>
                 <label v-else>Longitud de la regla (mm) <input v-model.number="measureLength" type="number" min=".1" step="any" @change="setMeasurement" /></label>
@@ -2762,18 +2881,6 @@ onUnmounted(() => {
                 <ModifierAction icon="mark" label="Marcar extremo" :disabled="!measureStart" @click="markMeasurement" />
                 <ModifierAction icon="reset" label="Nueva medición" :disabled="!measureStart" @click="measureStart=null; measureEnd=null" />
               </div>
-              <LineStyleControls v-if="!dihedral" :style="activeLinePaint.style" :role="activeLinePaint.role === 'data' ? 'solution' : activeLinePaint.role"
-                :target="styleSelection ? 'Trazo seleccionado' : 'Nuevos trazos'" :fillable="styleSelection ? fillable(styleSelection.entity) : ['circle','closed-curve','polygon'].includes(editor.tool)"
-                @apply="applyLinePaint" />
-              <div v-if="!['select','move','pan','erase','measure','conic'].includes(editor.tool)"
-                class="coordinate-form" aria-label="Ajuste de precisión de la herramienta">
-                <label><input type="checkbox" :checked="editor.snapToGrid" @change="editor.toggleSnap()" /> Ajustar a cuadrícula</label>
-              </div>
-              <SegmentProperties v-if="segmentTool||['parallel-segment','perpendicular-segment'].includes(editor.tool)"
-                :marks="segmentMarks" :locked="false" @apply="(end,mark)=>{
-                  if(end!=='to') segmentMarks.from=mark
-                  if(end!=='from') segmentMarks.to=mark
-                }" />
               <div v-if="['segment','parallel-segment','perpendicular-segment','line','ray','erase','fill'].includes(editor.tool)"
                 class="coordinate-form" aria-label="Configuración de la herramienta">
                 <label v-if="segmentTool||['parallel-segment','perpendicular-segment'].includes(editor.tool)">Longitud fija (mm, 0 libre)
@@ -2794,7 +2901,7 @@ onUnmounted(() => {
                 </template>
               </div>
               <div v-if="editor.tool==='circle'||editor.tool==='arc'" class="coordinate-form" aria-label="Modificadores de la herramienta">
-                <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio <input v-model.number="radiusOverride" :disabled="compassOpening > 0" type="number" min="0" step="any" /></label>
+                <label title="Radio fijo en milímetros. 0 usa los puntos.">Radio (mm) <input v-model.number="radiusOverride" :disabled="compassOpening > 0" type="number" min="0" step="any" /></label>
                 <button v-if="compassOpening > 0" type="button" class="studio-button" @click="compassOpening=0">Liberar abertura de {{ guideLength(compassOpening) }}</button>
                 <button v-else type="button" class="studio-button" :disabled="!availableCompassOpening"
                   @click="compassOpening=availableCompassOpening">Fijar abertura del compás</button>
@@ -2813,6 +2920,37 @@ onUnmounted(() => {
                     </template>
                   </output>
                 </template>
+              </div>
+              <div v-if="editor.tool==='isocircle' || (editor.tool==='circle'&&isometricGrid&&isoCircle)" class="coordinate-form" aria-label="Proyección del isocírculo">
+                <label>Plano isométrico <select v-model="isoPlane"><option value="xy">XY · Planta</option><option value="xz">XZ · Alzado</option><option value="yz">YZ · Perfil</option></select></label>
+                <label><input v-model="isoReduced" type="checkbox" /> Aplicar reducción isométrica</label>
+                <label v-if="editor.tool==='isocircle'"><input v-model="isoReplace" type="checkbox" /> Reemplazar circunferencia</label>
+              </div>
+              <form v-if="editor.tool==='polyline'" class="coordinate-form" aria-label="Trazado de polilínea"
+                @submit.prevent="polyActive && polyDraft.addPoint(polyDraft.cursor.value ?? polyShape.vertices.at(-1)!)">
+                <label>Tramo <select v-model="polyMode" @change="polyMiddle=null"><option value="line">Línea</option><option value="tangent">Arco tangente</option><option value="three-point">Arco de 3 puntos</option></select></label>
+                <label>Mayús <select v-model="polyLock"><option value="ortho">Ortogonal (90°)</option><option value="polar">Polar (45°)</option><option value="relative">Paralelo o perpendicular al tramo anterior</option></select></label>
+                <label>Distancia entre vértices (mm) <input v-model.number="polyLength" type="number" min=".001" step="any" :disabled="!polyActive" /></label>
+                <label>Ángulo relativo (°) <input v-model.number="polyDegrees" type="number" step="any" :disabled="!polyActive" /></label>
+                <ModifierAction submit icon="apply" label="Confirmar tramo" :disabled="!polyActive || (polyLength===''&&polyDegrees==='')" />
+                <ModifierAction icon="reset" label="Deshacer último vértice" :disabled="!polyActive" @click="polyDraft.undo()" />
+                <button class="studio-button" type="button" :disabled="polyShape.vertices.length<2" @click="polyDraft.finish(false)">Terminar abierta</button>
+                <button class="studio-button" type="button" :disabled="polyShape.vertices.length<3" @click="polyDraft.finish(true)">Cerrar polilínea</button>
+              </form>
+              <PolylineProperties v-if="editor.tool==='select'&&selectedEntity?.type==='polyline'&&editor.selectedId&&editor.canDeleteEntity(editor.selectedId)"
+                :key="editor.selectedId" :id="editor.selectedId" :entity="selectedEntity" v-model:grip="activeGrip" />
+              <div v-if="editor.tool==='select'&&editor.selectedId&&(selectedEntity?.type==='segment'||selectedEntity?.type==='arc')&&editor.canDeleteEntity(editor.selectedId)" class="coordinate-form">
+                <button class="studio-button" type="button" @click="joinSelectedPolyline">Unir como polilínea</button>
+                <p v-if="toolMessage" role="status">{{ toolMessage }}</p>
+              </div>
+              <div v-if="editor.tool==='select'&&editableSpline" class="coordinate-form" aria-label="Propiedades NURBS">
+                <template v-if="editableSpline.weights">
+                  <span>NURBS cúbica · nudos por longitud de cuerda</span>
+                  <label>Vértice <select v-model.number="nurbsVertex"><option v-for="(_,i) in editableSpline.vertices" :key="i" :value="i">{{ i+1 }}</option></select></label>
+                  <label>Peso <input type="number" min=".05" max="20" step="any" :value="editableSpline.weights[nurbsVertex] ?? 1" @change="updateNurbs" /></label>
+                  <button class="studio-button" type="button" @click="updateNurbs()">Restablecer tangente</button>
+                </template>
+                <button v-else class="studio-button" type="button" @click="updateNurbs()">Convertir a NURBS</button>
               </div>
               <ObjectModifiers v-if="editor.tool==='select'||editor.tool==='move'" @erase="eraseDrawingEntity" @move="editor.setTool('move')" />
               <div v-if="editor.tool==='polygon'" class="coordinate-form" aria-label="Modificadores del polígono">
@@ -2834,14 +2972,14 @@ onUnmounted(() => {
               </div>
               <form v-if="editor.tool==='move'" class="coordinate-form" aria-label="Modificadores de movimiento" @submit.prevent="transformSelection">
                 <label>Operación <select v-model="moveRotate"><option :value="false">Desplazar</option><option :value="true">Rotar</option></select></label>
-                <label>Eje <select v-model="moveAxis"><option value="free">Libre al arrastrar</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+                <label>Eje <select v-model="moveAxis"><option v-for="axis in moveAxes" :key="axis" :value="axis">{{ axis==='free' ? 'Libre al arrastrar' : axis.toUpperCase() }}</option></select></label>
                 <label>{{ moveRotate ? 'Giro desde el origen (°)' : 'Distancia (mm)' }}
                   <input v-model.number="moveValue" type="number" step="any" required />
                 </label>
                 <ModifierAction submit icon="apply" label="Aplicar movimiento" :disabled="moveAxis==='free'||!editor.selectedId||(!dihedral&&(moveRotate?moveAxis!=='z':moveAxis==='z'))" />
               </form>
               <form v-if="editor.tool === 'conic'" class="coordinate-form conic-controls" aria-label="Parámetros de la cónica" @submit.prevent="submitConic()">
-                <label>Curva <select v-model="conic.kind"><option value="ellipse">Elipse</option><option value="parabola">Parábola</option><option value="hyperbola">Hipérbola</option></select></label>
+                <label>Tipo <select v-model="conic.kind"><option value="ellipse">Elipse</option><option value="parabola">Parábola</option><option value="hyperbola">Hipérbola</option></select></label>
                 <label>X <input v-model.number="conic.x" type="number" step="any" required /></label>
                 <label>Y <input v-model.number="conic.y" type="number" step="any" required /></label>
                 <label>Giro (°) <input v-model.number="conic.rotation" type="number" step="any" required /></label>
@@ -2870,6 +3008,9 @@ onUnmounted(() => {
                 <label>Y (mm) <input v-model.number="coordinates2d[1]" type="number" step="any" required /></label>
                 <button type="submit">{{ selectedPointCanMove ? 'Actualizar coordenadas' : 'Crear punto por coordenadas' }}</button>
               </form>
+              <button v-if="editor.tool === 'closed-curve'" class="studio-button" type="button" :disabled="!enclosesArea(closedDraft)" @click="finishClosedCurve">Cerrar curva</button>
+              <button v-else-if="(editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment') && directionOrigin"
+                class="studio-button" type="button" :disabled="!directionPreview || Math.abs(directionPreview.length) < unitPerPixel" @click="finishDirectedStroke(editor.tool)">Terminar segmento</button>
             </section>
             <div class="canvas-footer">
               <div class="tool-instruction">
@@ -2877,6 +3018,8 @@ onUnmounted(() => {
                 <span v-if="editor.tool === 'erase'">{{ toolMessage || 'Haz clic sobre el elemento que quieras borrar.' }}</span>
                 <span v-else-if="editor.tool === 'move'">{{ toolMessage || 'Arrastra un elemento o un punto editable.' }}</span>
                 <span v-else-if="editor.tool === 'label'">{{ toolMessage || 'Escribe la etiqueta y haz clic donde quieras colocarla.' }}</span>
+                <span v-else-if="editor.tool==='isocircle'">{{ toolMessage || 'Selecciona el contorno de una circunferencia para proyectarla.' }}</span>
+                <span v-else-if="editor.tool==='polyline'">{{ toolMessage || (!polyActive ? 'Marca el primer vértice.' : polyMode==='three-point'&&!polyMiddle ? 'Marca un punto intermedio del arco.' : 'Marca el siguiente vértice. Intro termina y Mayús + Intro cierra.') }}</span>
                 <span v-else-if="editor.tool==='polygon'">{{ toolMessage || (polygonMode==='free'
                   ? 'Marca los vértices en orden. Pulsa Intro o vuelve al primero para cerrar.'
                   : polygonMode==='regular' ? (polygonDraft.length ? 'Mueve el cursor para ajustar el radio y haz clic para fijar un vértice.' : 'Haz clic para marcar el centro.')
@@ -2944,10 +3087,7 @@ onUnmounted(() => {
                 <span v-else-if="editor.tool === 'point'">{{ t('app.point') }}</span>
                 <span v-else>{{ t('app.pan') }}</span>
               </div>
-              <button v-if="editor.tool === 'closed-curve'" class="studio-button" type="button" :disabled="!enclosesArea(closedDraft)" @click="finishClosedCurve">Cerrar curva</button>
-              <button v-else-if="(editor.tool === 'parallel-segment' || editor.tool === 'perpendicular-segment') && directionOrigin"
-                class="studio-button" type="button" :disabled="!directionPreview || Math.abs(directionPreview.length) < unitPerPixel" @click="finishDirectedStroke(editor.tool)">Terminar segmento</button>
-              <span v-else class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</span>
+              <span class="canvas-unit">{{ t('app.zoom') }} · {{ Math.round(zoom * 100) }}%</span>
             </div>
             <p v-if="drawingCurve" class="curve-key-help">
               <kbd>Ctrl</kbd> posición fina · <kbd>Mayús</kbd> ángulos de 15° · <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> ángulos de 1°

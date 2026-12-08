@@ -1,3 +1,4 @@
+import { samplePolyline } from './polyline'
 import { getExerciseSolutionState, type Exercise } from './exercise'
 import { getCircleRadius, type Coordinates, type Entity, type Project } from './project'
 import { circularArc } from './geometry'
@@ -43,8 +44,9 @@ function criterion(entity: Entity, project: Project): Criterion | null {
         }),
       } : null
     }
+    case 'polyline': return { type: entity.type, points: samplePolyline(entity.polyline), closed: entity.polyline.closed }
     case 'polygon': return { type: entity.type, points: polygonVertices(entity.polygon), closed: true }
-    case 'closed-curve': return { type: entity.type, points: sampleClosedCurve(entity.vertices,entity.handles), closed: true }
+    case 'closed-curve': return { type: entity.type, points: sampleClosedCurve(entity.vertices,entity.handles,entity.weights), closed: true }
     case 'conic': return { type: entity.type, points: sampleConic(entity.curve).flat(), closed: entity.curve.kind === 'ellipse' }
     case 'spiral': return { type: entity.type, points: sampleSpiral(entity.curve) }
     case 'd-plane': {

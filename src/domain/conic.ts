@@ -32,3 +32,25 @@ export function sampleConic(curve: Conic): Coordinates[][] {
 export function conicPath(branches: Coordinates[][], close: boolean) {
   return branches.map((branch) => branch.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(5)} ${y.toFixed(5)}`).join('') + (close ? 'Z' : '')).join('')
 }
+
+export const isoPlanes = { xy: 0, xz: Math.PI/3, yz: -Math.PI/3 } as const
+export type IsoPlane = keyof typeof isoPlanes
+
+export function isocircle(origin:Coordinates,radius:number,plane:IsoPlane,reduced=false):Extract<Conic,{kind:'ellipse'}> {
+  // At unit axonometric axis scale the principal stretch factors are √(3/2) and √(1/2).
+  // Applying the orthogonal projection factor √(2/3) gives 1 and 1/√3.
+  const a=radius*(reduced ? 1 : Math.sqrt(3/2))
+  return {kind:'ellipse',origin:[...origin],a,b:a/Math.sqrt(3),angle:isoPlanes[plane]}
+}
+
+export function ellipsePath(curve:Extract<Conic,{kind:'ellipse'}>,map:(point:Coordinates)=>Coordinates=point=>point,flip=false) {
+  const {origin,a,b}=curve, angle=curve.angle??0
+  const delta=[a*Math.cos(angle),a*Math.sin(angle)]
+  const center=map(origin)
+  const start=map([origin[0]+delta[0],origin[1]+delta[1]])
+  const end=map([origin[0]-delta[0],origin[1]-delta[1]])
+  const radius=Math.hypot(start[0]-center[0],start[1]-center[1])
+  const rotation=Math.atan2(start[1]-center[1],start[0]-center[0])*180/Math.PI
+  const params=[radius,b*radius/a,rotation,0,Number(!flip)].join(' ')
+  return 'M'+start.join(' ')+'A'+params+' '+end.join(' ')+'A'+params+' '+start.join(' ')+'Z'
+}

@@ -1,3 +1,4 @@
+import { edgeAt } from './polyline'
 import { circularArc, intersectCircles } from './geometry'
 import { getCircleRadius, type Coordinates, type Project } from './project'
 import { polygonVertices } from './polygon'
@@ -85,6 +86,14 @@ export function objectSnap(project:Project, cursor:Coordinates, tolerance:number
       if(!a||!b) continue
       addLine({a,b,minimum:entity.type==='line'?-Infinity:0,maximum:entity.type==='segment'?1:Infinity})
       if(entity.type==='segment') offer('midpoint',[(a[0]+b[0])/2,(a[1]+b[1])/2])
+    } else if (entity.type==='polyline') {
+      const {vertices,edges}=entity.polyline
+      vertices.forEach(at=>offer('endpoint',at))
+      edges.forEach(({bulge},i)=>{
+        const a=vertices[i],b=vertices[(i+1)%vertices.length]
+        offer('midpoint',edgeAt(a,b,bulge,.5))
+        if(!bulge)addLine({a,b,minimum:0,maximum:1})
+      })
     } else if (entity.type==='polygon') {
       const vertices=polygonVertices(entity.polygon)
       vertices.forEach((a,i)=>{

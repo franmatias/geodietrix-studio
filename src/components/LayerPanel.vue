@@ -36,7 +36,7 @@ function updateLayer(name:string, action:'lock'|'unlock'|'front'|'back') {
 const roleNames: Record<Role, string> = { data: 'Datos', aux: 'Auxiliares', solution: 'Solución', result: 'Resultado' }
 const entityNames: Record<Entity['type'], string> = {
   point: 'Punto', segment: 'Segmento', line: 'Recta', ray: 'Semirrecta', circle: 'Circunferencia', arc: 'Arco', 'd-point': 'Punto diédrico',
-  'd-plane': 'Plano', conic: 'Cónica', spiral: 'Espiral', 'closed-curve': 'Curva cerrada', polygon:'Polígono plano', label: 'Etiqueta', technical:'Construcción',
+  'd-plane': 'Plano', conic: 'Cónica', spiral: 'Espiral', 'closed-curve': 'Curva cerrada', polygon:'Polígono plano', polyline:'Polilínea', label: 'Etiqueta', technical:'Construcción',
 }
 const groups = computed(() => {
   const grouped = new Map<string, [string, Entity, string][]>()

@@ -10,6 +10,7 @@ export const LineStyleSchema = z.object({
   color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   fillColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   hatch: z.object({ angle: z.number(), spacing: z.number().min(.5).max(100) }).optional(),
+  widthProfile: z.object({startWidth:z.number().min(0).max(100),endWidth:z.number().min(0).max(100)}).optional(),
   widthMm: z.number().min(0.1).max(2).optional(),
 }).passthrough()
 

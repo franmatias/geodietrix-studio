@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { linePresets, paintDefaults, strokePaint, styleWidth, toneColor, type DrawingRole, type LineStyle } from '../domain/line-style'
 
-const props = defineProps<{ style?: LineStyle; role: DrawingRole; target: string; fillable: boolean }>()
+const props = defineProps<{ style?: LineStyle; role: DrawingRole; target: string; fillable: boolean; fillTool?: boolean }>()
 const emit = defineEmits<{ apply: [style: LineStyle | undefined, role: DrawingRole] }>()
 const effectiveColor = computed(() => props.style?.color ?? toneColor[props.style?.tone ?? props.role])
 const samples = [
@@ -22,7 +22,7 @@ function matches(preset: (typeof linePresets)[number]) {
 <template>
   <div class="line-style-controls" role="group" aria-label="Estilos de línea">
     <div class="line-style-main">
-      <strong>{{ target }}</strong>
+      <strong>{{ fillTool ? 'Relleno' : target }}</strong>
       <div class="line-presets" role="group" aria-label="Estilos rápidos">
         <button v-for="preset in linePresets" :key="preset.id" type="button" class="studio-button"
           :aria-pressed="matches(preset)" @click="choosePreset(preset)">
@@ -30,17 +30,17 @@ function matches(preset: (typeof linePresets)[number]) {
           {{ preset.label }}
         </button>
       </div>
-      <label class="quick-style-input">Color <input type="color" aria-label="Color de línea" :value="effectiveColor" @change="patch({ color: ($event.target as HTMLInputElement).value })" /></label>
-      <label class="quick-style-input">Grosor (mm)
+      <label class="quick-style-input">Color <input type="color" :aria-label="fillTool ? 'Color de relleno' : 'Color de línea'" :value="effectiveColor" @change="patch({ color: ($event.target as HTMLInputElement).value })" /></label>
+      <label v-if="!fillTool" class="quick-style-input">Grosor (mm)
         <input type="number" aria-label="Grosor de línea" min="0.1" max="2" step="0.05" :value="styleWidth(style)"
           @change="(event) => { const field = event.target as HTMLInputElement; if (field.value && field.checkValidity()) patch({ widthMm: field.valueAsNumber }); else field.value = String(styleWidth(style)) }" />
       </label>
-      <label class="quick-style-input">Tipo
+      <label v-if="!fillTool" class="quick-style-input">Tipo
         <select aria-label="Tipo de línea" :value="style?.dash ?? 'solid'" @change="patch({ dash: ($event.target as HTMLSelectElement).value as LineStyle['dash'] })">
           <option v-for="sample in samples" :key="sample.dash" :value="sample.dash">{{ sample.label }}</option>
         </select>
       </label>
-      <label class="quick-style-input">Opacidad
+      <label v-if="!fillTool" class="quick-style-input">Opacidad
         <input type="range" min="0.1" max="1" step="0.05" aria-label="Opacidad de línea" :value="style?.opacity ?? 1"
           @change="patch({ opacity: ($event.target as HTMLInputElement).valueAsNumber })" />
       </label>

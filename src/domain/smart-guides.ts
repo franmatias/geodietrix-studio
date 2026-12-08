@@ -18,7 +18,7 @@ const onAxes = (axis: Axis, along: number, across: number): Coordinates => axis 
 export function guideShapes(project: Project): GuideShape[] {
   const shapes: GuideShape[] = []
   for (const [id, entity] of Object.entries(project.scene.entities)) {
-    if (entity.visible === false || !['point', 'segment', 'polygon', 'circle', 'arc', 'closed-curve', 'conic', 'spiral'].includes(entity.type)) continue
+    if (entity.visible === false || !['point', 'segment', 'polyline', 'polygon', 'circle', 'arc', 'closed-curve', 'conic', 'spiral'].includes(entity.type)) continue
     // Implicit construction anchors already belong to the geometry that uses them.
     if (entity.type === 'point' && entity.showPoint === false && !entity.label) continue
     const bounds = drawingBounds(project, false, [id])
