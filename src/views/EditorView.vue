@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PlaybackButtons from '../components/PlaybackButtons.vue'
 import PolylineProperties from '../components/PolylineProperties.vue'
 import { distance as polyDistance, polylineGeometry, samplePolyline } from '../domain/polyline'
 import { loosePart } from '../domain/polyline-project'
@@ -18,7 +19,7 @@ import { getExerciseSolutionState } from '../domain/exercise'
 import { evaluateGeometryCheck } from '../domain/geometry-checks'
 import { searchTerms } from '../domain/exercise-search'
 import { stepHints } from '../domain/player-hints'
-import { stepTerms } from '../content/glossary'
+import { exerciseTerms, stepTerms } from '../content/glossary'
 import { learningPaths } from '../content/learning-paths'
 import { completedByDrawing, solutionCriteria } from '../domain/student-progress'
 import { constrainIsometric, snapIsometric, visibleGridStep } from '../domain/isometric-grid'
@@ -918,6 +919,7 @@ const circleCountLabel = computed(() =>
     : t('app.circles', { count: circleCount.value }),
 )
 const activeExercise = computed(() => creating.value ? null : player.activeExercise)
+const relatedGlossary = computed(()=>activeExercise.value ? exerciseTerms(activeExercise.value.id) : [])
 const chessTechnical = computed(() => chessTechnicalModels.find(piece => piece.id === activeExercise.value?.id))
 const symbolDrawing = computed(() => symbolDrawings.find(drawing => drawing.id === activeExercise.value?.id))
 const appliedSheet = computed(() => appliedSheets.find(drawing => drawing.id === activeExercise.value?.id))
@@ -3201,69 +3203,9 @@ onUnmounted(() => {
           </div>
 
           <div class="player-controls">
-            <div class="player-buttons">
-              <button
-                class="player-icon-button"
-                :aria-label="t('app.restart')"
-                :title="t('app.restart')"
-                :disabled="time === 0"
-                @click="jump(0)"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M4.5 5.5V10h4.2M5 9a6 6 0 1 1-.2 2" />
-                </svg>
-              </button>
-              <button
-                class="player-icon-button"
-                :aria-label="t('app.previousStep')"
-                :title="t('app.previousStep')"
-                :disabled="time === 0"
-                @click="previousStep"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="m12.5 4-6 6 6 6M6.5 4v12" />
-                </svg>
-              </button>
-              <button class="player-icon-button" type="button" aria-label="Operación anterior"
-                title="Operación anterior (Mayús + ←)" aria-keyshortcuts="Shift+ArrowLeft"
-                :disabled="time === 0" @click="moveOperation(-1)">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
-              </button>
-              <button
-                class="player-play-button"
-                :aria-label="isPlaying ? t('app.pause') : t('app.play')"
-                :title="isPlaying ? t('app.pause') : t('app.play')"
-                @click="togglePlayback"
-              >
-                <svg v-if="isPlaying" viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M7 5v10m6-10v10" />
-                </svg>
-                <svg v-else viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="m7 4 9 6-9 6V4Z" />
-                </svg>
-              </button>
-              <button class="player-icon-button" type="button" aria-label="Operación siguiente"
-                title="Operación siguiente (Mayús + →)" aria-keyshortcuts="Shift+ArrowRight"
-                :disabled="time >= marks[marks.length - 1]" @click="moveOperation(1)">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
-              </button>
-              <button
-                class="player-icon-button"
-                :aria-label="t('app.nextStep')"
-                :title="t('app.nextStep')"
-                :disabled="time >= marks[marks.length - 1]"
-                @click="advanceStep"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="m7.5 4 6 6-6 6m6-12v12" />
-                </svg>
-              </button>
-              <button
-                class="player-icon-button" aria-label="Ir al final" title="Ir al final"
-                :disabled="time >= marks[marks.length - 1]" @click="jump(marks[marks.length - 1])"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 4 6 6-6 6m8-12v12m2-12v12" /></svg>
-              </button>
+            <PlaybackButtons :playing="isPlaying" :at-start="time===0" :at-end="time>=marks[marks.length-1]" operations
+              @restart="jump(0)" @previous="previousStep" @next="advanceStep" @toggle="togglePlayback"
+              @finish="jump(marks[marks.length-1])" @operation="moveOperation">
               <details class="timing-options">
                 <summary title="Tiempo y velocidad de la animación"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></svg> Tiempo</summary>
                 <div class="timing-popover">
@@ -3275,7 +3217,7 @@ onUnmounted(() => {
                   </div>
                 </div>
               </details>
-            </div>
+            </PlaybackButtons>
             <div class="progress-label">
               <span>{{ t('app.stepProgress', { current: completed, total: solutionSteps.length }) }}</span>
               <span>{{ Math.round((time / Math.max(marks[marks.length - 1], 1)) * 100) }}%</span>
@@ -3307,6 +3249,12 @@ onUnmounted(() => {
                 <h3>{{ stepTitle || t('app.solution') }}</h3>
               </div>
             </div>
+            <details v-if="relatedGlossary.length" class="exercise-glossary">
+              <summary>Conceptos de este ejercicio</summary>
+              <nav class="step-glossary" aria-label="Conceptos del ejercicio">
+                <RouterLink v-for="term in relatedGlossary" :key="term.id" :to="`/glosario/${term.id}`">{{ term.name }}</RouterLink>
+              </nav>
+            </details>
             <p class="step-instruction">{{ stepInstruction }}</p>
             <p v-if="activeSolution.summary" class="step-explanation">{{ localize(activeSolution.summary) }}</p>
             <nav v-if="stepTerms(stepInstruction).length" class="step-glossary" aria-label="Términos del paso">

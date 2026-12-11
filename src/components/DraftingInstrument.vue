@@ -40,7 +40,7 @@ const ticks = computed(() => {
 </script>
 
 <template>
-  <g class="drafting-instrument" :opacity="fade" aria-hidden="true">
+  <g class="drafting-instrument" :data-instrument="kind" :opacity="fade" aria-hidden="true">
     <defs>
       <linearGradient :id="`${id}-metal`">
         <stop stop-color="#555e68" /><stop offset=".29" stop-color="#e0e8ee" />

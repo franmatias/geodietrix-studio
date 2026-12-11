@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
-import type { glossary } from '../content/glossary'
+import type { conceptDemos } from '../content/glossary'
+import DraftingInstrument from './DraftingInstrument.vue'
+import PlaybackButtons from './PlaybackButtons.vue'
+import type { Instrument } from '../domain/timeline'
+import type { Coordinates } from '../domain/project'
 import { useReducedMotion } from '../preferences'
 
-const { term } = defineProps<{ term: typeof glossary[number] }>()
+const { term } = defineProps<{ term: typeof conceptDemos[number] }>()
 const value = ref<number>(term.control.start)
 const compare = ref(false)
 const playing = ref(false)
@@ -76,6 +80,27 @@ const diagram = computed<{ base: string; guide: string; labels: [number, number,
   }
 })
 
+const measuring = computed<{kind:Instrument;start:Coordinates;end:Coordinates;radius?:number;angle?:number;sweep?:number}>(() => {
+  const v=value.value
+  switch(term.id){
+    case 'mediatriz': return {kind:'ruler',start:[28,36],end:[compare.value?68:60,36+1.6*v]}
+    case 'bisectriz': return {kind:'protractor',start:[24,36],end:[24+32*Math.cos(v*Math.PI/360),36+32*Math.sin(v*Math.PI/360)]}
+    case 'tangencia': {
+      const [x,y]=polar(60,36,compare.value?11:20,v)
+      const [a,b]=polar(x,y,23,v+90),[c,d]=polar(x,y,23,v-90)
+      return {kind:'set-square',start:[a,72-b],end:[c,72-d],sweep:0}
+    }
+    case 'proyeccion': return {kind:'set-square',start:[48,20],end:[48,35+v]}
+    case 'abatimiento': return {kind:'protractor',start:[64,18],end:[64+24*Math.cos(v*Math.PI/180),18+24*Math.sin(v*Math.PI/180)]}
+    case 'seccion': return {kind:'compass',start:[85,36],end:[85,36],radius:Math.sqrt(400-v*v),angle:0,sweep:0}
+    case 'traza': return {kind:'ruler',start:[35,40],end:[35+12/Math.tan(v*Math.PI/180),28]}
+    case 'verdadera-magnitud': {
+      const [x,y]=polar(30,52,40,v)
+      return {kind:'ruler',start:[30,20],end:[x,72-y]}
+    }
+  }
+})
+
 function pause() {
   cancelAnimationFrame(frame)
   playing.value = false
@@ -107,6 +132,9 @@ onUnmounted(pause)
       <path :d="diagram.guide" class="guide" />
       <circle v-if="diagram.point" :cx="diagram.point[0]" :cy="diagram.point[1]" r="1.5" />
       <text v-for="[x,y,caption] in diagram.labels" :key="caption" :x="x" :y="y">{{ caption }}</text>
+      <g v-if="playing" transform="translate(0 72) scale(1 -1)">
+        <DraftingInstrument v-bind="measuring" :scale=".38" :progress=".72" />
+      </g>
     </svg>
     <output :aria-live="playing ? 'off' : 'polite'">{{ diagram.result }}</output>
     <label class="example-range">
@@ -114,10 +142,9 @@ onUnmounted(pause)
       <input v-model.number="value" type="range" :min="term.control.min" :max="term.control.max" @input="pause" />
     </label>
     <label v-if="comparisons[term.id]"><input v-model="compare" type="checkbox" /> {{ comparisons[term.id] }}</label>
-    <div class="example-actions">
-      <button type="button" class="studio-button" @click="play">{{ playing ? 'Pausar' : reduced ? 'Siguiente estado' : 'Animar ejemplo' }}</button>
-      <button type="button" class="studio-button" @click="pause(); value=term.control.start; compare=false">Reiniciar</button>
-    </div>
+    <PlaybackButtons compact :playing="playing" :at-start="value===term.control.start&&!compare&&!playing"
+      restart-label="Reiniciar" :play-label="reduced ? 'Siguiente estado' : 'Animar ejemplo'"
+      @toggle="play" @restart="pause(); value=term.control.start; compare=false" />
   </div>
 </template>
 
@@ -133,5 +160,5 @@ text { font: 4px var(--mono); paint-order: stroke; stroke: var(--canvas); stroke
 output { font-variant-numeric: tabular-nums; font-weight: 650; }
 .example-range { display: grid; grid-template-columns: 1fr auto; gap: .3rem; }
 .example-range input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
-.example-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+
 </style>

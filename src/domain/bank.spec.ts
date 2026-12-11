@@ -10,6 +10,8 @@ import { planeExercises } from '../content/plane-exercises'
 import { polygonExercises, polygonSyllabus } from '../content/polygon-exercises'
 import { symbolExercises, symbolDrawings, artworkPath, yantraCoordinates } from '../content/symbol-exercises'
 import { technicalExercises } from '../content/technical-exercises'
+import { exerciseTerms, glossary, stepTerms } from '../content/glossary'
+import { solidExercises } from '../content/solid-exercises'
 import { helpGroups } from '../content/help-lessons'
 import type { Coordinates, Entity, SpatialCoordinates } from './project'
 
@@ -77,6 +79,20 @@ function spatialPoint(entities: Record<string, Entity>, id: string): SpatialCoor
 const distance = (a: Coordinates, b: Coordinates) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 describe('construcciones del banco', () => {
+  it('mantiene ejemplos guiados y enlaces de ida y vuelta para cada término del glosario', () => {
+    const {exercises}=builtInBank()
+    const bank=new Map(exercises.map(item=>[item.id,item]))
+    expect(glossary).toHaveLength(100)
+    expect(new Set(glossary.map(item=>item.id)).size).toBe(glossary.length)
+    for(const term of glossary){
+      const exercise=bank.get(term.exercise)
+      expect(exercise?.solutions.some(solution=>solution.kind==='correct'&&solution.steps.length>0),term.id).toBe(true)
+      expect(exerciseTerms(term.exercise)).toContain(term)
+      if(term.practiceRoute)expect(solidExercises.some(item=>term.practiceRoute===`/piezas/${item.id}`)).toBe(true)
+    }
+    expect(stepTerms('Traza las mediatrices y marca los puntos medios.').map(item=>item.id)).toEqual(['mediatriz','punto-medio'])
+  })
+
   it('ejecuta las comprobaciones geométricas declaradas para cada solución del banco', () => {
     const bank = builtInBank()
     expect(bank.errors).toEqual([])

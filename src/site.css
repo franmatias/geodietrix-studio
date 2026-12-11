@@ -604,12 +604,14 @@ html, body { color: var(--ink); background: var(--page); }
   .hero-demo { height: 275px; }
 }
 @media (max-width: 1000px) {
-  .site-header { padding-inline: 12px; gap: 8px; grid-template-columns: 1fr auto; }
+  .site-header { padding-inline: 12px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+  .site-brand { max-width: 100%; }
+  .site-brand .site-mark { flex: 0 0 40px; }
   .site-header nav { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; gap: 3px; }
   .site-header nav a { padding-block: 5px; }
 }
 @media (max-width: 520px) {
-  .exercise-search-trigger :is(span, kbd) { display: none; }
+  .exercise-search-trigger :is(span, kbd), .site-settings-controls .theme-menu > summary > span { display: none; }
 }
 @media (max-width: 640px) {
   .home-shell { padding-inline: 12px; }

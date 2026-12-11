@@ -23,6 +23,74 @@ test('explora una sección del glosario con el deslizador y la animación', asyn
   await expect(result).toContainText('= 0 mm')
 })
 
+test('construye la mediatriz, busca términos y enlaza el glosario con el banco', async ({page}) => {
+  await page.goto('./#/glosario')
+  await expect(page.getByRole('navigation',{name:'Términos del glosario'}).getByRole('link')).toHaveCount(100)
+  const compass=page.getByRole('slider',{name:/Abertura del compás/})
+  await compass.press('Home')
+  for(let step=0;step<3;step++) await page.getByRole('button',{name:'Paso siguiente',exact:true}).click()
+  await expect(page.locator('.mediatriz-construction')).toContainText('Los arcos no se cruzan')
+  await compass.press('End')
+  await expect(page.locator('.mediatriz-construction')).toContainText('AM = MB = 20 mm')
+  await expect(page.locator('.mediatriz-construction path.result')).toBeVisible()
+  await page.getByRole('searchbox',{name:'Buscar término'}).fill('homotecia')
+  await page.getByRole('link',{name:'Homotecia',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Homotecia',exact:true})).toBeVisible()
+  const guided=page.getByRole('region',{name:'Construcción guiada'})
+  await guided.getByRole('button',{name:'Paso siguiente',exact:true}).click()
+  await expect(guided).toContainText('Paso 1 de')
+  await page.getByRole('link',{name:/Practicar.*homotecia/i}).click()
+  await expect(page).toHaveURL(/ejercicio\/homotecia-negativa-triangulo/)
+  await page.getByText('Conceptos de este ejercicio',{exact:true}).click()
+  await expect(page.getByRole('navigation',{name:'Conceptos del ejercicio'}).getByRole('link',{name:'Homotecia'})).toBeVisible()
+})
+
+test('reproduce el trazado del glosario con regla y compás', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('./#/glosario/mediatriz')
+  const construction=page.locator('.mediatriz-construction')
+  await construction.getByRole('button',{name:'Paso siguiente',exact:true}).click()
+  await expect(construction.locator('[data-instrument="compass"]')).toBeVisible()
+  await construction.getByRole('slider',{name:'Progreso del trazado'}).evaluate((input:HTMLInputElement)=>{
+    input.value='2.5'
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  await expect(construction.locator('[data-instrument="ruler"]')).toBeVisible()
+  await construction.getByRole('button',{name:'Ir al final',exact:true}).click()
+  await expect(construction.locator('path.result')).toBeVisible()
+  await page.getByRole('link',{name:'Arco',exact:true}).click()
+  const guided=page.getByRole('region',{name:'Construcción guiada'})
+  const progress=guided.getByRole('slider',{name:'Progreso de la construcción'})
+  await progress.evaluate((input:HTMLInputElement)=>{
+    input.value='5.5'
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  await expect(guided.locator('[data-instrument="compass"]')).toBeVisible()
+  await guided.getByRole('button',{name:'Ir al final',exact:true}).click()
+  await expect(guided.locator('.drafting-instrument')).toHaveCount(0)
+})
+
+test('ajusta los dibujos y los controles del glosario al ancho de su columna', async ({page}) => {
+  for(const width of [320,768,1440]){
+    await page.setViewportSize({width,height:800})
+    for(const term of ['abatimiento','homotecia','caballera']){
+      await page.goto(`./#/glosario/${term}`)
+      const article=page.locator('.glossary-page article')
+      await expect(article.getByRole('img')).toBeVisible()
+      await expect.poll(()=>article.evaluate(el=>{
+        const diagram=el.querySelector('svg')!.getBoundingClientRect()
+        const frame=el.getBoundingClientRect()
+        const controls=el.querySelector('input[type=range]')!.getBoundingClientRect()
+        const viewport=document.documentElement
+        return viewport.scrollWidth<=viewport.clientWidth
+          &&diagram.left>=frame.left-1&&diagram.right<=frame.right+1
+          &&diagram.top>=frame.top&&diagram.bottom<=controls.top
+          &&controls.width>=frame.width*.9&&controls.right<=frame.right+1
+      })).toBe(true)
+    }
+  }
+})
+
 test('mantiene el orden de propiedades y distingue los instrumentos de medida', async ({page}) => {
   await page.goto('./#/editor')
   const panel=page.getByRole('region',{name:'Modificadores del dibujo'})

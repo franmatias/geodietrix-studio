@@ -483,6 +483,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keyboard))
     <section v-if="exercise" class="solid-statement panel">
       <h2>{{ exercise.title }}</h2>
       <p>{{ exercise.statement }}</p>
+      <RouterLink v-if="exercise.section" to="/glosario/seccion">Sección en el glosario</RouterLink>
       <PrintableExerciseSheet :key="exercise.id" :solid="exercise" />
     </section>
     <div ref="surfaceElement" class="solid-workbench">

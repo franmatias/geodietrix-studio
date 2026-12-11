@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { Project } from '../domain/project'
-import { viewport, zoomCamera, type AxesMode, type Camera } from '../domain/viewport'
+import { fitCamera, viewport, zoomCamera, type AxesMode, type Camera } from '../domain/viewport'
+import type { GeometryBounds } from '../domain/geometry'
 import type { Instrument } from '../domain/timeline'
 import DrawingPaper from './DrawingPaper.vue'
 import SolutionGeometry from './SolutionGeometry.vue'
@@ -12,14 +13,16 @@ import type { TechnicalPart } from '../domain/technical-scene'
 const props = withDefaults(defineProps<{
   project: Project; animatedIds: string[]; progress: number; label: string
   instruments: boolean; highlighted: string[]; display: 'all' | 'result' | 'focus'; grid: boolean; profile: boolean
-  axes?: AxesMode; instrument?: Instrument; secondaryInstrument?: Instrument; interactive?: boolean
+  fitBounds?: GeometryBounds | null; axes?: AxesMode; instrument?: Instrument; secondaryInstrument?: Instrument; interactive?: boolean
   selected?: string | null; hidden?: boolean; unfoldedPlane?:number; part?:TechnicalPart|null
 }>(), { interactive: true })
 const emit = defineEmits<{ select: [id: string, part?:TechnicalPart] }>()
 const camera = defineModel<Camera>({ required: true })
 const svg = ref<SVGSVGElement | null>(null)
 const size = ref({ width: 400, height: 320 })
-const frame = computed(() => viewport(camera.value, size.value))
+const frame = computed(() => viewport(
+  props.fitBounds ? fitCamera(props.fitBounds, size.value) : camera.value, size.value,
+))
 let observer: ResizeObserver
 let drag: { id: number; x: number; y: number; camera: Camera } | null = null
 const gestures = canvasGestures(() => camera.value, next => { camera.value = next }, () => frame.value.scale, (x,y) => {
